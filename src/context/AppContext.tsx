@@ -182,7 +182,8 @@ interface AppContextType {
   // Remaining Cable Stock Management
   cableStock: CableStockItem[];
   upsertCableStockItem: (item: Partial<CableStockItem> & { cableType: string; conductorSize: string }) => Promise<boolean>;
-  deleteCableStockItem: (id: string) => Promise<boolean>;
+  deleteCableStockItem: (id: string, cableType?: string, conductorSize?: string) => Promise<boolean>;
+  restoreHiddenCableStock: () => Promise<void>;
   bulkImportCableStock: (items: CableStockItem[]) => Promise<void>;
 
   // Staff Edit History & Audit Logs
@@ -425,6 +426,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       drumNo: item.drumNo !== undefined ? item.drumNo : (existing?.drumNo || ''),
       storeLocation: item.storeLocation !== undefined ? item.storeLocation : (existing?.storeLocation || ''),
       remarks: item.remarks !== undefined ? item.remarks : (existing?.remarks || ''),
+      hidden: false,
       updatedAt: new Date().toISOString(),
       updatedBy: currentUser?.name || currentUser?.username || 'Staff'
     };
@@ -458,25 +460,86 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return true;
   };
 
-  const deleteCableStockItem = async (id: string): Promise<boolean> => {
-    if (!canEdit) {
-      showToast('Authentication required: Please log in as Senior Engineer or Admin to delete cable stock.', 'warning');
+  const deleteCableStockItem = async (
+    id: string,
+    cableType?: string,
+    conductorSize?: string
+  ): Promise<boolean> => {
+    if (currentUser?.role !== 'admin') {
+      showToast('Admin Only: Please log in as Administrator to remove cable items from Cable Stock.', 'warning');
       setIsLoginModalOpen(true);
       return false;
     }
 
     const existing = cableStock.find(s => s.id === id);
-    if (!existing) return false;
+    const resolvedType = (cableType || existing?.cableType || '').trim();
+    const resolvedSize = (conductorSize || existing?.conductorSize || '').trim();
+    const key = `${resolvedType}::${resolvedSize}`;
 
-    const nextList = cableStock.filter(s => s.id !== id);
+    const isFromScheduleOrBoq =
+      boq.some(b => `${(b.cableType || 'Other').trim()}::${(b.conductorSize || 'Unknown').trim()}` === key) ||
+      cables.some(c => `${(c.cableType || 'Other').trim()}::${(c.cableSize || 'Unknown').trim()}` === key);
+
+    let nextList: CableStockItem[];
+    if (isFromScheduleOrBoq) {
+      const hiddenRecord: CableStockItem = {
+        id: existing?.id || id || key,
+        cableType: resolvedType,
+        conductorSize: resolvedSize,
+        receivedQty: 0,
+        usedQty: 0,
+        minThreshold: existing?.minThreshold ?? 50,
+        unit: existing?.unit || 'm',
+        drumNo: '',
+        storeLocation: '',
+        remarks: '',
+        hidden: true,
+        updatedAt: new Date().toISOString(),
+        updatedBy: currentUser?.name || currentUser?.username || 'Admin'
+      };
+      nextList = existing
+        ? cableStock.map(s => (s.id === existing.id ? hiddenRecord : s))
+        : [...cableStock, hiddenRecord];
+    } else {
+      nextList = cableStock.filter(s => s.id !== id && `${s.cableType.trim()}::${s.conductorSize.trim()}` !== key);
+    }
+
     setCableStock(nextList);
     try {
       localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(nextList));
     } catch (e) {}
 
-    await saveCableStockToSupabase(nextList);
-    showToast(`Removed stock record for ${existing.cableType} (${existing.conductorSize})`, 'info');
+    const synced = await saveCableStockToSupabase(nextList);
+    showToast(
+      `Removed "${resolvedType} (${resolvedSize})" from Cable Stock${synced ? ' (Cloud Synced)' : ''}`,
+      'info'
+    );
+
+    recordStaffEdit({
+      targetType: 'General',
+      targetIdentifier: `${resolvedType} ${resolvedSize}`,
+      action: 'Removed Cable Stock Item',
+      fieldChanged: 'Cable Stock',
+      oldValue: existing ? `Rec: ${existing.receivedQty}, Used: ${existing.usedQty}` : 'Scheduled Item',
+      newValue: 'Removed by Admin'
+    });
+
     return true;
+  };
+
+  const restoreHiddenCableStock = async (): Promise<void> => {
+    if (currentUser?.role !== 'admin') {
+      showToast('Admin Only: Please log in as Administrator to restore hidden stock items.', 'warning');
+      setIsLoginModalOpen(true);
+      return;
+    }
+    const nextList = cableStock.filter(s => !s.hidden);
+    setCableStock(nextList);
+    try {
+      localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(nextList));
+    } catch (e) {}
+    await saveCableStockToSupabase(nextList);
+    showToast('Restored all hidden schedule cable items to Cable Stock', 'success');
   };
 
   const bulkImportCableStock = async (items: CableStockItem[]): Promise<void> => {
@@ -1555,6 +1618,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       cableStock,
       upsertCableStockItem,
       deleteCableStockItem,
+      restoreHiddenCableStock,
       bulkImportCableStock,
       editHistory,
       recordStaffEdit,

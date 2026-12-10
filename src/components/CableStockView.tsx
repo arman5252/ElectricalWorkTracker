@@ -17,7 +17,8 @@ import {
   Layers,
   TrendingDown,
   Warehouse,
-  Save
+  Save,
+  RotateCcw
 } from 'lucide-react';
 
 type StockStatus = 'In Stock' | 'Low Stock' | 'Out of Stock' | 'Not Entered';
@@ -51,6 +52,8 @@ export const CableStockView: React.FC = () => {
     cableStock,
     upsertCableStockItem,
     deleteCableStockItem,
+    restoreHiddenCableStock,
+    currentUser,
     canEdit,
     setIsLoginModalOpen,
     setCableSizeFilter,
@@ -58,6 +61,9 @@ export const CableStockView: React.FC = () => {
     setActiveView,
     showToast
   } = useApp();
+
+  const isAdmin = currentUser?.role === 'admin';
+  const hiddenCount = useMemo(() => cableStock.filter(s => s.hidden).length, [cableStock]);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
@@ -136,9 +142,10 @@ export const CableStockView: React.FC = () => {
 
     const result: MergedStockRow[] = [];
 
-    // 1. Add all scheduled (and BOQ) cable combinations
+    // 1. Add all scheduled (and BOQ) cable combinations (unless hidden by Admin)
     for (const [key, agg] of map.entries()) {
       const saved = stockMap.get(key);
+      if (saved?.hidden) continue;
       const receivedQty = saved ? Number(saved.receivedQty) || 0 : 0;
       const usedQty = saved ? Number(saved.usedQty) || 0 : 0;
       const remainingQty = receivedQty - usedQty;
@@ -174,8 +181,9 @@ export const CableStockView: React.FC = () => {
       });
     }
 
-    // 2. Add any custom stock items not present in schedule/BOQ
+    // 2. Add any custom stock items not present in schedule/BOQ (unless hidden)
     for (const s of cableStock) {
+      if (s.hidden) continue;
       const key = `${s.cableType.trim()}::${s.conductorSize.trim()}`;
       if (!map.has(key)) {
         const receivedQty = Number(s.receivedQty) || 0;
@@ -374,6 +382,19 @@ export const CableStockView: React.FC = () => {
     setActiveView('schedule');
   };
 
+  const handleRemoveStockItem = async (id: string, cableType: string, conductorSize: string) => {
+    if (!isAdmin) {
+      showToast('Admin Only: Log in as Administrator to remove cable items from Cable Stock.', 'warning');
+      setIsLoginModalOpen(true);
+      return;
+    }
+    const confirmed = window.confirm(
+      `Remove "${cableType} (${conductorSize})" from the Cable Stock list?\n\nNote: This will not delete cables from the main Schedule.`
+    );
+    if (!confirmed) return;
+    await deleteCableStockItem(id, cableType, conductorSize);
+  };
+
   const getStatusBadge = (status: StockStatus) => {
     switch (status) {
       case 'In Stock':
@@ -424,6 +445,16 @@ export const CableStockView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
+          {isAdmin && hiddenCount > 0 && (
+            <button
+              onClick={() => restoreHiddenCableStock()}
+              className="flex items-center gap-1.5 px-3 py-2 bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-semibold rounded-xl text-xs transition-all"
+              title="Restore previously removed schedule cable items to Cable Stock"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Restore Removed ({hiddenCount})</span>
+            </button>
+          )}
           <button
             onClick={openNewModal}
             className="flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black rounded-xl text-xs transition-all shadow-md shadow-amber-500/20"
@@ -686,13 +717,14 @@ export const CableStockView: React.FC = () => {
                             {canEdit ? <Edit3 className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
                             <span>Update</span>
                           </button>
-                          {row.isCustomOnly && canEdit && (
+                          {isAdmin && (
                             <button
-                              onClick={() => deleteCableStockItem(row.id)}
-                              className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 transition-colors"
-                              title="Delete custom stock item"
+                              onClick={() => handleRemoveStockItem(row.id, row.cableType, row.conductorSize)}
+                              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold text-[11px] transition-colors"
+                              title="Remove cable item from Cable Stock (Admin Only)"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-3 h-3" />
+                              <span>Remove</span>
                             </button>
                           )}
                         </div>
@@ -841,21 +873,46 @@ export const CableStockView: React.FC = () => {
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setEditingRow(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black shadow-md shadow-amber-500/20"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>Save Stock</span>
-                </button>
+              <div className="flex items-center justify-between gap-2.5 pt-3 border-t border-slate-800">
+                <div>
+                  {isAdmin && !editingRow.isNew && editingRow.id && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const ok = window.confirm(
+                          `Remove "${editingRow.cableType} (${editingRow.conductorSize})" from Cable Stock?`
+                        );
+                        if (!ok) return;
+                        const removed = await deleteCableStockItem(
+                          editingRow.id!,
+                          editingRow.cableType,
+                          editingRow.conductorSize
+                        );
+                        if (removed) setEditingRow(null);
+                      }}
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Remove Item</span>
+                    </button>
+                  )}
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setEditingRow(null)}
+                    className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black shadow-md shadow-amber-500/20"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>Save Stock</span>
+                  </button>
+                </div>
               </div>
             </form>
           </div>

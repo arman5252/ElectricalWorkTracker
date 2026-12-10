@@ -176,6 +176,7 @@ export interface CableStockItem {
   drumNo?: string;
   storeLocation?: string;
   remarks?: string;
+  hidden?: boolean;
   updatedAt?: string;
   updatedBy?: string;
 }
