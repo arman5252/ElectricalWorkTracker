@@ -138,8 +138,8 @@ interface AppContextType {
   cables: CableEntry[];
   boq: BoqItem[];
   settings: ProjectSettings;
-  activeView: 'schedule' | 'assignments' | 'stock' | 'analytics';
-  setActiveView: (view: 'schedule' | 'assignments' | 'stock' | 'analytics') => void;
+  activeView: 'schedule' | 'assignments' | 'stock' | 'termination-spec' | 'analytics';
+  setActiveView: (view: 'schedule' | 'assignments' | 'stock' | 'termination-spec' | 'analytics') => void;
   selectedCable: CableEntry | null;
   setSelectedCable: (cable: CableEntry | null) => void;
 
@@ -291,7 +291,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   });
 
-  const [activeView, setActiveView] = useState<'schedule' | 'assignments' | 'stock' | 'analytics'>('schedule');
+  const [activeView, setActiveView] = useState<'schedule' | 'assignments' | 'stock' | 'termination-spec' | 'analytics'>('schedule');
   const [selectedCable, setSelectedCable] = useState<CableEntry | null>(null);
 
   // Work Assignments State

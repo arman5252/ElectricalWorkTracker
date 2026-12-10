@@ -11,7 +11,8 @@ import {
   UserCheck,
   ClipboardList,
   History,
-  Warehouse
+  Warehouse,
+  Cable
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
@@ -134,6 +135,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
           >
             <Warehouse className="w-3.5 h-3.5" />
             <span>Cable Stock</span>
+          </button>
+
+          <button
+            onClick={() => setActiveView('termination-spec')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
+              activeView === 'termination-spec'
+                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Cable className="w-3.5 h-3.5" />
+            <span>CABLE TERMINATION Spec</span>
           </button>
         </div>
 
