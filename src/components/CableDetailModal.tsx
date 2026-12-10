@@ -628,8 +628,8 @@ export const CableDetailModal: React.FC = () => {
             </div>
           )}
 
-          {/* Cable Specific Edit History (if available) */}
-          {editHistory.filter(h => h.targetIdentifier === selectedCable.cableTag).length > 0 && (
+          {/* Cable Specific Edit History (Staff Only - hidden from public view) */}
+          {isStaff && editHistory.filter(h => h.targetIdentifier === selectedCable.cableTag).length > 0 && (
             <div className="p-3 bg-slate-950/70 border border-slate-800 rounded-xl space-y-2">
               <div className="flex items-center justify-between border-b border-slate-800 pb-1.5 text-xs font-bold text-slate-300">
                 <span className="flex items-center gap-1.5">
