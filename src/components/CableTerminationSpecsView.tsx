@@ -50,8 +50,19 @@ export const CableTerminationSpecsView: React.FC = () => {
       if (selectedCabinet !== 'ALL' && spec.cabinet !== selectedCabinet) return false;
       if (cableTypeFilter !== 'All' && spec.cableType !== cableTypeFilter) return false;
       if (q) {
+        const cleanQ = q.replace(/^-/, '');
+        const tagLower = spec.cableTag.toLowerCase();
+        const tagMatchesWildcard =
+          tagLower.includes('*') &&
+          [1, 2, 3].some(n => {
+            const expanded = tagLower.replace(/\*/g, String(n));
+            return expanded.includes(q) || expanded.replace(/^-/, '').includes(cleanQ);
+          });
+
         const headerMatch =
-          spec.cableTag.toLowerCase().includes(q) ||
+          tagLower.includes(q) ||
+          tagLower.replace(/^-/, '').includes(cleanQ) ||
+          tagMatchesWildcard ||
           spec.functionText.toLowerCase().includes(q) ||
           spec.cableType.toLowerCase().includes(q) ||
           spec.crossSection.toLowerCase().includes(q) ||
@@ -233,19 +244,32 @@ export const CableTerminationSpecsView: React.FC = () => {
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="glass-card p-3.5 rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs">
-        <div className="relative flex-1 max-w-lg">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+      <div className="glass-card p-3.5 rounded-2xl border border-amber-500/25 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 text-xs">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-amber-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Search cable tag (-G*W01), terminal (-XD8:61, +ECC-X39), location, signal..."
-            className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-amber-400"
+            placeholder="Search Cable Tag (e.g. G1W01, B1W112A, -G*W01), Terminal (-XD8:61, +ECC-X39), Location, or Signal..."
+            className="w-full pl-10 pr-9 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30 text-xs font-medium"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              title="Clear search"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400 font-mono text-[11px]">
+            Showing <strong className="text-amber-300">{filteredSpecs.length}</strong> / {ALL_TERMINATION_SPECS.length}
+          </span>
           <select
             value={cableTypeFilter}
             onChange={e => setCableTypeFilter(e.target.value)}
@@ -296,7 +320,7 @@ export const CableTerminationSpecsView: React.FC = () => {
           </div>
         ) : (
           filteredSpecs.map(spec => {
-            const isExpanded = expandedIds.has(spec.id);
+            const isExpanded = expandedIds.has(spec.id) || (searchQuery.trim().length > 0 && filteredSpecs.length <= 15);
             return (
               <div
                 key={spec.id}
