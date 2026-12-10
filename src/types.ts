@@ -165,6 +165,21 @@ export interface BoqItem {
   totalRuns: number;
 }
 
+export interface CableStockItem {
+  id: string;
+  cableType: string;
+  conductorSize: string;
+  receivedQty: number;
+  usedQty: number;
+  minThreshold?: number;
+  unit: string;
+  drumNo?: string;
+  storeLocation?: string;
+  remarks?: string;
+  updatedAt?: string;
+  updatedBy?: string;
+}
+
 export interface ProjectSettings {
   projectTitle: string;
   docNoPower: string;

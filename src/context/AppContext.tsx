@@ -10,7 +10,8 @@ import {
   WorkAssignment,
   STAFF_MEMBERS,
   StaffEditRecord,
-  StaffAccountItem
+  StaffAccountItem,
+  CableStockItem
 } from '../types';
 import { 
   AUTH_STORAGE_KEY, 
@@ -41,7 +42,10 @@ import {
   STAFF_ACCOUNTS_RECORD_ID,
   fetchCustomStatusesFromSupabase,
   saveCustomStatusesToSupabase,
-  CUSTOM_STATUSES_RECORD_ID
+  CUSTOM_STATUSES_RECORD_ID,
+  fetchCableStockFromSupabase,
+  saveCableStockToSupabase,
+  CABLE_STOCK_RECORD_ID
 } from '../services/supabaseService';
 import * as XLSX from 'xlsx';
 
@@ -50,6 +54,7 @@ const SETTINGS_KEY = 'volttrack_settings_state_v3';
 const ASSIGNMENTS_STORAGE_KEY = 'volttrack_work_assignments_v1';
 const EDIT_HISTORY_STORAGE_KEY = 'volttrack_staff_edit_history_v1';
 const CUSTOM_STATUSES_STORAGE_KEY = 'volttrack_custom_status_options_v1';
+const CABLE_STOCK_STORAGE_KEY = 'volttrack_cable_stock_v1';
 
 export const DEFAULT_STATUS_OPTIONS: string[] = [
   'Complete By VEL',
@@ -133,8 +138,8 @@ interface AppContextType {
   cables: CableEntry[];
   boq: BoqItem[];
   settings: ProjectSettings;
-  activeView: 'schedule' | 'assignments' | 'boq' | 'analytics' | 'specs';
-  setActiveView: (view: 'schedule' | 'assignments' | 'boq' | 'analytics' | 'specs') => void;
+  activeView: 'schedule' | 'assignments' | 'boq' | 'stock' | 'analytics' | 'specs';
+  setActiveView: (view: 'schedule' | 'assignments' | 'boq' | 'stock' | 'analytics' | 'specs') => void;
   selectedCable: CableEntry | null;
   setSelectedCable: (cable: CableEntry | null) => void;
 
@@ -173,6 +178,12 @@ interface AppContextType {
   allStatusOptions: string[];
   addCustomStatusOption: (newOption: string) => Promise<boolean>;
   removeCustomStatusOption: (optionToRemove: string) => Promise<boolean>;
+
+  // Remaining Cable Stock Management
+  cableStock: CableStockItem[];
+  upsertCableStockItem: (item: Partial<CableStockItem> & { cableType: string; conductorSize: string }) => Promise<boolean>;
+  deleteCableStockItem: (id: string) => Promise<boolean>;
+  bulkImportCableStock: (items: CableStockItem[]) => Promise<void>;
 
   // Staff Edit History & Audit Logs
   editHistory: StaffEditRecord[];
@@ -279,7 +290,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   });
 
-  const [activeView, setActiveView] = useState<'schedule' | 'assignments' | 'boq' | 'analytics' | 'specs'>('schedule');
+  const [activeView, setActiveView] = useState<'schedule' | 'assignments' | 'boq' | 'stock' | 'analytics' | 'specs'>('schedule');
   const [selectedCable, setSelectedCable] = useState<CableEntry | null>(null);
 
   // Work Assignments State
@@ -369,6 +380,136 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await saveCustomStatusesToSupabase(updated);
     showToast(`Removed custom status option: "${optionToRemove}"`, 'info');
     return true;
+  };
+
+  // Remaining Cable Stock State & Actions
+  const [cableStock, setCableStock] = useState<CableStockItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(CABLE_STOCK_STORAGE_KEY);
+      if (saved !== null) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return [];
+  });
+
+  const upsertCableStockItem = async (
+    item: Partial<CableStockItem> & { cableType: string; conductorSize: string }
+  ): Promise<boolean> => {
+    if (!canEdit) {
+      showToast('Authentication required: Please log in as Senior Engineer or Admin to update cable stock.', 'warning');
+      setIsLoginModalOpen(true);
+      return false;
+    }
+
+    const normalizedType = item.cableType.trim();
+    const normalizedSize = item.conductorSize.trim();
+    const itemId = item.id || `${normalizedType}::${normalizedSize}`;
+
+    const existing = cableStock.find(
+      s => s.id === itemId || (s.cableType === normalizedType && s.conductorSize === normalizedSize)
+    );
+
+    const receivedQty = Number(item.receivedQty ?? existing?.receivedQty ?? 0) || 0;
+    const usedQty = Number(item.usedQty ?? existing?.usedQty ?? 0) || 0;
+
+    const nextItem: CableStockItem = {
+      id: existing?.id || itemId,
+      cableType: normalizedType,
+      conductorSize: normalizedSize,
+      receivedQty,
+      usedQty,
+      minThreshold: item.minThreshold !== undefined ? Number(item.minThreshold) || 0 : existing?.minThreshold,
+      unit: item.unit || existing?.unit || 'm',
+      drumNo: item.drumNo !== undefined ? item.drumNo : (existing?.drumNo || ''),
+      storeLocation: item.storeLocation !== undefined ? item.storeLocation : (existing?.storeLocation || ''),
+      remarks: item.remarks !== undefined ? item.remarks : (existing?.remarks || ''),
+      updatedAt: new Date().toISOString(),
+      updatedBy: currentUser?.name || currentUser?.username || 'Staff'
+    };
+
+    const nextList = existing
+      ? cableStock.map(s => (s.id === existing.id ? nextItem : s))
+      : [...cableStock, nextItem];
+
+    setCableStock(nextList);
+    try {
+      localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(nextList));
+    } catch (e) {}
+
+    const synced = await saveCableStockToSupabase(nextList);
+    const remaining = receivedQty - usedQty;
+    showToast(
+      `Stock updated for ${normalizedType} (${normalizedSize}): ${remaining} ${nextItem.unit} remaining${synced ? ' (Cloud Synced)' : ''}`,
+      'success'
+    );
+
+    recordStaffEdit({
+      targetType: 'General',
+      targetIdentifier: `${normalizedType} ${normalizedSize}`,
+      action: 'Updated Cable Stock',
+      fieldChanged: 'Remaining Stock',
+      oldValue: existing ? `${existing.receivedQty - existing.usedQty} ${existing.unit}` : '0',
+      newValue: `${remaining} ${nextItem.unit} (Rec: ${receivedQty}, Used: ${usedQty})`,
+      notes: nextItem.remarks || undefined
+    });
+
+    return true;
+  };
+
+  const deleteCableStockItem = async (id: string): Promise<boolean> => {
+    if (!canEdit) {
+      showToast('Authentication required: Please log in as Senior Engineer or Admin to delete cable stock.', 'warning');
+      setIsLoginModalOpen(true);
+      return false;
+    }
+
+    const existing = cableStock.find(s => s.id === id);
+    if (!existing) return false;
+
+    const nextList = cableStock.filter(s => s.id !== id);
+    setCableStock(nextList);
+    try {
+      localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(nextList));
+    } catch (e) {}
+
+    await saveCableStockToSupabase(nextList);
+    showToast(`Removed stock record for ${existing.cableType} (${existing.conductorSize})`, 'info');
+    return true;
+  };
+
+  const bulkImportCableStock = async (items: CableStockItem[]): Promise<void> => {
+    if (!canEdit) {
+      showToast('Authentication required: Please log in as Senior Engineer or Admin to import cable stock.', 'warning');
+      setIsLoginModalOpen(true);
+      return;
+    }
+
+    const mergedMap = new Map<string, CableStockItem>();
+    for (const item of cableStock) {
+      mergedMap.set(`${item.cableType}::${item.conductorSize}`, item);
+    }
+    for (const item of items) {
+      const key = `${item.cableType.trim()}::${item.conductorSize.trim()}`;
+      mergedMap.set(key, {
+        ...item,
+        id: item.id || key,
+        cableType: item.cableType.trim(),
+        conductorSize: item.conductorSize.trim(),
+        updatedAt: new Date().toISOString(),
+        updatedBy: currentUser?.name || currentUser?.username || 'Staff'
+      });
+    }
+
+    const nextList = Array.from(mergedMap.values());
+    setCableStock(nextList);
+    try {
+      localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(nextList));
+    } catch (e) {}
+
+    await saveCableStockToSupabase(nextList);
+    showToast(`Imported & synced ${items.length} cable stock entries!`, 'success');
   };
 
   // Maximum number of edit history records retained (auto-prunes older records)
@@ -691,6 +832,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }).catch(err => console.warn('[Supabase Custom Statuses Load Warning]:', err));
 
+    // 1f. Fetch Cable Stock from Supabase
+    fetchCableStockFromSupabase().then(dbStock => {
+      if (dbStock !== null && Array.isArray(dbStock)) {
+        setCableStock(dbStock);
+        try {
+          localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(dbStock));
+        } catch (e) {}
+        console.log(`[Supabase DB] Loaded ${dbStock.length} cable stock entries`);
+      }
+    }).catch(err => console.warn('[Supabase Cable Stock Load Warning]:', err));
+
     // 2. Real-Time WebSocket Channel for instant sync across all users
     try {
       const channel = client
@@ -741,6 +893,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 if (Array.isArray(parsed)) {
                   setCustomStatusOptions(parsed);
                   localStorage.setItem(CUSTOM_STATUSES_STORAGE_KEY, JSON.stringify(parsed));
+                }
+              } catch (e) {}
+              return;
+            }
+
+            // Check if it's cable stock record
+            if (payload.new && (payload.new.id === CABLE_STOCK_RECORD_ID || payload.new.cable_tag === '__CABLE_STOCK__') && payload.new.description) {
+              try {
+                const parsed = JSON.parse(payload.new.description);
+                if (Array.isArray(parsed)) {
+                  setCableStock(parsed);
+                  localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(parsed));
                 }
               } catch (e) {}
               return;
@@ -1388,6 +1552,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       allStatusOptions,
       addCustomStatusOption,
       removeCustomStatusOption,
+      cableStock,
+      upsertCableStockItem,
+      deleteCableStockItem,
+      bulkImportCableStock,
       editHistory,
       recordStaffEdit,
       clearEditHistory,

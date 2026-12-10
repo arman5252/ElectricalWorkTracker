@@ -1,5 +1,5 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { CableEntry, WorkAssignment, StaffEditRecord, StaffAccountItem } from '../types';
+import { CableEntry, WorkAssignment, StaffEditRecord, StaffAccountItem, CableStockItem } from '../types';
 
 export const SUPABASE_URL_KEY = 'volttrack_supabase_url';
 export const SUPABASE_ANON_KEY = 'volttrack_supabase_anon_key';
@@ -242,7 +242,8 @@ export async function fetchAllCablesFromSupabase(): Promise<CableEntry[] | null>
       r.cable_tag !== '__STAFF_ACCOUNTS__' && 
       r.cable_tag !== '__WORK_ASSIGNMENTS__' && 
       r.cable_tag !== '__EDIT_HISTORY__' && 
-      r.cable_tag !== '__CUSTOM_STATUSES__'
+      r.cable_tag !== '__CUSTOM_STATUSES__' &&
+      r.cable_tag !== '__CABLE_STOCK__'
     );
     const mapped = validRows.map(mapDbRowToCableEntry);
     return sortCablesInOrder(mapped);
@@ -493,6 +494,52 @@ export async function saveCustomStatusesToSupabase(statuses: string[]): Promise<
     return true;
   } catch (e: any) {
     console.error('[Supabase Custom Statuses Save Exception]:', e?.message || e);
+    return false;
+  }
+}
+
+export const CABLE_STOCK_RECORD_ID = '__SYSTEM_CABLE_STOCK__';
+
+export async function fetchCableStockFromSupabase(): Promise<CableStockItem[] | null> {
+  const client = getSupabaseClient();
+  if (!client) return null;
+  try {
+    const { data, error } = await client
+      .from('cables')
+      .select('description')
+      .eq('id', CABLE_STOCK_RECORD_ID)
+      .maybeSingle();
+
+    if (error || !data || !data.description) return null;
+    return JSON.parse(data.description) as CableStockItem[];
+  } catch (e) {
+    console.warn('[Supabase Cable Stock Fetch Error]:', e);
+    return null;
+  }
+}
+
+export async function saveCableStockToSupabase(stockItems: CableStockItem[]): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client) return false;
+  try {
+    const row = {
+      id: CABLE_STOCK_RECORD_ID,
+      schedule_type: 'System Meta',
+      section: 'Inventory Management',
+      sr_no: '0',
+      cable_tag: '__CABLE_STOCK__',
+      description: JSON.stringify(stockItems),
+      notes: 'Remaining cable stock inventory amounts',
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await client.from('cables').upsert(row, { onConflict: 'id' });
+    if (error) {
+      console.error('[Supabase Cable Stock Save Error]:', error.message);
+      return false;
+    }
+    return true;
+  } catch (e: any) {
+    console.error('[Supabase Cable Stock Save Exception]:', e?.message || e);
     return false;
   }
 }
