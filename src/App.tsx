@@ -5,7 +5,6 @@ import { ScheduleStats } from './components/ScheduleStats';
 import { ScheduleView } from './components/ScheduleView';
 import { VisualChartsView } from './components/VisualChartsView';
 import { CableStockView } from './components/CableStockView';
-import { SpecsView } from './components/SpecsView';
 import { WorkAssignmentsView } from './components/WorkAssignmentsView';
 import { CableDetailModal } from './components/CableDetailModal';
 import { AssignWorkModal } from './components/AssignWorkModal';
@@ -47,7 +46,6 @@ export const App: React.FC = () => {
           {activeView === 'assignments' && <WorkAssignmentsView />}
           {activeView === 'analytics' && <VisualChartsView />}
           {activeView === 'stock' && <CableStockView />}
-          {activeView === 'specs' && <SpecsView />}
         </ErrorBoundary>
       </main>
 

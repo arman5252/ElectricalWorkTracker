@@ -3,7 +3,6 @@ import {
   Zap, 
   Settings as SettingsIcon, 
   Layers, 
-  FileText,
   BarChart3,
   ShieldCheck,
   Lock,
@@ -135,18 +134,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
           >
             <Warehouse className="w-3.5 h-3.5" />
             <span>Cable Stock</span>
-          </button>
-
-          <button
-            onClick={() => setActiveView('specs')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
-              activeView === 'specs'
-                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Specs & Rev 3</span>
           </button>
         </div>
 
