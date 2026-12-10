@@ -64,6 +64,7 @@ export const CableDetailModal: React.FC = () => {
   const [approvalNote3, setApprovalNote3] = useState<string>(selectedCable.approvalNote3 || '');
 
   const [notes, setNotes] = useState<string>(selectedCable.notes || '');
+  const [runs, setRuns] = useState<number>(selectedCable.runs || 1);
   const [drawingUrl, setDrawingUrl] = useState<string>(selectedCable.drawingUrl || '');
   const [isUploading, setIsUploading] = useState(false);
 
@@ -104,6 +105,7 @@ export const CableDetailModal: React.FC = () => {
       : selectedCable.approvedBy3;
 
     updateCable(selectedCable.id, {
+      runs: Math.max(1, Number(runs) || 1),
       cableLayingStatus,
       cableTerminationStatus,
       preCommissioningStatus,
@@ -192,8 +194,24 @@ export const CableDetailModal: React.FC = () => {
             <div className="font-bold text-amber-400 font-mono text-xs mt-0.5">{selectedCable.cableType}</div>
           </div>
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <span className="text-[10px] text-slate-400 block">Number of Runs</span>
-            <div className="font-bold text-white text-xs mt-0.5">{selectedCable.runs} Run(s)</div>
+            <span className="text-[10px] text-slate-400 block flex items-center justify-between">
+              <span>Number of Runs</span>
+              {!canEdit && <Lock className="w-2.5 h-2.5 text-slate-500" />}
+            </span>
+            {canEdit ? (
+              <div className="flex items-center gap-1.5 mt-1">
+                <input
+                  type="number"
+                  min={1}
+                  value={runs}
+                  onChange={(e) => setRuns(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                  className="w-20 px-2 py-0.5 bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded text-white font-bold text-xs font-mono"
+                />
+                <span className="text-[11px] text-slate-400 font-medium">Run(s)</span>
+              </div>
+            ) : (
+              <div className="font-bold text-white text-xs mt-0.5">{selectedCable.runs} Run(s)</div>
+            )}
           </div>
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
             <span className="text-[10px] text-slate-400 block">System Voltage</span>
