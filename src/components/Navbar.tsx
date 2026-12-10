@@ -3,7 +3,6 @@ import {
   Zap, 
   Settings as SettingsIcon, 
   Layers, 
-  Boxes, 
   FileText,
   BarChart3,
   ShieldCheck,
@@ -124,18 +123,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
           >
             <BarChart3 className="w-3.5 h-3.5" />
             <span>Visual Analytics</span>
-          </button>
-
-          <button
-            onClick={() => setActiveView('boq')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
-              activeView === 'boq'
-                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Boxes className="w-3.5 h-3.5" />
-            <span>BOQ & Quantities</span>
           </button>
 
           <button
