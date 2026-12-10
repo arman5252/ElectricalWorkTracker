@@ -34,7 +34,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.227Z"
   },
@@ -59,7 +59,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.228Z"
   },
@@ -84,7 +84,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.228Z"
   },
@@ -109,7 +109,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.228Z"
   },
@@ -134,7 +134,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.228Z"
   },
@@ -159,7 +159,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By VEL",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.228Z"
   },
@@ -184,7 +184,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.228Z"
   },
@@ -209,7 +209,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -234,7 +234,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -259,7 +259,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -284,7 +284,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -309,7 +309,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -334,7 +334,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -359,7 +359,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -384,7 +384,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -409,7 +409,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -434,7 +434,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -459,7 +459,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -484,7 +484,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -509,7 +509,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -534,7 +534,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -559,7 +559,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -584,7 +584,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -609,7 +609,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -634,7 +634,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -659,7 +659,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -684,7 +684,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -709,7 +709,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -734,7 +734,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -759,7 +759,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -784,7 +784,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -809,7 +809,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -834,7 +834,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -859,7 +859,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -884,7 +884,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -909,7 +909,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -934,7 +934,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -959,7 +959,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -984,7 +984,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1009,7 +1009,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1034,7 +1034,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1059,7 +1059,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1084,7 +1084,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1109,7 +1109,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1134,7 +1134,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1159,7 +1159,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1184,7 +1184,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1209,7 +1209,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1234,7 +1234,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1259,7 +1259,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1284,7 +1284,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1309,7 +1309,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.229Z"
   },
@@ -1334,7 +1334,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1359,7 +1359,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1384,7 +1384,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1409,7 +1409,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1434,7 +1434,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1459,7 +1459,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1484,7 +1484,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1509,7 +1509,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1534,7 +1534,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1559,7 +1559,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1584,7 +1584,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1609,7 +1609,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1634,7 +1634,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1659,7 +1659,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1684,7 +1684,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1709,7 +1709,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1734,7 +1734,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1759,7 +1759,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1784,7 +1784,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1809,7 +1809,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1834,7 +1834,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1859,7 +1859,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1884,7 +1884,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1909,7 +1909,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1934,7 +1934,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1959,7 +1959,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -1984,7 +1984,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2009,7 +2009,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2034,7 +2034,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2059,7 +2059,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2084,7 +2084,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2109,7 +2109,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2134,7 +2134,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2159,7 +2159,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2184,7 +2184,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2209,7 +2209,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2234,7 +2234,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2259,7 +2259,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2284,7 +2284,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2309,7 +2309,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2334,7 +2334,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2359,7 +2359,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2384,7 +2384,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2409,7 +2409,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2434,7 +2434,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2459,7 +2459,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2484,7 +2484,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2509,7 +2509,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2534,7 +2534,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2559,7 +2559,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2584,7 +2584,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2609,7 +2609,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2634,7 +2634,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2659,7 +2659,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2684,7 +2684,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2709,7 +2709,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2734,7 +2734,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2759,7 +2759,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2784,7 +2784,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2809,7 +2809,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2834,7 +2834,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2859,7 +2859,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2884,7 +2884,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2909,7 +2909,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.230Z"
   },
@@ -2934,7 +2934,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -2959,7 +2959,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By VEL",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -2984,7 +2984,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By Bargen",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3009,7 +3009,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "progress",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3034,7 +3034,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3059,7 +3059,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3084,7 +3084,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3109,7 +3109,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3134,7 +3134,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3159,7 +3159,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3184,7 +3184,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3209,7 +3209,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3234,7 +3234,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3259,7 +3259,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3284,7 +3284,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3309,7 +3309,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3334,7 +3334,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3359,7 +3359,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3384,7 +3384,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3409,7 +3409,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3434,7 +3434,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3459,7 +3459,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3484,7 +3484,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3509,7 +3509,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3534,7 +3534,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3559,7 +3559,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3584,7 +3584,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3609,7 +3609,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3634,7 +3634,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3659,7 +3659,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3684,7 +3684,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3709,7 +3709,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3734,7 +3734,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3759,7 +3759,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3784,7 +3784,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3809,7 +3809,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3834,7 +3834,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3859,7 +3859,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3884,7 +3884,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3909,7 +3909,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3934,7 +3934,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3959,7 +3959,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -3984,7 +3984,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4009,7 +4009,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4034,7 +4034,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4059,7 +4059,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4084,7 +4084,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4109,7 +4109,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4134,7 +4134,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4159,7 +4159,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4184,7 +4184,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4209,7 +4209,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4234,7 +4234,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4259,7 +4259,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4284,7 +4284,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4309,7 +4309,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4334,7 +4334,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4359,7 +4359,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4384,7 +4384,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4409,7 +4409,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4434,7 +4434,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4459,7 +4459,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4484,7 +4484,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4509,7 +4509,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4534,7 +4534,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4559,7 +4559,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4584,7 +4584,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4609,7 +4609,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4634,7 +4634,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4659,7 +4659,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4684,7 +4684,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4709,7 +4709,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4734,7 +4734,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4759,7 +4759,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.231Z"
   },
@@ -4784,7 +4784,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -4809,7 +4809,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -4834,7 +4834,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -4859,7 +4859,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -4884,7 +4884,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -4909,7 +4909,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -4934,7 +4934,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -4959,7 +4959,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -4984,7 +4984,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5009,7 +5009,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5034,7 +5034,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5059,7 +5059,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5084,7 +5084,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5109,7 +5109,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5134,7 +5134,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5159,7 +5159,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5184,7 +5184,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5209,7 +5209,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5234,7 +5234,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5259,7 +5259,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5284,7 +5284,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5309,7 +5309,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5334,7 +5334,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5359,7 +5359,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5384,7 +5384,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5409,7 +5409,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5434,7 +5434,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5459,7 +5459,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5484,7 +5484,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5509,7 +5509,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5534,7 +5534,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5559,7 +5559,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5584,7 +5584,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5609,7 +5609,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5634,7 +5634,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5659,7 +5659,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5684,7 +5684,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5709,7 +5709,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5734,7 +5734,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5759,7 +5759,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5784,7 +5784,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5809,7 +5809,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5834,7 +5834,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5859,7 +5859,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5884,7 +5884,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5909,7 +5909,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5934,7 +5934,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5959,7 +5959,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -5984,7 +5984,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6009,7 +6009,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6034,7 +6034,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6059,7 +6059,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6084,7 +6084,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6109,7 +6109,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6134,7 +6134,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6159,7 +6159,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6184,7 +6184,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6209,7 +6209,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6234,7 +6234,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6259,7 +6259,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6284,7 +6284,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6309,7 +6309,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6334,7 +6334,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6359,7 +6359,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6384,7 +6384,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6409,7 +6409,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6434,7 +6434,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6459,7 +6459,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6484,7 +6484,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6509,7 +6509,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6534,7 +6534,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6559,7 +6559,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.232Z"
   },
@@ -6584,7 +6584,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6609,7 +6609,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6634,7 +6634,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6659,7 +6659,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6684,7 +6684,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6709,7 +6709,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6734,7 +6734,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6759,7 +6759,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6784,7 +6784,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6809,7 +6809,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6834,7 +6834,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6859,7 +6859,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6884,7 +6884,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6909,7 +6909,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6934,7 +6934,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6959,7 +6959,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -6984,7 +6984,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7009,7 +7009,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7034,7 +7034,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7059,7 +7059,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7084,7 +7084,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7109,7 +7109,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7134,7 +7134,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7159,7 +7159,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7184,7 +7184,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7209,7 +7209,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7234,7 +7234,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7259,7 +7259,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7284,7 +7284,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7309,7 +7309,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7334,7 +7334,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7359,7 +7359,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7384,7 +7384,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7409,7 +7409,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7434,7 +7434,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7459,7 +7459,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7484,7 +7484,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7509,7 +7509,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7534,7 +7534,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7559,7 +7559,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7584,7 +7584,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7609,7 +7609,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7634,7 +7634,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7659,7 +7659,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7684,7 +7684,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7709,7 +7709,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7734,7 +7734,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7759,7 +7759,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7784,7 +7784,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7809,7 +7809,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7834,7 +7834,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7859,7 +7859,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7884,7 +7884,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7909,7 +7909,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7934,7 +7934,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7959,7 +7959,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -7984,7 +7984,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8009,7 +8009,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8034,7 +8034,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8059,7 +8059,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8084,7 +8084,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8109,7 +8109,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8134,7 +8134,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8159,7 +8159,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8184,7 +8184,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8209,7 +8209,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8234,7 +8234,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8259,7 +8259,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8284,7 +8284,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8309,7 +8309,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8334,7 +8334,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8359,7 +8359,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8384,7 +8384,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8409,7 +8409,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8434,7 +8434,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8459,7 +8459,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8484,7 +8484,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8509,7 +8509,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8534,7 +8534,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8559,7 +8559,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8584,7 +8584,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8609,7 +8609,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8634,7 +8634,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8659,7 +8659,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8684,7 +8684,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8709,7 +8709,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8734,7 +8734,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8759,7 +8759,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8784,7 +8784,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8809,7 +8809,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8834,7 +8834,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8859,7 +8859,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8884,7 +8884,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8909,7 +8909,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8934,7 +8934,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8959,7 +8959,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -8984,7 +8984,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -9009,7 +9009,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -9034,7 +9034,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -9059,7 +9059,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -9084,7 +9084,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -9109,7 +9109,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -9134,7 +9134,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -9159,7 +9159,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -9184,7 +9184,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -9209,7 +9209,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.233Z"
   },
@@ -9234,7 +9234,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9259,7 +9259,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9284,7 +9284,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9309,7 +9309,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9334,7 +9334,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9359,7 +9359,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9384,7 +9384,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9409,7 +9409,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9434,7 +9434,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9459,7 +9459,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9484,7 +9484,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9509,7 +9509,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9534,7 +9534,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9559,7 +9559,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9584,7 +9584,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9609,7 +9609,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9634,7 +9634,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9659,7 +9659,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9684,7 +9684,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9709,7 +9709,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9734,7 +9734,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9759,7 +9759,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9784,7 +9784,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9809,7 +9809,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9834,7 +9834,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9859,7 +9859,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9884,7 +9884,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9909,7 +9909,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9934,7 +9934,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9959,7 +9959,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -9984,7 +9984,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10009,7 +10009,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10034,7 +10034,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10059,7 +10059,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10084,7 +10084,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10109,7 +10109,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10134,7 +10134,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10159,7 +10159,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10184,7 +10184,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10209,7 +10209,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10234,7 +10234,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10259,7 +10259,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10284,7 +10284,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10309,7 +10309,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10334,7 +10334,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10359,7 +10359,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10384,7 +10384,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10409,7 +10409,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10434,7 +10434,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10459,7 +10459,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10484,7 +10484,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10509,7 +10509,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10534,7 +10534,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10559,7 +10559,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10584,7 +10584,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10609,7 +10609,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10634,7 +10634,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10659,7 +10659,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10684,7 +10684,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10709,7 +10709,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10734,7 +10734,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10759,7 +10759,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10784,7 +10784,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10809,7 +10809,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10834,7 +10834,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10859,7 +10859,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10884,7 +10884,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10909,7 +10909,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10934,7 +10934,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10959,7 +10959,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -10984,7 +10984,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -11009,7 +11009,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -11034,7 +11034,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -11059,7 +11059,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -11084,7 +11084,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -11109,7 +11109,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -11134,7 +11134,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -11159,7 +11159,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -11184,7 +11184,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -11209,7 +11209,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   },
@@ -11234,7 +11234,7 @@ export const initialCables: CableEntry[] = [
     "cableTerminationStatus": "Complete By VEL",
     "preCommissioningStatus": "Complete By VEL",
     "preCommissioningRemarks": "",
-    "commissioningStatus": "Complete By Bargen",
+    "commissioningStatus": "Pending",
     "commissioningRemarks": "",
     "updatedAt": "2026-11-19T14:23:04.234Z"
   }
