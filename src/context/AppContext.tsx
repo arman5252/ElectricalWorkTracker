@@ -19,6 +19,7 @@ import {
   canSignApproval, 
   isStaffProfile,
   loadStoredStaffAccounts,
+  mergeStaffAccountsWithDefaults,
   saveStoredStaffAccounts,
   DEFAULT_STAFF_ACCOUNTS
 } from '../services/authService';
@@ -878,9 +879,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // 1d. Fetch Staff Accounts Credentials from Supabase
     fetchStaffAccountsFromSupabase().then(dbAccounts => {
       if (dbAccounts && Array.isArray(dbAccounts) && dbAccounts.length > 0) {
-        setStaffAccounts(dbAccounts);
-        saveStoredStaffAccounts(dbAccounts);
-        console.log(`[Supabase DB] Loaded ${dbAccounts.length} staff credentials accounts`);
+        const merged = mergeStaffAccountsWithDefaults(dbAccounts);
+        setStaffAccounts(merged);
+        saveStoredStaffAccounts(merged);
+        console.log(`[Supabase DB] Loaded ${merged.length} staff credentials accounts`);
       }
     }).catch(err => console.warn('[Supabase Staff Accounts Load Warning]:', err));
 
@@ -942,8 +944,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               try {
                 const parsed = JSON.parse(payload.new.description);
                 if (Array.isArray(parsed) && parsed.length > 0) {
-                  setStaffAccounts(parsed);
-                  saveStoredStaffAccounts(parsed);
+                  const merged = mergeStaffAccountsWithDefaults(parsed);
+                  setStaffAccounts(merged);
+                  saveStoredStaffAccounts(merged);
                 }
               } catch (e) {}
               return;

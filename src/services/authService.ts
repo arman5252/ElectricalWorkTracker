@@ -44,11 +44,40 @@ export const DEFAULT_STAFF_ACCOUNTS: StaffAccountItem[] = [
     approvalKey: 'approvedBy3',
     approvalName: 'Md Fahad (Manager PP)',
     aliases: ['fahad-sir']
+  },
+  {
+    id: 'nasir',
+    name: 'Md. Nasir Uddin',
+    title: 'Moderator (Engineer)',
+    role: 'engineer',
+    username: 'Nasir',
+    password: 'Nasir2026',
+    aliases: ['nasir-uddin']
   }
 ];
 
 export const STAFF_ACCOUNTS_STORAGE_KEY = 'volttrack_staff_accounts_credentials';
 export const AUTH_STORAGE_KEY = 'volttrack_auth_session_user';
+
+export function mergeStaffAccountsWithDefaults(savedList: StaffAccountItem[] | null | undefined): StaffAccountItem[] {
+  if (!Array.isArray(savedList) || savedList.length === 0) {
+    return DEFAULT_STAFF_ACCOUNTS;
+  }
+  return DEFAULT_STAFF_ACCOUNTS.map(def => {
+    const match = savedList.find(
+      (p: any) => p && (p.id === def.id || (def.approvalKey && p.role === def.role && p.approvalKey === def.approvalKey))
+    );
+    if (match) {
+      return {
+        ...def,
+        username: match.username || def.username,
+        password: match.password || def.password,
+        lastUpdated: match.lastUpdated
+      };
+    }
+    return def;
+  });
+}
 
 export function loadStoredStaffAccounts(): StaffAccountItem[] {
   try {
@@ -56,18 +85,7 @@ export function loadStoredStaffAccounts(): StaffAccountItem[] {
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return DEFAULT_STAFF_ACCOUNTS.map(def => {
-          const match = parsed.find((p: any) => p && (p.id === def.id || (p.role === def.role && p.approvalKey === def.approvalKey)));
-          if (match) {
-            return {
-              ...def,
-              username: match.username || def.username,
-              password: match.password || def.password,
-              lastUpdated: match.lastUpdated
-            };
-          }
-          return def;
-        });
+        return mergeStaffAccountsWithDefaults(parsed);
       }
     }
   } catch (e) {

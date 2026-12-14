@@ -10,7 +10,7 @@ export interface AppUser {
 }
 
 export interface StaffAccountItem {
-  id: string; // 'arman' | 'nayem' | 'mossadek' | 'fahad'
+  id: string; // 'arman' | 'nayem' | 'mossadek' | 'fahad' | 'nasir'
   name: string;
   title: string;
   role: UserRole;
@@ -26,6 +26,7 @@ export const STAFF_MEMBERS: { name: string; username: string; title: string; rol
   { name: 'Nayem Siddik', username: 'Nayem', title: 'Senior Engineer', role: 'engineer' },
   { name: 'Mossadek Hossain', username: 'Mossadek', title: 'Senior Engineer', role: 'engineer' },
   { name: 'Md Fahad', username: 'Fahad', title: 'Manager PP', role: 'manager' },
+  { name: 'Md. Nasir Uddin', username: 'Nasir', title: 'Moderator (Engineer)', role: 'engineer' },
   { name: 'Arman (Admin)', username: 'arman', title: 'System Administrator', role: 'admin' },
 ];
 
