@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { useApp } from '../context/AppContext';
+import { exportTableReportPdf } from '../utils/pdfExport';
 import {
   ALL_TERMINATION_SPECS,
   TERMINATION_DOC_META,
@@ -8,6 +10,7 @@ import {
   Cable,
   Search,
   Download,
+  FileText,
   ChevronDown,
   ChevronRight,
   ArrowRight,
@@ -25,6 +28,7 @@ const CABINETS: { key: 'ALL' | TerminationCabinet; label: string; fullName: stri
 ];
 
 export const CableTerminationSpecsView: React.FC = () => {
+  const { isStaff, currentUser, settings, showToast } = useApp();
   const [selectedCabinet, setSelectedCabinet] = useState<'ALL' | TerminationCabinet>('ALL');
   const [cableTypeFilter, setCableTypeFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -143,6 +147,58 @@ export const CableTerminationSpecsView: React.FC = () => {
     document.body.removeChild(link);
   };
 
+  const handleExportPdf = () => {
+    const headers = [
+      'Cabinet',
+      'Pg',
+      'Cable Tag',
+      'Size / Type',
+      'Core',
+      'From Loc',
+      'From Term',
+      'To Term',
+      'To Loc',
+      'Function'
+    ];
+    const rows: (string | number)[][] = [];
+    for (const spec of filteredSpecs) {
+      for (const c of spec.cores) {
+        rows.push([
+          spec.cabinet,
+          spec.page,
+          spec.cableTag,
+          `${spec.conductors}x${spec.crossSection} ${spec.cableType}`,
+          c.core,
+          c.fromLocation,
+          c.fromTerminal,
+          c.toTerminal,
+          c.toLocation,
+          c.functionText || spec.functionText
+        ]);
+      }
+    }
+    exportTableReportPdf({
+      title: 'Cable Termination Specifications Report',
+      subtitle: `Doc ${TERMINATION_DOC_META.docNo} Rev ${TERMINATION_DOC_META.revision} | Cabinet: ${selectedCabinet}`,
+      projectTitle: settings.projectTitle,
+      generatedBy: currentUser?.name,
+      filename: `Cable_Termination_Spec_${selectedCabinet}_${new Date().toISOString().slice(0, 10)}.pdf`,
+      orientation: 'landscape',
+      summary: [
+        { label: 'Cabinet Filter', value: selectedCabinet },
+        { label: 'Cables Matched', value: String(filteredSpecs.length) },
+        { label: 'Total Core Rows', value: String(rows.length) }
+      ],
+      headers,
+      rows,
+      columnStyles: {
+        0: { cellWidth: 15, halign: 'center' },
+        1: { cellWidth: 10, halign: 'center' }
+      }
+    });
+    showToast(`Exported Termination Spec PDF (${filteredSpecs.length} cables)`, 'success');
+  };
+
   const getCabinetBadgeStyle = (cabinet: TerminationCabinet) => {
     switch (cabinet) {
       case 'GCC':
@@ -198,6 +254,15 @@ export const CableTerminationSpecsView: React.FC = () => {
             <Download className="w-3.5 h-3.5 text-emerald-400" />
             <span>Export CSV ({filteredSpecs.length})</span>
           </button>
+          {isStaff && (
+            <button
+              onClick={handleExportPdf}
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-rose-600/90 hover:bg-rose-500 border border-rose-500/50 text-white font-semibold rounded-xl text-xs transition-all shadow-sm"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Export PDF ({filteredSpecs.length})</span>
+            </button>
+          )}
         </div>
       </div>
 

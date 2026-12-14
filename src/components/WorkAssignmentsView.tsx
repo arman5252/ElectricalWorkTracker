@@ -18,9 +18,11 @@ import {
   Trash2,
   Edit3,
   ExternalLink,
-  Layers
+  Layers,
+  FileText
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { exportTableReportPdf } from '../utils/pdfExport';
 import { WorkAssignment, WorkAssignmentStatus, WorkPriority, STAFF_MEMBERS } from '../types';
 
 export const WorkAssignmentsView: React.FC = () => {
@@ -31,6 +33,8 @@ export const WorkAssignmentsView: React.FC = () => {
     openAssignWorkModal, 
     currentUser,
     isStaff,
+    settings,
+    showToast,
     setSelectedCable,
     cables,
     setActiveView
@@ -105,6 +109,49 @@ export const WorkAssignmentsView: React.FC = () => {
     }
   };
 
+  const handleExportPdf = () => {
+    const headers = [
+      'Title',
+      'Assigned To',
+      'Priority',
+      'Status',
+      'Cable Tag',
+      'Section',
+      'Due Date',
+      'Assigned By',
+      'Notes'
+    ];
+    const rows = filteredAssignments.map(a => [
+      a.title,
+      a.assignedToName || a.assignedToUsername,
+      a.priority,
+      a.status,
+      a.cableTag || '-',
+      a.section || '-',
+      a.dueDate || '-',
+      a.assignedBy || '-',
+      a.completionNotes || a.description || '-'
+    ]);
+    const completed = filteredAssignments.filter(a => a.status === 'Completed').length;
+    const pending = filteredAssignments.filter(a => a.status === 'Pending' || a.status === 'In Progress').length;
+    exportTableReportPdf({
+      title: 'Staff Work Assignments Report',
+      subtitle: `Staff: ${staffFilter} | Status: ${statusFilter} | Priority: ${priorityFilter} (${filteredAssignments.length} tasks)`,
+      projectTitle: settings.projectTitle,
+      generatedBy: currentUser?.name,
+      filename: `Work_Assignments_Report_${new Date().toISOString().slice(0, 10)}.pdf`,
+      orientation: 'landscape',
+      summary: [
+        { label: 'Tasks Shown', value: String(filteredAssignments.length) },
+        { label: 'Completed', value: String(completed) },
+        { label: 'Active / Pending', value: String(pending) }
+      ],
+      headers,
+      rows
+    });
+    showToast(`Exported Work Assignments PDF (${filteredAssignments.length} tasks)`, 'success');
+  };
+
   return (
     <div className="space-y-4 text-xs">
       {/* View Header */}
@@ -128,15 +175,24 @@ export const WorkAssignmentsView: React.FC = () => {
           </div>
         </div>
 
-        {/* Assign New Work Button - Staff Profile Only */}
+        {/* Staff Action Buttons */}
         {isStaff && (
-          <button
-            onClick={() => openAssignWorkModal()}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold rounded-xl text-xs transition-all shadow-md shadow-amber-500/20 active:scale-95 shrink-0 self-start sm:self-auto"
-          >
-            <Plus className="w-4 h-4 stroke-[3]" />
-            <span>Assign New Work</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+            <button
+              onClick={handleExportPdf}
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-rose-600/90 hover:bg-rose-500 border border-rose-500/50 text-white font-semibold rounded-xl text-xs transition-all shadow-sm active:scale-95"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Export PDF</span>
+            </button>
+            <button
+              onClick={() => openAssignWorkModal()}
+              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold rounded-xl text-xs transition-all shadow-md shadow-amber-500/20 active:scale-95"
+            >
+              <Plus className="w-4 h-4 stroke-[3]" />
+              <span>Assign New Work</span>
+            </button>
+          </div>
         )}
       </div>
 

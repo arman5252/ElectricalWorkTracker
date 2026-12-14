@@ -14,7 +14,9 @@ import {
 } from 'recharts';
 import { useApp } from '../context/AppContext';
 import { normalizeStatus } from './ScheduleView';
-import { 
+import { exportTableReportPdf } from '../utils/pdfExport';
+import {
+  FileText, 
   BarChart3, 
   Zap, 
   Layers, 
@@ -31,6 +33,10 @@ import {
 export const VisualChartsView: React.FC = () => {
   const { 
     cables, 
+    isStaff,
+    currentUser,
+    settings,
+    showToast,
     setActiveView, 
     setCableLayingFilter, 
     setPreCommissioningFilter, 
@@ -150,8 +156,64 @@ export const VisualChartsView: React.FC = () => {
       count
     }));
 
+  const handleExportPdf = () => {
+    const headers = ['Category / Stage', 'Complete / Signed', 'In Progress', 'Pending / Remaining', 'Total', 'Completion %'];
+    const totalCount = cables.length || 1;
+    const rows: (string | number)[][] = [
+      ...stagesComparisonData.map(s => [
+        s.stage,
+        s.complete,
+        s.progress,
+        s.pending,
+        cables.length,
+        `${Math.round((s.complete / totalCount) * 100)}%`
+      ]),
+      ...approverData.map(a => [
+        `Approval: ${a.name}`,
+        a.signed,
+        0,
+        a.remaining,
+        cables.length,
+        `${Math.round((a.signed / totalCount) * 100)}%`
+      ])
+    ];
+    exportTableReportPdf({
+      title: 'Analytics & Visual Progress Summary Report',
+      subtitle: `Stage completion & multi-level sign-off metrics across ${cables.length} cables`,
+      projectTitle: settings.projectTitle,
+      generatedBy: currentUser?.name,
+      filename: `Analytics_Summary_Report_${new Date().toISOString().slice(0, 10)}.pdf`,
+      orientation: 'portrait',
+      summary: [
+        { label: 'Total Cables', value: String(cables.length) },
+        { label: 'Laying Complete', value: `${layingDone} (${Math.round((layingDone / totalCount) * 100)}%)` },
+        { label: 'Pre-Comm Complete', value: `${preDone} (${Math.round((preDone / totalCount) * 100)}%)` },
+        { label: 'Commissioning', value: `${commDone} (${Math.round((commDone / totalCount) * 100)}%)` }
+      ],
+      headers,
+      rows
+    });
+    showToast('Exported Analytics Summary PDF report', 'success');
+  };
+
   return (
     <div className="space-y-6">
+      {isStaff && (
+        <div className="glass-card px-5 py-3.5 rounded-2xl flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-black text-white">Analytics &amp; Progress Charts</h2>
+            <p className="text-[11px] text-slate-400">Interactive stage completion, approvals, and cable distribution</p>
+          </div>
+          <button
+            onClick={handleExportPdf}
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-rose-600/90 hover:bg-rose-500 border border-rose-500/50 text-white font-semibold rounded-xl text-xs transition-all shadow-sm active:scale-95 shrink-0"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Export PDF</span>
+          </button>
+        </div>
+      )}
+
       {/* 4 Summary Highlight Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
         

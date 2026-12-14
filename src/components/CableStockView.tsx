@@ -2,11 +2,13 @@ import React, { useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { CableStockItem } from '../types';
 import { normalizeStatus } from './ScheduleView';
+import { exportTableReportPdf } from '../utils/pdfExport';
 import {
   Package,
   Search,
   Plus,
   Download,
+  FileText,
   Edit3,
   Trash2,
   AlertTriangle,
@@ -54,6 +56,8 @@ export const CableStockView: React.FC = () => {
     deleteCableStockItem,
     restoreHiddenCableStock,
     currentUser,
+    isStaff,
+    settings,
     canEdit,
     setIsLoginModalOpen,
     setCableSizeFilter,
@@ -376,6 +380,53 @@ export const CableStockView: React.FC = () => {
     showToast('Exported Remaining Cable Stock CSV report', 'success');
   };
 
+  const handleExportPdf = () => {
+    const headers = [
+      'Cable Type',
+      'Size',
+      'Entries',
+      'Laid / Total Runs',
+      'Received',
+      'Used',
+      'Remaining',
+      'Min Alert',
+      'Status',
+      'Drum / Lot',
+      'Store Location'
+    ];
+    const rows = filteredRows.map(r => [
+      r.cableType,
+      r.conductorSize,
+      r.entriesCount,
+      `${r.laidRuns}/${r.totalRuns}`,
+      `${r.receivedQty} ${r.unit}`,
+      `${r.usedQty} ${r.unit}`,
+      `${r.remainingQty} ${r.unit}`,
+      `${r.minThreshold} ${r.unit}`,
+      r.status,
+      r.drumNo || '-',
+      r.storeLocation || '-'
+    ]);
+    const totalRem = filteredRows.reduce((acc, r) => acc + r.remainingQty, 0);
+    const lowOrOut = filteredRows.filter(r => r.status === 'Low Stock' || r.status === 'Out of Stock').length;
+    exportTableReportPdf({
+      title: 'Remaining Cable Stock Report',
+      subtitle: `Filter: ${typeFilter} | Status: ${statusFilter} (${filteredRows.length} items)`,
+      projectTitle: settings.projectTitle,
+      generatedBy: currentUser?.name,
+      filename: `Remaining_Cable_Stock_${new Date().toISOString().slice(0, 10)}.pdf`,
+      orientation: 'landscape',
+      summary: [
+        { label: 'Items Shown', value: String(filteredRows.length) },
+        { label: 'Total Remaining', value: `${totalRem.toLocaleString()} m` },
+        { label: 'Low / Out of Stock', value: String(lowOrOut) }
+      ],
+      headers,
+      rows
+    });
+    showToast(`Exported Remaining Cable Stock PDF (${filteredRows.length} items)`, 'success');
+  };
+
   const handleJumpToSchedule = (size: string, type: string) => {
     setCableSizeFilter(size);
     setCableTypeFilter(type);
@@ -469,6 +520,15 @@ export const CableStockView: React.FC = () => {
             <Download className="w-3.5 h-3.5 text-emerald-400" />
             <span>Export CSV</span>
           </button>
+          {isStaff && (
+            <button
+              onClick={handleExportPdf}
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-rose-600/90 hover:bg-rose-500 border border-rose-500/50 text-white font-semibold rounded-xl text-xs transition-all shadow-sm"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Export PDF</span>
+            </button>
+          )}
         </div>
       </div>
 

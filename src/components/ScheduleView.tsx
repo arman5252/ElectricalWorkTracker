@@ -1,11 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import { CableEntry, CableLayingStatus, CableTerminationStatus, CommissioningStatus } from '../types';
+import { exportTableReportPdf } from '../utils/pdfExport';
 import * as XLSX from 'xlsx';
 import { 
   Search, 
   RotateCcw, 
   Download, 
+  FileText,
   ArrowRight, 
   Eye, 
   LayoutGrid, 
@@ -431,6 +433,67 @@ export const ScheduleView: React.FC = () => {
     document.body.removeChild(link);
   };
 
+  const handleExportPdf = () => {
+    const headers = [
+      'SR',
+      'Section',
+      'Cable Tag',
+      'From',
+      'To',
+      'Runs',
+      'Size / Type',
+      'Laying',
+      'Termination',
+      'Pre-Comm',
+      'Comm',
+      'Approvals (L1 / L2 / L3)'
+    ];
+    const rows = filteredCables.map(c => [
+      c.srNo,
+      c.section,
+      c.cableTag,
+      `${c.fromLocation} (${c.fromEquipment})`,
+      `${c.toLocation} (${c.toEquipment})`,
+      c.runs,
+      `${c.cableSize} ${c.cableType}`,
+      c.cableLayingStatus,
+      c.cableTerminationStatus || 'Pending',
+      c.preCommissioningStatus,
+      c.commissioningStatus,
+      [
+        c.approvedBy1 ? `L1:${c.approvedBy1}` : 'L1:-',
+        c.approvedBy2 ? `L2:${c.approvedBy2}` : 'L2:-',
+        c.approvedBy3 ? `L3:${c.approvedBy3}` : 'L3:-',
+      ].join(' | ')
+    ]);
+    const layingDone = filteredCables.filter(c => c.cableLayingStatus.startsWith('Complete')).length;
+    const termDone = filteredCables.filter(c => (c.cableTerminationStatus || '').startsWith('Complete')).length;
+    const preDone = filteredCables.filter(c => c.preCommissioningStatus.startsWith('Complete')).length;
+    const commDone = filteredCables.filter(c => c.commissioningStatus.startsWith('Complete')).length;
+    exportTableReportPdf({
+      title: 'Cable Schedule & Status Report',
+      subtitle: `Filtered view (${filteredCables.length} cables)`,
+      projectTitle: settings.projectTitle,
+      generatedBy: currentUser?.name,
+      filename: `Cable_Schedule_Report_${new Date().toISOString().slice(0, 10)}.pdf`,
+      orientation: 'landscape',
+      summary: [
+        { label: 'Cables Shown', value: String(filteredCables.length) },
+        { label: 'Laying Done', value: `${layingDone}/${filteredCables.length}` },
+        { label: 'Termination Done', value: `${termDone}/${filteredCables.length}` },
+        { label: 'Pre-Comm Done', value: `${preDone}/${filteredCables.length}` },
+        { label: 'Comm Done', value: `${commDone}/${filteredCables.length}` }
+      ],
+      headers,
+      rows,
+      columnStyles: {
+        0: { cellWidth: 10, halign: 'center' },
+        5: { cellWidth: 10, halign: 'center' }
+      }
+    });
+    showToast(`Exported PDF report (${filteredCables.length} cables)`, 'success');
+  };
+
   const handleImportExcel = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -623,7 +686,7 @@ export const ScheduleView: React.FC = () => {
               </button>
             )}
 
-            {/* Export CSV button - Visible ONLY for logged-in profiles: Admin, Nayem, Mossadek, Fahad */}
+            {/* Export CSV & PDF buttons - Visible for Staff */}
             {currentUser && (
               <button
                 onClick={handleExportCsv}
@@ -632,6 +695,16 @@ export const ScheduleView: React.FC = () => {
               >
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Export CSV</span>
+              </button>
+            )}
+            {isStaff && (
+              <button
+                onClick={handleExportPdf}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-600/90 hover:bg-rose-500 text-white border border-rose-500/50 rounded-xl text-xs font-semibold transition-all active:scale-95 shadow-sm"
+                title="Download PDF report"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Export PDF</span>
               </button>
             )}
           </div>
