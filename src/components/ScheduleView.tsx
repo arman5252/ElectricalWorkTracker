@@ -558,9 +558,9 @@ export const ScheduleView: React.FC = () => {
       <div className="glass-card rounded-2xl p-4 shadow-xl space-y-3.5">
         
         {/* Row 1: Search + Fast Schedule Tabs + Mode & Export */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Search */}
-          <div className="relative flex-1 max-w-lg">
+          <div className="relative flex-1 min-w-[240px] max-w-xl">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
@@ -583,7 +583,7 @@ export const ScheduleView: React.FC = () => {
           </div>
 
           {/* Schedule Fast Selector Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto text-xs shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
             {[
               { id: 'All', label: 'All Schedules', count: cables.length },
               { id: 'LV Power', label: 'LV Power Cables', count: cables.filter(c => (c.scheduleType || '').includes('LV Power')).length },
@@ -612,7 +612,7 @@ export const ScheduleView: React.FC = () => {
           </div>
 
           {/* Table/Card View & Export */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center bg-slate-950 border border-slate-800 rounded-xl p-0.5">
               <button
                 onClick={() => setViewMode('table')}
