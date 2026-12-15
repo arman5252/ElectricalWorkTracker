@@ -110,6 +110,16 @@ export const ReportManualDesignView: React.FC = () => {
   const lastScrollRatioRef = useRef<{ y: number; x: number }>({ y: 0, x: 0.5 });
   const isRenderingPdfRef = useRef(false);
   const autoFitOnOpenRef = useRef(false);
+  const pinchStartRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const [isMobileScreen, setIsMobileScreen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobileScreen(window.innerWidth < 640);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     if (!previewState) return;
@@ -192,6 +202,47 @@ export const ReportManualDesignView: React.FC = () => {
     return () => el.removeEventListener('wheel', onWheel);
   }, [previewState]);
 
+  // Mobile two-finger pinch-to-zoom inside PDF viewer
+  useEffect(() => {
+    const el = pdfScrollContainerRef.current;
+    if (!el || !previewState || previewState.isImage) return;
+
+    const getTouchDist = (t1: Touch, t2: Touch) =>
+      Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        pinchStartRef.current = {
+          dist: getTouchDist(e.touches[0], e.touches[1]),
+          zoom: pdfZoom
+        };
+      }
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && pinchStartRef.current) {
+        e.preventDefault();
+        const dist = getTouchDist(e.touches[0], e.touches[1]);
+        const ratio = dist / Math.max(1, pinchStartRef.current.dist);
+        const nextZoom = Math.min(3.0, Math.max(0.2, Number((pinchStartRef.current.zoom * ratio).toFixed(2))));
+        setPdfZoom(nextZoom);
+      }
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) {
+        pinchStartRef.current = null;
+      }
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [previewState, pdfZoom]);
+
   useEffect(() => {
     return () => {
       if (previewState?.blobUrl && previewState.blobUrl.startsWith('blob:')) {
@@ -255,21 +306,28 @@ export const ReportManualDesignView: React.FC = () => {
             }
           }
           const viewport = page.getViewport({ scale: activeScale, rotation: effectiveRotation });
+          // Cap backing canvas dimensions for mobile browser GPU memory limits
+          const maxDim = 4096;
+          const safeDpr = Math.min(
+            dpr,
+            maxDim / Math.max(1, viewport.width),
+            maxDim / Math.max(1, viewport.height)
+          );
 
           const wrapper = document.createElement('div');
           wrapper.className = 'mb-4 shadow-2xl rounded-sm overflow-hidden bg-white border border-slate-700/60';
           wrapper.setAttribute('data-page-num', String(pageNum));
 
           const canvas = document.createElement('canvas');
-          canvas.width = Math.floor(viewport.width * dpr);
-          canvas.height = Math.floor(viewport.height * dpr);
+          canvas.width = Math.floor(viewport.width * safeDpr);
+          canvas.height = Math.floor(viewport.height * safeDpr);
           canvas.style.width = `${Math.floor(viewport.width)}px`;
           canvas.style.height = `${Math.floor(viewport.height)}px`;
           canvas.style.display = 'block';
 
           const ctx = canvas.getContext('2d');
           if (ctx) {
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.setTransform(safeDpr, 0, 0, safeDpr, 0, 0);
             await page.render({ canvasContext: ctx, viewport, canvas } as any).promise;
           }
           if (cancelled) return;
@@ -795,8 +853,68 @@ export const ReportManualDesignView: React.FC = () => {
         </div>
       </div>
 
-      {/* Document List Table */}
-      <div className="glass-card rounded-2xl overflow-hidden border border-slate-800 shadow-xl">
+      {/* Mobile Document Cards (visible on < md screens) */}
+      <div className="md:hidden space-y-2.5">
+        {filteredDocs.length === 0 ? (
+          <div className="glass-card rounded-2xl p-8 text-center text-xs text-slate-400">
+            {projectDocuments.length === 0
+              ? 'No files uploaded yet. Logged-in staff can upload PDF, manuals, reports, or design files above.'
+              : 'No documents matched your search or category filter.'}
+          </div>
+        ) : (
+          filteredDocs.map(doc => (
+            <div key={doc.id} className="glass-card rounded-2xl p-3.5 border border-slate-800 space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                {getCategoryBadge(doc.category)}
+                <span className="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-mono font-bold text-[10px] border border-slate-700">
+                  {getFileExtension(doc.fileName)} • {formatFileSize(doc.fileSize)}
+                </span>
+              </div>
+              <div>
+                <div className="font-bold text-white text-sm">{doc.title}</div>
+                <div className="text-[11px] font-mono text-slate-400 truncate mt-0.5">{doc.fileName}</div>
+                {doc.description && <div className="text-[11px] text-slate-300 mt-1">{doc.description}</div>}
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+                <span>{doc.uploadedBy}</span>
+                <span className="font-mono">{new Date(doc.uploadedAt).toLocaleDateString()}</span>
+              </div>
+              <div className="flex items-center gap-2 pt-1">
+                {isPreviewable(doc) && (
+                  <button
+                    onClick={() => handlePreview(doc)}
+                    disabled={busyDocId === doc.id}
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold border border-sky-500/30"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>View PDF</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => handleDownload(doc)}
+                  disabled={busyDocId === doc.id}
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-bold border border-emerald-500/30"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{busyDocId === doc.id ? '...' : 'Download'}</span>
+                </button>
+                {isAdmin && (
+                  <button
+                    onClick={() => handleRemove(doc)}
+                    className="p-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30"
+                    title="Remove file (Admin Only)"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Document List Table (Desktop md+) */}
+      <div className="hidden md:block glass-card rounded-2xl overflow-hidden border border-slate-800 shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
@@ -889,16 +1007,18 @@ export const ReportManualDesignView: React.FC = () => {
         </div>
       </div>
 
-      {/* Same-Tab Resizable PDF / Image Viewer Window */}
+      {/* Same-Tab Resizable PDF / Image Viewer Window (Full-screen on Mobile) */}
       {previewState && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm sm:p-5"
           onClick={closePreview}
         >
           <div
             onClick={(e) => e.stopPropagation()}
             style={
-              isMaximized
+              isMobileScreen
+                ? { width: '100vw', height: '100dvh' }
+                : isMaximized
                 ? { width: '96vw', height: '92vh' }
                 : {
                     width: `${modalSize.width}px`,
@@ -909,7 +1029,7 @@ export const ReportManualDesignView: React.FC = () => {
                     maxHeight: '94vh'
                   }
             }
-            className="relative glass-card rounded-2xl border border-slate-700/80 shadow-2xl flex flex-col bg-slate-950 overflow-hidden"
+            className="relative glass-card sm:rounded-2xl border-0 sm:border sm:border-slate-700/80 shadow-2xl flex flex-col bg-slate-950 overflow-hidden"
           >
             {/* Edge-Style Viewer Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-800 bg-[#1e2433] shrink-0">
@@ -1053,7 +1173,7 @@ export const ReportManualDesignView: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setIsMaximized(v => !v)}
-                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                  className="hidden sm:inline-flex p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
                   title={isMaximized ? 'Restore window size' : 'Maximize window'}
                 >
                   {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -1105,8 +1225,8 @@ export const ReportManualDesignView: React.FC = () => {
               )}
             </div>
 
-            {/* Drag-to-resize grip in bottom-right corner */}
-            {!isMaximized && (
+            {/* Drag-to-resize grip in bottom-right corner (desktop only) */}
+            {!isMaximized && !isMobileScreen && (
               <div
                 onPointerDown={startResizeDrag}
                 title="Drag to resize window"
