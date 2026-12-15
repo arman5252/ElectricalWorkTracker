@@ -1637,13 +1637,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }).catch(err => console.warn('[Supabase Termination Specs Load Warning]:', err));
 
     // 1i. Fetch Report, Manual and Design documents metadata from Supabase
-    fetchDocumentsMetaFromSupabase().then(dbDocs => {
+    fetchDocumentsMetaFromSupabase().then(async dbDocs => {
       if (dbDocs !== null && Array.isArray(dbDocs)) {
-        setProjectDocuments(dbDocs);
+        let finalDocs = dbDocs;
+        // Auto-sync any locally cached docs that previously failed cloud sync
+        const updatedDocs = await Promise.all(
+          dbDocs.map(async doc => {
+            if (doc.storageType !== 'local') return doc;
+            try {
+              const localDataUrl = localStorage.getItem(`${DOC_PAYLOAD_PREFIX}${doc.id}`);
+              if (!localDataUrl) return doc;
+              const blobRes = await fetch(localDataUrl);
+              const blob = await blobRes.blob();
+              const file = new File([blob], doc.fileName, { type: doc.fileType || 'application/pdf' });
+              const uploaded = await uploadDocumentPayloadToSupabase(doc.id, file, localDataUrl);
+              if (uploaded.storageType !== 'local') {
+                return {
+                  ...doc,
+                  storageType: uploaded.storageType,
+                  storagePath: uploaded.storagePath
+                };
+              }
+            } catch (e) {}
+            return doc;
+          })
+        );
+        if (updatedDocs.some((d, idx) => d.storageType !== dbDocs[idx].storageType)) {
+          finalDocs = updatedDocs;
+          await saveDocumentsMetaToSupabase(finalDocs);
+        }
+        setProjectDocuments(finalDocs);
         try {
-          localStorage.setItem(DOCUMENTS_META_STORAGE_KEY, JSON.stringify(dbDocs));
+          localStorage.setItem(DOCUMENTS_META_STORAGE_KEY, JSON.stringify(finalDocs));
         } catch (e) {}
-        console.log(`[Supabase DB] Loaded ${dbDocs.length} Report/Manual/Design documents`);
+        console.log(`[Supabase DB] Loaded ${finalDocs.length} Report/Manual/Design documents`);
       }
     }).catch(err => console.warn('[Supabase Documents Load Warning]:', err));
 
