@@ -243,7 +243,8 @@ export async function fetchAllCablesFromSupabase(): Promise<CableEntry[] | null>
       r.cable_tag !== '__WORK_ASSIGNMENTS__' && 
       r.cable_tag !== '__EDIT_HISTORY__' && 
       r.cable_tag !== '__CUSTOM_STATUSES__' &&
-      r.cable_tag !== '__CABLE_STOCK__'
+      r.cable_tag !== '__CABLE_STOCK__' &&
+      r.cable_tag !== '__HANDOVER_DATA__'
     );
     const mapped = validRows.map(mapDbRowToCableEntry);
     return sortCablesInOrder(mapped);
@@ -540,6 +541,58 @@ export async function saveCableStockToSupabase(stockItems: CableStockItem[]): Pr
     return true;
   } catch (e: any) {
     console.error('[Supabase Cable Stock Save Exception]:', e?.message || e);
+    return false;
+  }
+}
+
+export const HANDOVER_DATA_RECORD_ID = '__SYSTEM_HANDOVER_DATA__';
+
+export async function fetchHandoverDataFromSupabase(): Promise<import('../data/handoverChecklist').HandoverOverrides | null> {
+  const client = getSupabaseClient();
+  if (!client) return null;
+  try {
+    const { data, error } = await client
+      .from('cables')
+      .select('description')
+      .eq('id', HANDOVER_DATA_RECORD_ID)
+      .maybeSingle();
+
+    if (error || !data || !data.description) return null;
+    const parsed = JSON.parse(data.description);
+    return {
+      checklist: parsed?.checklist || {},
+      punchList: parsed?.punchList || {}
+    };
+  } catch (e) {
+    console.warn('[Supabase Handover Data Fetch Error]:', e);
+    return null;
+  }
+}
+
+export async function saveHandoverDataToSupabase(
+  overrides: import('../data/handoverChecklist').HandoverOverrides
+): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client) return false;
+  try {
+    const row = {
+      id: HANDOVER_DATA_RECORD_ID,
+      schedule_type: 'System Meta',
+      section: 'Handover Management',
+      sr_no: '0',
+      cable_tag: '__HANDOVER_DATA__',
+      description: JSON.stringify(overrides),
+      notes: 'VEL Handover Checklist & Punch List overrides and signatures',
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await client.from('cables').upsert(row, { onConflict: 'id' });
+    if (error) {
+      console.error('[Supabase Handover Data Save Error]:', error.message);
+      return false;
+    }
+    return true;
+  } catch (e: any) {
+    console.error('[Supabase Handover Data Save Exception]:', e?.message || e);
     return false;
   }
 }

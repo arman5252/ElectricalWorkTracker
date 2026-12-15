@@ -25,6 +25,13 @@ import {
 } from '../services/authService';
 import { initialCables, boqSummary, projectMeta } from '../data/cableData';
 import { INITIAL_EDIT_HISTORY } from '../data/editHistoryData';
+import {
+  HANDOVER_CHECKLIST_ITEMS,
+  PROJECT_PUNCH_LIST_ITEMS,
+  HandoverChecklistItem,
+  PunchListItem,
+  HandoverOverrides
+} from '../data/handoverChecklist';
 import { 
   getSupabaseClient, 
   fetchAllCablesFromSupabase, 
@@ -46,7 +53,10 @@ import {
   CUSTOM_STATUSES_RECORD_ID,
   fetchCableStockFromSupabase,
   saveCableStockToSupabase,
-  CABLE_STOCK_RECORD_ID
+  CABLE_STOCK_RECORD_ID,
+  fetchHandoverDataFromSupabase,
+  saveHandoverDataToSupabase,
+  HANDOVER_DATA_RECORD_ID
 } from '../services/supabaseService';
 import * as XLSX from 'xlsx';
 
@@ -56,6 +66,7 @@ const ASSIGNMENTS_STORAGE_KEY = 'volttrack_work_assignments_v1';
 const EDIT_HISTORY_STORAGE_KEY = 'volttrack_staff_edit_history_v1';
 const CUSTOM_STATUSES_STORAGE_KEY = 'volttrack_custom_status_options_v1';
 const CABLE_STOCK_STORAGE_KEY = 'volttrack_cable_stock_v1';
+const HANDOVER_STORAGE_KEY = 'volttrack_handover_overrides_v1';
 
 export const DEFAULT_STATUS_OPTIONS: string[] = [
   'Complete By VEL',
@@ -186,6 +197,12 @@ interface AppContextType {
   deleteCableStockItem: (id: string, cableType?: string, conductorSize?: string) => Promise<boolean>;
   restoreHiddenCableStock: () => Promise<void>;
   bulkImportCableStock: (items: CableStockItem[]) => Promise<void>;
+
+  // Handover Checklist & Punch List Management
+  handoverChecklist: HandoverChecklistItem[];
+  handoverPunchList: PunchListItem[];
+  updateHandoverChecklistItem: (slNo: number, patch: Partial<HandoverChecklistItem>) => Promise<boolean>;
+  updatePunchListItem: (slNo: number, patch: Partial<PunchListItem>) => Promise<boolean>;
 
   // Staff Edit History & Audit Logs
   editHistory: StaffEditRecord[];
@@ -395,6 +412,97 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch (e) {}
     return [];
   });
+
+  // Handover Checklist & Punch List Overrides State
+  const [handoverOverrides, setHandoverOverrides] = useState<HandoverOverrides>(() => {
+    try {
+      const saved = localStorage.getItem(HANDOVER_STORAGE_KEY);
+      if (saved !== null) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            checklist: parsed.checklist || {},
+            punchList: parsed.punchList || {}
+          };
+        }
+      }
+    } catch (e) {}
+    return { checklist: {}, punchList: {} };
+  });
+
+  const handoverChecklist = useMemo(() => {
+    return HANDOVER_CHECKLIST_ITEMS.map(item => ({
+      ...item,
+      ...(handoverOverrides.checklist[item.slNo] || {})
+    }));
+  }, [handoverOverrides]);
+
+  const handoverPunchList = useMemo(() => {
+    return PROJECT_PUNCH_LIST_ITEMS.map(item => ({
+      ...item,
+      ...(handoverOverrides.punchList[item.slNo] || {})
+    }));
+  }, [handoverOverrides]);
+
+  const updateHandoverChecklistItem = async (
+    slNo: number,
+    patch: Partial<HandoverChecklistItem>
+  ): Promise<boolean> => {
+    if (!isStaffProfile(currentUser)) {
+      showToast('Staff login required to update Handover Checklist.', 'warning');
+      setIsLoginModalOpen(true);
+      return false;
+    }
+    const nextOverrides: HandoverOverrides = {
+      ...handoverOverrides,
+      checklist: {
+        ...handoverOverrides.checklist,
+        [slNo]: {
+          ...(handoverOverrides.checklist[slNo] || {}),
+          ...patch
+        }
+      }
+    };
+    setHandoverOverrides(nextOverrides);
+    try {
+      localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(nextOverrides));
+    } catch (e) {}
+    const synced = await saveHandoverDataToSupabase(nextOverrides);
+    if (!synced) {
+      showToast('Saved locally; cloud sync pending.', 'info');
+    }
+    return true;
+  };
+
+  const updatePunchListItem = async (
+    slNo: number,
+    patch: Partial<PunchListItem>
+  ): Promise<boolean> => {
+    if (!isStaffProfile(currentUser)) {
+      showToast('Staff login required to update Punch List.', 'warning');
+      setIsLoginModalOpen(true);
+      return false;
+    }
+    const nextOverrides: HandoverOverrides = {
+      ...handoverOverrides,
+      punchList: {
+        ...handoverOverrides.punchList,
+        [slNo]: {
+          ...(handoverOverrides.punchList[slNo] || {}),
+          ...patch
+        }
+      }
+    };
+    setHandoverOverrides(nextOverrides);
+    try {
+      localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(nextOverrides));
+    } catch (e) {}
+    const synced = await saveHandoverDataToSupabase(nextOverrides);
+    if (!synced) {
+      showToast('Saved locally; cloud sync pending.', 'info');
+    }
+    return true;
+  };
 
   const upsertCableStockItem = async (
     item: Partial<CableStockItem> & { cableType: string; conductorSize: string }
@@ -908,6 +1016,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }).catch(err => console.warn('[Supabase Cable Stock Load Warning]:', err));
 
+    // 1g. Fetch Handover Checklist & Punch List overrides from Supabase
+    fetchHandoverDataFromSupabase().then(dbHandover => {
+      if (dbHandover) {
+        setHandoverOverrides(dbHandover);
+        try {
+          localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(dbHandover));
+        } catch (e) {}
+        console.log('[Supabase DB] Loaded Handover Checklist & Punch List overrides');
+      }
+    }).catch(err => console.warn('[Supabase Handover Load Warning]:', err));
+
     // 2. Real-Time WebSocket Channel for instant sync across all users
     try {
       const channel = client
@@ -971,6 +1090,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 if (Array.isArray(parsed)) {
                   setCableStock(parsed);
                   localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(parsed));
+                }
+              } catch (e) {}
+              return;
+            }
+
+            // Check if it's handover checklist / punch list record
+            if (payload.new && (payload.new.id === HANDOVER_DATA_RECORD_ID || payload.new.cable_tag === '__HANDOVER_DATA__') && payload.new.description) {
+              try {
+                const parsed = JSON.parse(payload.new.description);
+                if (parsed && typeof parsed === 'object') {
+                  const next = { checklist: parsed.checklist || {}, punchList: parsed.punchList || {} };
+                  setHandoverOverrides(next);
+                  localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(next));
                 }
               } catch (e) {}
               return;
@@ -1623,6 +1755,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       deleteCableStockItem,
       restoreHiddenCableStock,
       bulkImportCableStock,
+      handoverChecklist,
+      handoverPunchList,
+      updateHandoverChecklistItem,
+      updatePunchListItem,
       editHistory,
       recordStaffEdit,
       clearEditHistory,

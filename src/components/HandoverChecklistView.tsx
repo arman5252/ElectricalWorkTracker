@@ -1,10 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { exportTableReportPdf } from '../utils/pdfExport';
+import { STAFF_MEMBERS } from '../types';
 import {
   HANDOVER_DOC_META,
-  HANDOVER_CHECKLIST_ITEMS,
-  PROJECT_PUNCH_LIST_ITEMS,
   HandoverStatus,
   PunchItemStatus
 } from '../data/handoverChecklist';
@@ -19,13 +18,51 @@ import {
   MinusCircle,
   RotateCcw,
   Check,
-  X
+  X,
+  PenTool
 } from 'lucide-react';
 
 type SubTab = 'checklist' | 'punchlist';
 
+const SUPPLIED_BY_OPTIONS = ['BEAS', 'MSIL', 'VEL', 'BEAS/MSIL', 'VEL-Bergen', 'AKIJ'];
+const HANDOVER_STATUS_OPTIONS: HandoverStatus[] = ['Completed', 'Punch Items', 'Pending', 'N/A'];
+const PUNCH_RESPONSIBLE_OPTIONS = ['VEL', 'VEL-Bergen', 'AKIJ', 'Bergen', 'VEL-AKIJ', 'MSIL', ''];
+const PUNCH_STATUS_OPTIONS: { value: PunchItemStatus; label: string }[] = [
+  { value: 'Open', label: 'Open' },
+  { value: 'In progress', label: 'In progress' },
+  { value: 'Closed', label: 'Closed' },
+  { value: '', label: '-' }
+];
+
+const getStaffInitials = (name: string): string => {
+  const parts = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'ST';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+const VEL_SIGN_OPTIONS = STAFF_MEMBERS.map(s => ({
+  initials: getStaffInitials(s.name),
+  label: `${getStaffInitials(s.name)} — ${s.name}`
+}));
+
+const AKIJ_SIGN_OPTIONS = [
+  { initials: 'AKIJ Rep', label: 'AKIJ Rep (Signed)' },
+  { initials: 'MSIL Rep', label: 'MSIL Rep (Signed)' },
+  { initials: 'Client OK', label: 'Client OK' }
+];
+
 export const HandoverChecklistView: React.FC = () => {
-  const { isStaff, currentUser, settings, showToast } = useApp();
+  const {
+    handoverChecklist,
+    handoverPunchList,
+    updateHandoverChecklistItem,
+    updatePunchListItem,
+    isStaff,
+    currentUser,
+    settings,
+    showToast
+  } = useApp();
 
   const [subTab, setSubTab] = useState<SubTab>('checklist');
   const [searchQuery, setSearchQuery] = useState('');
@@ -33,77 +70,74 @@ export const HandoverChecklistView: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('All');
   const [partyFilter, setPartyFilter] = useState('All');
 
-  // Unique sections & parties for checklist
+  const currentInitials = currentUser ? getStaffInitials(currentUser.name) : '';
+
   const sections = useMemo(() => {
     const map = new Map<string, string>();
-    for (const item of HANDOVER_CHECKLIST_ITEMS) {
+    for (const item of handoverChecklist) {
       if (!map.has(item.sectionCode)) {
         map.set(item.sectionCode, `${item.sectionCode} - ${item.sectionTitle}`);
       }
     }
     return Array.from(map.entries());
-  }, []);
+  }, [handoverChecklist]);
 
   const suppliers = useMemo(() => {
-    const set = new Set(HANDOVER_CHECKLIST_ITEMS.map(i => i.suppliedBy).filter(Boolean));
+    const set = new Set(handoverChecklist.map(i => i.suppliedBy).filter(Boolean));
     return Array.from(set).sort();
-  }, []);
+  }, [handoverChecklist]);
 
   const responsibles = useMemo(() => {
-    const set = new Set(PROJECT_PUNCH_LIST_ITEMS.map(i => i.responsible).filter(Boolean));
+    const set = new Set(handoverPunchList.map(i => i.responsible).filter(Boolean));
     return Array.from(set).sort();
-  }, []);
+  }, [handoverPunchList]);
 
-  // Checklist KPIs
   const checklistStats = useMemo(() => {
-    const total = HANDOVER_CHECKLIST_ITEMS.length;
-    const completed = HANDOVER_CHECKLIST_ITEMS.filter(i => i.status === 'Completed').length;
-    const punchItems = HANDOVER_CHECKLIST_ITEMS.filter(i => i.status === 'Punch Items').length;
-    const pending = HANDOVER_CHECKLIST_ITEMS.filter(i => i.status === 'Pending').length;
-    const na = HANDOVER_CHECKLIST_ITEMS.filter(i => i.status === 'N/A').length;
+    const total = handoverChecklist.length;
+    const completed = handoverChecklist.filter(i => i.status === 'Completed').length;
+    const punchItems = handoverChecklist.filter(i => i.status === 'Punch Items').length;
+    const pending = handoverChecklist.filter(i => i.status === 'Pending').length;
+    const na = handoverChecklist.filter(i => i.status === 'N/A').length;
     return { total, completed, punchItems, pending, na };
-  }, []);
+  }, [handoverChecklist]);
 
-  // Punch List KPIs
   const punchStats = useMemo(() => {
-    const total = PROJECT_PUNCH_LIST_ITEMS.length;
-    const open = PROJECT_PUNCH_LIST_ITEMS.filter(i => i.status === 'Open').length;
-    const inProgress = PROJECT_PUNCH_LIST_ITEMS.filter(i => i.status === 'In progress').length;
-    const unspecified = PROJECT_PUNCH_LIST_ITEMS.filter(i => !i.status).length;
-    return { total, open, inProgress, unspecified };
-  }, []);
+    const total = handoverPunchList.length;
+    const open = handoverPunchList.filter(i => i.status === 'Open').length;
+    const inProgress = handoverPunchList.filter(i => i.status === 'In progress').length;
+    const closed = handoverPunchList.filter(i => i.status === 'Closed').length;
+    return { total, open, inProgress, closed };
+  }, [handoverPunchList]);
 
-  // Filtered Checklist items
   const filteredChecklist = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return HANDOVER_CHECKLIST_ITEMS.filter(item => {
+    return handoverChecklist.filter(item => {
       if (sectionFilter !== 'All' && item.sectionCode !== sectionFilter) return false;
       if (statusFilter !== 'All' && item.status !== statusFilter) return false;
       if (partyFilter !== 'All' && item.suppliedBy !== partyFilter) return false;
       if (q) {
-        const hay = `${item.slNo} ${item.matrixRef} ${item.sectionTitle} ${item.subsectionTitle} ${item.description} ${item.suppliedBy} ${item.matrixRemarks} ${item.status}`.toLowerCase();
+        const hay = `${item.slNo} ${item.matrixRef} ${item.sectionTitle} ${item.subsectionTitle} ${item.description} ${item.suppliedBy} ${item.matrixRemarks} ${item.status} ${item.velInitials || ''} ${item.akijInitials || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [searchQuery, sectionFilter, statusFilter, partyFilter]);
+  }, [handoverChecklist, searchQuery, sectionFilter, statusFilter, partyFilter]);
 
-  // Filtered Punch List items
   const filteredPunchList = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return PROJECT_PUNCH_LIST_ITEMS.filter(item => {
+    return handoverPunchList.filter(item => {
       if (statusFilter !== 'All') {
         if (statusFilter === 'Unspecified' && item.status !== '') return false;
         if (statusFilter !== 'Unspecified' && item.status !== statusFilter) return false;
       }
       if (partyFilter !== 'All' && item.responsible !== partyFilter) return false;
       if (q) {
-        const hay = `${item.slNo} ${item.matrixRef} ${item.description} ${item.observation} ${item.responsible} ${item.status}`.toLowerCase();
+        const hay = `${item.slNo} ${item.matrixRef} ${item.description} ${item.observation} ${item.responsible} ${item.status} ${item.velInitials || ''} ${item.akijInitials || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [searchQuery, statusFilter, partyFilter]);
+  }, [handoverPunchList, searchQuery, statusFilter, partyFilter]);
 
   const handleTabSwitch = (tab: SubTab) => {
     setSubTab(tab);
@@ -117,6 +151,32 @@ export const HandoverChecklistView: React.FC = () => {
     setSectionFilter('All');
     setStatusFilter('All');
     setPartyFilter('All');
+  };
+
+  const getChecklistStatusSelectClass = (status: HandoverStatus) => {
+    switch (status) {
+      case 'Completed':
+        return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+      case 'Punch Items':
+        return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+      case 'Pending':
+        return 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+      default:
+        return 'bg-slate-800 text-slate-300 border-slate-700';
+    }
+  };
+
+  const getPunchStatusSelectClass = (status: PunchItemStatus) => {
+    switch (status) {
+      case 'Open':
+        return 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+      case 'In progress':
+        return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+      case 'Closed':
+        return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+      default:
+        return 'bg-slate-800 text-slate-300 border-slate-700';
+    }
   };
 
   const getChecklistStatusBadge = (status: HandoverStatus) => {
@@ -177,6 +237,40 @@ export const HandoverChecklistView: React.FC = () => {
     }
   };
 
+  const handleVelSignChange = async (
+    type: 'checklist' | 'punchlist',
+    slNo: number,
+    value: string
+  ) => {
+    const patch = { velInitials: value };
+    if (type === 'checklist') {
+      await updateHandoverChecklistItem(slNo, patch);
+    } else {
+      await updatePunchListItem(slNo, patch);
+    }
+    if (value) showToast(`VEL Rep. signed (${value})`, 'success');
+  };
+
+  const handleAkijSignChange = async (
+    type: 'checklist' | 'punchlist',
+    slNo: number,
+    value: string
+  ) => {
+    let finalVal = value;
+    if (value === '__CUSTOM__') {
+      const entered = window.prompt('Enter AKIJ Rep. Initials / Name:');
+      if (!entered || !entered.trim()) return;
+      finalVal = entered.trim();
+    }
+    const patch = { akijInitials: finalVal };
+    if (type === 'checklist') {
+      await updateHandoverChecklistItem(slNo, patch);
+    } else {
+      await updatePunchListItem(slNo, patch);
+    }
+    if (finalVal) showToast(`AKIJ Rep. signed (${finalVal})`, 'success');
+  };
+
   const handleExportCsv = () => {
     if (subTab === 'checklist') {
       const headers = [
@@ -192,7 +286,10 @@ export const HandoverChecklistView: React.FC = () => {
         'Install.',
         'Supervision',
         'Matrix Remarks',
-        'Status'
+        'Status',
+        'Completion Date',
+        'VEL Rep. Initials',
+        'AKIJ Rep. Initials'
       ];
       const rows = filteredChecklist.map(i => [
         i.slNo,
@@ -207,7 +304,10 @@ export const HandoverChecklistView: React.FC = () => {
         i.install ? 'X' : '',
         i.supervision ? 'X' : '',
         `"${i.matrixRemarks.replace(/"/g, '""')}"`,
-        `"${i.status}"`
+        `"${i.status}"`,
+        `"${i.completionDate || ''}"`,
+        `"${i.velInitials || ''}"`,
+        `"${i.akijInitials || ''}"`
       ]);
       const csv = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
       const link = document.createElement('a');
@@ -218,14 +318,27 @@ export const HandoverChecklistView: React.FC = () => {
       document.body.removeChild(link);
       showToast(`Exported Handover Checklist CSV (${filteredChecklist.length} items)`, 'success');
     } else {
-      const headers = ['Sl.', 'Matrix Ref.', 'Description of Item', 'Observation / Defect', 'Responsible', 'Status'];
+      const headers = [
+        'Sl.',
+        'Matrix Ref.',
+        'Description of Item',
+        'Observation / Defect',
+        'Responsible',
+        'Status',
+        'Completion Date',
+        'VEL Rep. Initials',
+        'AKIJ Rep. Initials'
+      ];
       const rows = filteredPunchList.map(i => [
         i.slNo,
         `"${i.matrixRef}"`,
         `"${i.description.replace(/"/g, '""')}"`,
         `"${i.observation.replace(/"/g, '""')}"`,
         `"${i.responsible}"`,
-        `"${i.status}"`
+        `"${i.status}"`,
+        `"${i.completionDate || ''}"`,
+        `"${i.velInitials || ''}"`,
+        `"${i.akijInitials || ''}"`
       ]);
       const csv = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
       const link = document.createElement('a');
@@ -254,7 +367,7 @@ export const HandoverChecklistView: React.FC = () => {
           { label: 'Pending', value: String(checklistStats.pending) },
           { label: 'N/A', value: String(checklistStats.na) }
         ],
-        headers: ['Sl.', 'Ref.', 'Description', 'Qty', 'By', 'D', 'S', 'I', 'Sup', 'Matrix Remarks', 'Status'],
+        headers: ['Sl.', 'Ref.', 'Description', 'Qty', 'By', 'D', 'S', 'I', 'Sup', 'Status', 'Date', 'VEL Sign', 'AKIJ Sign'],
         rows: filteredChecklist.map(i => [
           i.slNo,
           i.matrixRef,
@@ -265,16 +378,18 @@ export const HandoverChecklistView: React.FC = () => {
           i.supply ? 'X' : '',
           i.install ? 'X' : '',
           i.supervision ? 'X' : '',
-          i.matrixRemarks || '-',
-          i.status
+          i.status,
+          i.completionDate || '-',
+          i.velInitials || '-',
+          i.akijInitials || '-'
         ]),
         columnStyles: {
-          0: { cellWidth: 10, halign: 'center' },
-          1: { cellWidth: 16 },
-          5: { cellWidth: 7, halign: 'center' },
-          6: { cellWidth: 7, halign: 'center' },
-          7: { cellWidth: 7, halign: 'center' },
-          8: { cellWidth: 9, halign: 'center' }
+          0: { cellWidth: 9, halign: 'center' },
+          1: { cellWidth: 15 },
+          5: { cellWidth: 6, halign: 'center' },
+          6: { cellWidth: 6, halign: 'center' },
+          7: { cellWidth: 6, halign: 'center' },
+          8: { cellWidth: 8, halign: 'center' }
         }
       });
       showToast(`Exported Handover Checklist PDF (${filteredChecklist.length} items)`, 'success');
@@ -289,20 +404,24 @@ export const HandoverChecklistView: React.FC = () => {
         summary: [
           { label: 'Items Shown', value: String(filteredPunchList.length) },
           { label: 'Open', value: String(punchStats.open) },
-          { label: 'In Progress', value: String(punchStats.inProgress) }
+          { label: 'In Progress', value: String(punchStats.inProgress) },
+          { label: 'Closed', value: String(punchStats.closed) }
         ],
-        headers: ['Sl.', 'Matrix Ref.', 'Description of Item', 'Observation / Defect', 'Responsible', 'Status'],
+        headers: ['Sl.', 'Ref.', 'Description', 'Observation / Defect', 'Responsible', 'Status', 'Date', 'VEL Sign', 'AKIJ Sign'],
         rows: filteredPunchList.map(i => [
           i.slNo,
           i.matrixRef,
           i.description,
           i.observation || '-',
           i.responsible || '-',
-          i.status || '-'
+          i.status || '-',
+          i.completionDate || '-',
+          i.velInitials || '-',
+          i.akijInitials || '-'
         ]),
         columnStyles: {
-          0: { cellWidth: 10, halign: 'center' },
-          1: { cellWidth: 18 }
+          0: { cellWidth: 9, halign: 'center' },
+          1: { cellWidth: 16 }
         }
       });
       showToast(`Exported Project Punch List PDF (${filteredPunchList.length} items)`, 'success');
@@ -330,7 +449,6 @@ export const HandoverChecklistView: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Sub-tab Switcher */}
           <div className="flex items-center bg-slate-950 border border-slate-800 rounded-xl p-1 text-xs">
             <button
               onClick={() => handleTabSwitch('checklist')}
@@ -427,10 +545,10 @@ export const HandoverChecklistView: React.FC = () => {
             <div className="text-2xl font-black text-sky-300 font-mono mt-1">{punchStats.inProgress}</div>
             <div className="text-[10.5px] text-slate-400 mt-0.5">Ongoing rectification</div>
           </div>
-          <div className="glass-card p-4 rounded-2xl border border-slate-700">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Blank / Unassigned</div>
-            <div className="text-2xl font-black text-slate-300 font-mono mt-1">{punchStats.unspecified}</div>
-            <div className="text-[10.5px] text-slate-400 mt-0.5">Pending status entry</div>
+          <div className="glass-card p-4 rounded-2xl border border-emerald-500/20">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Closed</div>
+            <div className="text-2xl font-black text-emerald-300 font-mono mt-1">{punchStats.closed}</div>
+            <div className="text-[10.5px] text-slate-400 mt-0.5">Resolved items</div>
           </div>
         </div>
       )}
@@ -492,6 +610,7 @@ export const HandoverChecklistView: React.FC = () => {
             <>
               <option value="Open">Open</option>
               <option value="In progress">In progress</option>
+              <option value="Closed">Closed</option>
               <option value="Unspecified">Unspecified</option>
             </>
           )}
@@ -528,53 +647,171 @@ export const HandoverChecklistView: React.FC = () => {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-slate-900/90 text-slate-300 border-b border-slate-800 text-[11px] uppercase tracking-wider">
-                  <th className="py-3 px-3 font-bold text-center w-12">Sl.</th>
-                  <th className="py-3 px-3 font-bold w-24">Matrix Ref.</th>
-                  <th className="py-3 px-3 font-bold min-w-[260px]">Description</th>
-                  <th className="py-3 px-3 font-bold w-28">Qty</th>
-                  <th className="py-3 px-3 font-bold w-24">Supplied By</th>
-                  <th className="py-3 px-2 font-bold text-center w-12" title="Design">Des</th>
-                  <th className="py-3 px-2 font-bold text-center w-12" title="Supply">Sup</th>
-                  <th className="py-3 px-2 font-bold text-center w-12" title="Install">Ins</th>
-                  <th className="py-3 px-2 font-bold text-center w-14" title="Supervision">Supv</th>
-                  <th className="py-3 px-3 font-bold min-w-[160px]">Matrix Remarks</th>
-                  <th className="py-3 px-3 font-bold w-32">Status</th>
+                  <th className="py-3 px-2.5 font-bold text-center w-10">Sl.</th>
+                  <th className="py-3 px-2.5 font-bold w-20">Matrix Ref.</th>
+                  <th className="py-3 px-3 font-bold min-w-[230px]">Description</th>
+                  <th className="py-3 px-2.5 font-bold w-24">Qty</th>
+                  <th className="py-3 px-2.5 font-bold w-28">Supplied By</th>
+                  <th className="py-3 px-1.5 font-bold text-center w-9" title="Design">Des</th>
+                  <th className="py-3 px-1.5 font-bold text-center w-9" title="Supply">Sup</th>
+                  <th className="py-3 px-1.5 font-bold text-center w-9" title="Install">Ins</th>
+                  <th className="py-3 px-1.5 font-bold text-center w-10" title="Supervision">Supv</th>
+                  <th className="py-3 px-2.5 font-bold min-w-[140px]">Matrix Remarks</th>
+                  <th className="py-3 px-2.5 font-bold w-32">Status</th>
+                  <th className="py-3 px-2.5 font-bold w-32">Completion Date</th>
+                  <th className="py-3 px-2.5 font-bold w-32">VEL Rep. Initials</th>
+                  <th className="py-3 px-2.5 font-bold w-32">AKIJ Rep. Initials</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/70">
                 {filteredChecklist.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="py-10 text-center text-slate-400">
+                    <td colSpan={14} className="py-10 text-center text-slate-400">
                       No handover checklist items match your filter.
                     </td>
                   </tr>
                 ) : (
                   filteredChecklist.map(item => (
                     <tr key={item.slNo} className="hover:bg-slate-900/50 transition-colors">
-                      <td className="py-2.5 px-3 text-center font-mono text-slate-400">{item.slNo}</td>
-                      <td className="py-2.5 px-3 font-mono font-bold text-amber-300">{item.matrixRef}</td>
+                      <td className="py-2.5 px-2.5 text-center font-mono text-slate-400">{item.slNo}</td>
+                      <td className="py-2.5 px-2.5 font-mono font-bold text-amber-300">{item.matrixRef}</td>
                       <td className="py-2.5 px-3 text-slate-100">
                         <div className="font-medium">{item.description}</div>
                         <div className="text-[10.5px] text-slate-500 mt-0.5">
                           {item.sectionCode} ({item.subsectionCode} {item.subsectionTitle})
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 text-slate-300">{item.qty || '-'}</td>
-                      <td className="py-2.5 px-3 font-semibold text-slate-200">{item.suppliedBy}</td>
-                      <td className="py-2.5 px-2 text-center">
+                      <td className="py-2.5 px-2.5 text-slate-300">{item.qty || '-'}</td>
+                      <td className="py-2.5 px-2.5">
+                        {isStaff ? (
+                          <select
+                            value={item.suppliedBy}
+                            onChange={(e) => updateHandoverChecklistItem(item.slNo, { suppliedBy: e.target.value })}
+                            className="w-full px-2 py-1 bg-slate-950 border border-slate-700 rounded-lg text-[11px] font-semibold text-slate-200 focus:outline-none focus:border-amber-400"
+                          >
+                            {!SUPPLIED_BY_OPTIONS.includes(item.suppliedBy) && (
+                              <option value={item.suppliedBy}>{item.suppliedBy}</option>
+                            )}
+                            {SUPPLIED_BY_OPTIONS.map(opt => (
+                              <option key={opt} value={opt}>{opt}</option>
+                            ))}
+                          </select>
+                        ) : (
+                          <span className="font-semibold text-slate-200">{item.suppliedBy}</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-1.5 text-center">
                         {item.design && <Check className="w-3.5 h-3.5 text-rose-400 mx-auto stroke-[3]" />}
                       </td>
-                      <td className="py-2.5 px-2 text-center">
+                      <td className="py-2.5 px-1.5 text-center">
                         {item.supply && <Check className="w-3.5 h-3.5 text-rose-400 mx-auto stroke-[3]" />}
                       </td>
-                      <td className="py-2.5 px-2 text-center">
+                      <td className="py-2.5 px-1.5 text-center">
                         {item.install && <Check className="w-3.5 h-3.5 text-rose-400 mx-auto stroke-[3]" />}
                       </td>
-                      <td className="py-2.5 px-2 text-center">
+                      <td className="py-2.5 px-1.5 text-center">
                         {item.supervision && <Check className="w-3.5 h-3.5 text-rose-400 mx-auto stroke-[3]" />}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-300">{item.matrixRemarks || '-'}</td>
-                      <td className="py-2.5 px-3">{getChecklistStatusBadge(item.status)}</td>
+                      <td className="py-2.5 px-2.5 text-slate-300">{item.matrixRemarks || '-'}</td>
+                      <td className="py-2.5 px-2.5">
+                        {isStaff ? (
+                          <select
+                            value={item.status}
+                            onChange={(e) => updateHandoverChecklistItem(item.slNo, { status: e.target.value as HandoverStatus })}
+                            className={`w-full px-2 py-1 rounded-lg border text-[11px] font-bold focus:outline-none focus:border-amber-400 ${getChecklistStatusSelectClass(item.status)}`}
+                          >
+                            {HANDOVER_STATUS_OPTIONS.map(opt => (
+                              <option key={opt} value={opt} className="bg-slate-950 text-slate-200">
+                                {opt}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          getChecklistStatusBadge(item.status)
+                        )}
+                      </td>
+                      <td className="py-2.5 px-2.5">
+                        {isStaff ? (
+                          <input
+                            type="date"
+                            value={item.completionDate || ''}
+                            onChange={(e) => updateHandoverChecklistItem(item.slNo, { completionDate: e.target.value })}
+                            className="w-full px-2 py-1 bg-slate-950 border border-slate-700 rounded-lg text-[11px] font-mono text-slate-200 focus:outline-none focus:border-amber-400"
+                          />
+                        ) : (
+                          <span className="font-mono text-slate-300">{item.completionDate || '-'}</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-2.5">
+                        {isStaff ? (
+                          <select
+                            value={item.velInitials || ''}
+                            onChange={(e) => handleVelSignChange('checklist', item.slNo, e.target.value)}
+                            className={`w-full px-2 py-1 rounded-lg border text-[11px] font-bold focus:outline-none focus:border-amber-400 ${
+                              item.velInitials
+                                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                                : 'bg-slate-950 text-slate-400 border-slate-700'
+                            }`}
+                          >
+                            <option value="" className="bg-slate-950 text-slate-400">Sign...</option>
+                            {currentInitials && (
+                              <option value={currentInitials} className="bg-slate-950 text-amber-300 font-bold">
+                                ✓ Sign ({currentInitials})
+                              </option>
+                            )}
+                            {VEL_SIGN_OPTIONS.map(opt => (
+                              <option key={opt.initials} value={opt.initials} className="bg-slate-950 text-slate-200">
+                                {opt.label}
+                              </option>
+                            ))}
+                            {item.velInitials && (
+                              <option value="" className="bg-slate-950 text-rose-400">Clear Sign</option>
+                            )}
+                          </select>
+                        ) : item.velInitials ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono font-bold text-[10.5px]">
+                            <PenTool className="w-2.5 h-2.5" /> {item.velInitials}
+                          </span>
+                        ) : (
+                          <span className="text-slate-600">-</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-2.5">
+                        {isStaff ? (
+                          <select
+                            value={item.akijInitials || ''}
+                            onChange={(e) => handleAkijSignChange('checklist', item.slNo, e.target.value)}
+                            className={`w-full px-2 py-1 rounded-lg border text-[11px] font-bold focus:outline-none focus:border-amber-400 ${
+                              item.akijInitials
+                                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                                : 'bg-slate-950 text-slate-400 border-slate-700'
+                            }`}
+                          >
+                            <option value="" className="bg-slate-950 text-slate-400">Sign...</option>
+                            {item.akijInitials &&
+                              !AKIJ_SIGN_OPTIONS.some(o => o.initials === item.akijInitials) && (
+                                <option value={item.akijInitials} className="bg-slate-950 text-amber-300">
+                                  {item.akijInitials}
+                                </option>
+                              )}
+                            {AKIJ_SIGN_OPTIONS.map(opt => (
+                              <option key={opt.initials} value={opt.initials} className="bg-slate-950 text-slate-200">
+                                {opt.label}
+                              </option>
+                            ))}
+                            <option value="__CUSTOM__" className="bg-slate-950 text-sky-300">Custom Initials...</option>
+                            {item.akijInitials && (
+                              <option value="" className="bg-slate-950 text-rose-400">Clear Sign</option>
+                            )}
+                          </select>
+                        ) : item.akijInitials ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono font-bold text-[10.5px]">
+                            <PenTool className="w-2.5 h-2.5" /> {item.akijInitials}
+                          </span>
+                        ) : (
+                          <span className="text-slate-600">-</span>
+                        )}
+                      </td>
                     </tr>
                   ))
                 )}
@@ -586,30 +823,150 @@ export const HandoverChecklistView: React.FC = () => {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-slate-900/90 text-slate-300 border-b border-slate-800 text-[11px] uppercase tracking-wider">
-                  <th className="py-3 px-3 font-bold text-center w-12">Sl.</th>
-                  <th className="py-3 px-3 font-bold w-24">Matrix Ref.</th>
-                  <th className="py-3 px-3 font-bold min-w-[240px]">Description of Item</th>
-                  <th className="py-3 px-3 font-bold min-w-[260px]">Observation / Defect</th>
-                  <th className="py-3 px-3 font-bold w-32">Responsible</th>
-                  <th className="py-3 px-3 font-bold w-32">Status</th>
+                  <th className="py-3 px-2.5 font-bold text-center w-10">Sl.</th>
+                  <th className="py-3 px-2.5 font-bold w-20">Matrix Ref.</th>
+                  <th className="py-3 px-3 font-bold min-w-[220px]">Description of Item</th>
+                  <th className="py-3 px-3 font-bold min-w-[240px]">Observation / Defect</th>
+                  <th className="py-3 px-2.5 font-bold w-32">Responsible</th>
+                  <th className="py-3 px-2.5 font-bold w-32">Status</th>
+                  <th className="py-3 px-2.5 font-bold w-32">Completion Date</th>
+                  <th className="py-3 px-2.5 font-bold w-32">VEL Rep. Initials</th>
+                  <th className="py-3 px-2.5 font-bold w-32">AKIJ Rep. Initials</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/70">
                 {filteredPunchList.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 text-center text-slate-400">
+                    <td colSpan={9} className="py-10 text-center text-slate-400">
                       No punch list items match your filter.
                     </td>
                   </tr>
                 ) : (
                   filteredPunchList.map(item => (
                     <tr key={item.slNo} className="hover:bg-slate-900/50 transition-colors">
-                      <td className="py-2.5 px-3 text-center font-mono text-slate-400">{item.slNo}</td>
-                      <td className="py-2.5 px-3 font-mono font-bold text-amber-300">{item.matrixRef}</td>
+                      <td className="py-2.5 px-2.5 text-center font-mono text-slate-400">{item.slNo}</td>
+                      <td className="py-2.5 px-2.5 font-mono font-bold text-amber-300">{item.matrixRef}</td>
                       <td className="py-2.5 px-3 font-medium text-slate-100">{item.description}</td>
                       <td className="py-2.5 px-3 text-slate-300">{item.observation || '-'}</td>
-                      <td className="py-2.5 px-3 font-semibold text-slate-200">{item.responsible || '-'}</td>
-                      <td className="py-2.5 px-3">{getPunchStatusBadge(item.status)}</td>
+                      <td className="py-2.5 px-2.5">
+                        {isStaff ? (
+                          <select
+                            value={item.responsible}
+                            onChange={(e) => updatePunchListItem(item.slNo, { responsible: e.target.value })}
+                            className="w-full px-2 py-1 bg-slate-950 border border-slate-700 rounded-lg text-[11px] font-semibold text-slate-200 focus:outline-none focus:border-amber-400"
+                          >
+                            {!PUNCH_RESPONSIBLE_OPTIONS.includes(item.responsible) && (
+                              <option value={item.responsible}>{item.responsible}</option>
+                            )}
+                            {PUNCH_RESPONSIBLE_OPTIONS.map(opt => (
+                              <option key={opt || '__empty'} value={opt}>
+                                {opt || '-'}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <span className="font-semibold text-slate-200">{item.responsible || '-'}</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-2.5">
+                        {isStaff ? (
+                          <select
+                            value={item.status}
+                            onChange={(e) => updatePunchListItem(item.slNo, { status: e.target.value as PunchItemStatus })}
+                            className={`w-full px-2 py-1 rounded-lg border text-[11px] font-bold focus:outline-none focus:border-amber-400 ${getPunchStatusSelectClass(item.status)}`}
+                          >
+                            {PUNCH_STATUS_OPTIONS.map(opt => (
+                              <option key={opt.value || '__empty'} value={opt.value} className="bg-slate-950 text-slate-200">
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          getPunchStatusBadge(item.status)
+                        )}
+                      </td>
+                      <td className="py-2.5 px-2.5">
+                        {isStaff ? (
+                          <input
+                            type="date"
+                            value={item.completionDate || ''}
+                            onChange={(e) => updatePunchListItem(item.slNo, { completionDate: e.target.value })}
+                            className="w-full px-2 py-1 bg-slate-950 border border-slate-700 rounded-lg text-[11px] font-mono text-slate-200 focus:outline-none focus:border-amber-400"
+                          />
+                        ) : (
+                          <span className="font-mono text-slate-300">{item.completionDate || '-'}</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-2.5">
+                        {isStaff ? (
+                          <select
+                            value={item.velInitials || ''}
+                            onChange={(e) => handleVelSignChange('punchlist', item.slNo, e.target.value)}
+                            className={`w-full px-2 py-1 rounded-lg border text-[11px] font-bold focus:outline-none focus:border-amber-400 ${
+                              item.velInitials
+                                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                                : 'bg-slate-950 text-slate-400 border-slate-700'
+                            }`}
+                          >
+                            <option value="" className="bg-slate-950 text-slate-400">Sign...</option>
+                            {currentInitials && (
+                              <option value={currentInitials} className="bg-slate-950 text-amber-300 font-bold">
+                                ✓ Sign ({currentInitials})
+                              </option>
+                            )}
+                            {VEL_SIGN_OPTIONS.map(opt => (
+                              <option key={opt.initials} value={opt.initials} className="bg-slate-950 text-slate-200">
+                                {opt.label}
+                              </option>
+                            ))}
+                            {item.velInitials && (
+                              <option value="" className="bg-slate-950 text-rose-400">Clear Sign</option>
+                            )}
+                          </select>
+                        ) : item.velInitials ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono font-bold text-[10.5px]">
+                            <PenTool className="w-2.5 h-2.5" /> {item.velInitials}
+                          </span>
+                        ) : (
+                          <span className="text-slate-600">-</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-2.5">
+                        {isStaff ? (
+                          <select
+                            value={item.akijInitials || ''}
+                            onChange={(e) => handleAkijSignChange('punchlist', item.slNo, e.target.value)}
+                            className={`w-full px-2 py-1 rounded-lg border text-[11px] font-bold focus:outline-none focus:border-amber-400 ${
+                              item.akijInitials
+                                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                                : 'bg-slate-950 text-slate-400 border-slate-700'
+                            }`}
+                          >
+                            <option value="" className="bg-slate-950 text-slate-400">Sign...</option>
+                            {item.akijInitials &&
+                              !AKIJ_SIGN_OPTIONS.some(o => o.initials === item.akijInitials) && (
+                                <option value={item.akijInitials} className="bg-slate-950 text-amber-300">
+                                  {item.akijInitials}
+                                </option>
+                              )}
+                            {AKIJ_SIGN_OPTIONS.map(opt => (
+                              <option key={opt.initials} value={opt.initials} className="bg-slate-950 text-slate-200">
+                                {opt.label}
+                              </option>
+                            ))}
+                            <option value="__CUSTOM__" className="bg-slate-950 text-sky-300">Custom Initials...</option>
+                            {item.akijInitials && (
+                              <option value="" className="bg-slate-950 text-rose-400">Clear Sign</option>
+                            )}
+                          </select>
+                        ) : item.akijInitials ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono font-bold text-[10.5px]">
+                            <PenTool className="w-2.5 h-2.5" /> {item.akijInitials}
+                          </span>
+                        ) : (
+                          <span className="text-slate-600">-</span>
+                        )}
+                      </td>
                     </tr>
                   ))
                 )}

@@ -16,6 +16,9 @@ export interface HandoverChecklistItem {
   supervision: boolean;
   matrixRemarks: string;
   status: HandoverStatus;
+  completionDate?: string;
+  velInitials?: string;
+  akijInitials?: string;
 }
 
 export type PunchItemStatus = 'Open' | 'In progress' | 'Closed' | '';
@@ -27,6 +30,15 @@ export interface PunchListItem {
   observation: string;
   responsible: string;
   status: PunchItemStatus;
+  clientRemarks?: string;
+  completionDate?: string;
+  velInitials?: string;
+  akijInitials?: string;
+}
+
+export interface HandoverOverrides {
+  checklist: Record<number, Partial<Pick<HandoverChecklistItem, 'status' | 'completionDate' | 'velInitials' | 'akijInitials' | 'suppliedBy' | 'matrixRemarks'>>>;
+  punchList: Record<number, Partial<Pick<PunchListItem, 'status' | 'responsible' | 'observation' | 'clientRemarks' | 'completionDate' | 'velInitials' | 'akijInitials'>>>;
 }
 
 export const HANDOVER_DOC_META = {
