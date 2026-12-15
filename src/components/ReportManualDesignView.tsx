@@ -890,14 +890,16 @@ export const ReportManualDesignView: React.FC = () => {
                     <span>View PDF</span>
                   </button>
                 )}
-                <button
-                  onClick={() => handleDownload(doc)}
-                  disabled={busyDocId === doc.id}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-bold border border-emerald-500/30"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>{busyDocId === doc.id ? '...' : 'Download'}</span>
-                </button>
+                {isStaff && (
+                  <button
+                    onClick={() => handleDownload(doc)}
+                    disabled={busyDocId === doc.id}
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-bold border border-emerald-500/30"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{busyDocId === doc.id ? '...' : 'Download'}</span>
+                  </button>
+                )}
                 {isAdmin && (
                   <button
                     onClick={() => handleRemove(doc)}
@@ -972,15 +974,17 @@ export const ReportManualDesignView: React.FC = () => {
                             <span>View</span>
                           </button>
                         )}
-                        <button
-                          onClick={() => handleDownload(doc)}
-                          disabled={busyDocId === doc.id}
-                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-bold border border-emerald-500/30 transition-all"
-                          title="Download file"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                          <span>{busyDocId === doc.id ? '...' : 'Download'}</span>
-                        </button>
+                        {isStaff && (
+                          <button
+                            onClick={() => handleDownload(doc)}
+                            disabled={busyDocId === doc.id}
+                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-bold border border-emerald-500/30 transition-all"
+                            title="Download file"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>{busyDocId === doc.id ? '...' : 'Download'}</span>
+                          </button>
+                        )}
                         {isAdmin ? (
                           <button
                             onClick={() => handleRemove(doc)}
@@ -1156,21 +1160,25 @@ export const ReportManualDesignView: React.FC = () => {
               )}
 
               <div className="flex items-center gap-1 shrink-0">
-                <button
-                  onClick={handlePrintPdf}
-                  className="p-1.5 rounded-lg bg-slate-950/90 hover:bg-slate-800 text-slate-200 border border-slate-700/70"
-                  title="Print"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => handleDownload(previewState.doc)}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-bold border border-emerald-500/30"
-                  title="Save / Download"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Save</span>
-                </button>
+                {isStaff && (
+                  <>
+                    <button
+                      onClick={handlePrintPdf}
+                      className="p-1.5 rounded-lg bg-slate-950/90 hover:bg-slate-800 text-slate-200 border border-slate-700/70"
+                      title="Print"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => handleDownload(previewState.doc)}
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-bold border border-emerald-500/30"
+                      title="Save / Download"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Save</span>
+                    </button>
+                  </>
+                )}
                 <button
                   onClick={() => setIsMaximized(v => !v)}
                   className="hidden sm:inline-flex p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
