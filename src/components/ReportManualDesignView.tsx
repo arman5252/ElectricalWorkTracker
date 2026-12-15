@@ -21,7 +21,8 @@ import {
   Maximize2,
   Minimize2,
   ZoomIn,
-  ZoomOut
+  ZoomOut,
+  Hand
 } from 'lucide-react';
 
 try {
@@ -92,7 +93,10 @@ export const ReportManualDesignView: React.FC = () => {
   const [pdfPageCount, setPdfPageCount] = useState(0);
   const [pdfRenderError, setPdfRenderError] = useState(false);
   const [isRenderingPdf, setIsRenderingPdf] = useState(false);
+  const [isPanMode, setIsPanMode] = useState(true);
+  const [isPanning, setIsPanning] = useState(false);
   const pdfCanvasContainerRef = useRef<HTMLDivElement | null>(null);
+  const pdfScrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!previewState) return;
@@ -119,6 +123,30 @@ export const ReportManualDesignView: React.FC = () => {
       setModalSize({ width: Math.round(nextW), height: Math.round(nextH) });
     };
     const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
+  const startPanDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isPanMode && e.button !== 1) return;
+    const container = pdfScrollContainerRef.current;
+    if (!container) return;
+    e.preventDefault();
+    setIsPanning(true);
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startScrollLeft = container.scrollLeft;
+    const startScrollTop = container.scrollTop;
+
+    const onMove = (ev: PointerEvent) => {
+      container.scrollLeft = startScrollLeft - (ev.clientX - startX);
+      container.scrollTop = startScrollTop - (ev.clientY - startY);
+    };
+    const onUp = () => {
+      setIsPanning(false);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
     };
@@ -733,23 +761,37 @@ export const ReportManualDesignView: React.FC = () => {
 
               <div className="flex items-center gap-1.5 shrink-0">
                 {!previewState.isImage && !pdfRenderError && (
-                  <div className="flex items-center gap-1 mr-1 bg-slate-950 border border-slate-800 rounded-lg px-1.5 py-0.5 text-[11px] font-mono text-slate-200">
+                  <>
                     <button
-                      onClick={() => setPdfZoom(z => Math.max(0.5, Number((z - 0.2).toFixed(2))))}
-                      className="p-1 hover:text-amber-300"
-                      title="Zoom Out"
+                      onClick={() => setIsPanMode(v => !v)}
+                      className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-all ${
+                        isPanMode
+                          ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm'
+                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
+                      }`}
+                      title="Pan / Drag to move PDF"
                     >
-                      <ZoomOut className="w-3.5 h-3.5" />
+                      <Hand className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Pan</span>
                     </button>
-                    <span className="px-1">{Math.round(pdfZoom * 100)}%</span>
-                    <button
-                      onClick={() => setPdfZoom(z => Math.min(2.5, Number((z + 0.2).toFixed(2))))}
-                      className="p-1 hover:text-amber-300"
-                      title="Zoom In"
-                    >
-                      <ZoomIn className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                    <div className="flex items-center gap-1 mr-1 bg-slate-950 border border-slate-800 rounded-lg px-1.5 py-0.5 text-[11px] font-mono text-slate-200">
+                      <button
+                        onClick={() => setPdfZoom(z => Math.max(0.5, Number((z - 0.2).toFixed(2))))}
+                        className="p-1 hover:text-amber-300"
+                        title="Zoom Out"
+                      >
+                        <ZoomOut className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="px-1">{Math.round(pdfZoom * 100)}%</span>
+                      <button
+                        onClick={() => setPdfZoom(z => Math.min(2.5, Number((z + 0.2).toFixed(2))))}
+                        className="p-1 hover:text-amber-300"
+                        title="Zoom In"
+                      >
+                        <ZoomIn className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </>
                 )}
                 <button
                   onClick={() => handleDownload(previewState.doc)}
@@ -777,7 +819,17 @@ export const ReportManualDesignView: React.FC = () => {
             </div>
 
             {/* Viewer Content */}
-            <div className="flex-1 min-h-0 bg-slate-900/90 overflow-auto p-3 flex flex-col items-center">
+            <div
+              ref={pdfScrollContainerRef}
+              onPointerDown={startPanDrag}
+              className={`flex-1 min-h-0 bg-slate-900/90 overflow-auto p-3 flex flex-col items-center ${
+                isPanMode
+                  ? isPanning
+                    ? 'cursor-grabbing select-none'
+                    : 'cursor-grab select-none'
+                  : ''
+              }`}
+            >
               {previewState.isImage ? (
                 <img
                   src={previewState.blobUrl}
