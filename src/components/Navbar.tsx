@@ -12,7 +12,8 @@ import {
   ClipboardList,
   History,
   Warehouse,
-  Cable
+  Cable,
+  ClipboardCheck
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
@@ -147,6 +148,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
           >
             <Cable className="w-3.5 h-3.5" />
             <span>CABLE TERMINATION Spec</span>
+          </button>
+
+          <button
+            onClick={() => setActiveView('handover')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
+              activeView === 'handover'
+                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <ClipboardCheck className="w-3.5 h-3.5" />
+            <span>Handover &amp; Punch List</span>
           </button>
         </div>
 
