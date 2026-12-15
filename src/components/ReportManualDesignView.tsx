@@ -108,6 +108,7 @@ export const ReportManualDesignView: React.FC = () => {
   const pdfPageElementsRef = useRef<HTMLDivElement[]>([]);
   const pdfBaseSizeRef = useRef<{ width: number; height: number } | null>(null);
   const lastScrollRatioRef = useRef<{ y: number; x: number }>({ y: 0, x: 0.5 });
+  const isRenderingPdfRef = useRef(false);
 
   useEffect(() => {
     if (!previewState) return;
@@ -207,23 +208,28 @@ export const ReportManualDesignView: React.FC = () => {
 
     const scrollEl = pdfScrollContainerRef.current;
     const savedRatioY =
-      scrollEl && scrollEl.scrollHeight > 0 && pdfPageElementsRef.current.length > 0
+      !isRenderingPdfRef.current && scrollEl && scrollEl.scrollHeight > 0 && pdfPageElementsRef.current.length > 0
         ? scrollEl.scrollTop / Math.max(1, scrollEl.scrollHeight)
         : lastScrollRatioRef.current.y;
     const savedRatioX =
-      scrollEl && scrollEl.scrollWidth > scrollEl.clientWidth && pdfPageElementsRef.current.length > 0
+      !isRenderingPdfRef.current && scrollEl && scrollEl.scrollWidth > scrollEl.clientWidth && pdfPageElementsRef.current.length > 0
         ? (scrollEl.scrollLeft + scrollEl.clientWidth / 2) / scrollEl.scrollWidth
         : lastScrollRatioRef.current.x;
     lastScrollRatioRef.current = { y: savedRatioY, x: savedRatioX };
 
+    let activeLoadingTask: any = null;
+    let activePdfDoc: any = null;
+
     const renderPdf = async () => {
+      isRenderingPdfRef.current = true;
       setIsRenderingPdf(true);
       setPdfRenderError(false);
       container.innerHTML = '';
       pdfPageElementsRef.current = [];
       try {
-        const loadingTask = pdfjsLib.getDocument({ data: previewState.bytes!.slice() });
-        const pdf = await loadingTask.promise;
+        activeLoadingTask = pdfjsLib.getDocument({ data: previewState.bytes!.slice() });
+        const pdf = await activeLoadingTask.promise;
+        activePdfDoc = pdf;
         if (cancelled) return;
         setPdfPageCount(pdf.numPages);
 
@@ -231,6 +237,7 @@ export const ReportManualDesignView: React.FC = () => {
         for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
           if (cancelled) return;
           const page = await pdf.getPage(pageNum);
+          if (cancelled) return;
           if (pageNum === 1) {
             const baseVp = page.getViewport({ scale: 1, rotation: pdfRotation });
             pdfBaseSizeRef.current = { width: baseVp.width, height: baseVp.height };
@@ -253,10 +260,12 @@ export const ReportManualDesignView: React.FC = () => {
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             await page.render({ canvasContext: ctx, viewport, canvas } as any).promise;
           }
+          if (cancelled) return;
           wrapper.appendChild(canvas);
           container.appendChild(wrapper);
           pdfPageElementsRef.current[pageNum] = wrapper;
         }
+        isRenderingPdfRef.current = false;
         if (!cancelled && scrollEl && savedRatioY > 0) {
           scrollEl.scrollTop = Math.round(savedRatioY * scrollEl.scrollHeight);
           if (scrollEl.scrollWidth > scrollEl.clientWidth) {
@@ -267,16 +276,28 @@ export const ReportManualDesignView: React.FC = () => {
           }
         }
       } catch (err) {
-        console.warn('PDF.js canvas render failed, falling back to iframe:', err);
-        if (!cancelled) setPdfRenderError(true);
+        if (!cancelled) {
+          console.warn('PDF.js canvas render failed, falling back to iframe:', err);
+          setPdfRenderError(true);
+        }
       } finally {
-        if (!cancelled) setIsRenderingPdf(false);
+        if (!cancelled) {
+          isRenderingPdfRef.current = false;
+          setIsRenderingPdf(false);
+        }
       }
     };
 
     renderPdf();
     return () => {
       cancelled = true;
+      isRenderingPdfRef.current = false;
+      try {
+        activeLoadingTask?.destroy?.();
+      } catch (e) {}
+      try {
+        activePdfDoc?.destroy?.();
+      } catch (e) {}
     };
   }, [previewState, pdfZoom, pdfRotation]);
 
@@ -292,7 +313,7 @@ export const ReportManualDesignView: React.FC = () => {
 
   const handlePdfScroll = () => {
     const container = pdfScrollContainerRef.current;
-    if (!container || pdfPageElementsRef.current.length === 0) return;
+    if (!container || pdfPageElementsRef.current.length === 0 || isRenderingPdfRef.current) return;
     if (container.scrollHeight > 0) {
       lastScrollRatioRef.current = {
         y: container.scrollTop / container.scrollHeight,
