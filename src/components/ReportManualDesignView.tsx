@@ -109,6 +109,7 @@ export const ReportManualDesignView: React.FC = () => {
   const pdfBaseSizeRef = useRef<{ width: number; height: number } | null>(null);
   const lastScrollRatioRef = useRef<{ y: number; x: number }>({ y: 0, x: 0.5 });
   const isRenderingPdfRef = useRef(false);
+  const autoFitOnOpenRef = useRef(false);
 
   useEffect(() => {
     if (!previewState) return;
@@ -185,7 +186,7 @@ export const ReportManualDesignView: React.FC = () => {
       e.preventDefault();
       e.stopPropagation();
       const step = e.deltaY < 0 ? 0.15 : -0.15;
-      setPdfZoom(z => Math.min(3.0, Math.max(0.4, Number((z + step).toFixed(2)))));
+      setPdfZoom(z => Math.min(3.0, Math.max(0.2, Number((z + step).toFixed(2)))));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -234,15 +235,26 @@ export const ReportManualDesignView: React.FC = () => {
         setPdfPageCount(pdf.numPages);
 
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let activeScale = pdfZoom;
         for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
           if (cancelled) return;
           const page = await pdf.getPage(pageNum);
           if (cancelled) return;
+          const effectiveRotation = ((page.rotate || 0) + pdfRotation) % 360;
           if (pageNum === 1) {
-            const baseVp = page.getViewport({ scale: 1, rotation: pdfRotation });
+            const baseVp = page.getViewport({ scale: 1, rotation: effectiveRotation });
             pdfBaseSizeRef.current = { width: baseVp.width, height: baseVp.height };
+            if (autoFitOnOpenRef.current && scrollEl) {
+              autoFitOnOpenRef.current = false;
+              const availW = Math.max(240, scrollEl.clientWidth - 48);
+              const fitted = Math.min(1.5, Math.max(0.2, Number((availW / baseVp.width).toFixed(2))));
+              if (Math.abs(fitted - pdfZoom) > 0.02) {
+                activeScale = fitted;
+                setPdfZoom(fitted);
+              }
+            }
           }
-          const viewport = page.getViewport({ scale: pdfZoom, rotation: pdfRotation });
+          const viewport = page.getViewport({ scale: activeScale, rotation: effectiveRotation });
 
           const wrapper = document.createElement('div');
           wrapper.className = 'mb-4 shadow-2xl rounded-sm overflow-hidden bg-white border border-slate-700/60';
@@ -490,11 +502,12 @@ export const ReportManualDesignView: React.FC = () => {
     const isImage = ['PNG', 'JPG', 'JPEG', 'WEBP', 'GIF', 'SVG'].includes(ext);
     const { bytes, blobUrl } = await dataUrlToBytesAndBlobUrl(dataUrl, isImage ? doc.fileType : 'application/pdf');
     setIsMaximized(false);
-    setPdfZoom(1.2);
+    setPdfZoom(1.0);
     setPdfRotation(0);
     setCurrentPdfPage(1);
     setPageInput('1');
     setPdfPageCount(0);
+    autoFitOnOpenRef.current = true;
     lastScrollRatioRef.current = { y: 0, x: 0.5 };
     setPdfRenderError(false);
     setPreviewState({ doc, blobUrl, bytes, isImage });
@@ -953,7 +966,7 @@ export const ReportManualDesignView: React.FC = () => {
                   {/* Zoom Controls + Preset Dropdown */}
                   <div className="flex items-center gap-0.5 bg-slate-950/90 border border-slate-700/70 rounded-lg px-1 py-0.5 font-mono text-slate-200">
                     <button
-                      onClick={() => setPdfZoom(z => Math.max(0.4, Number((z - 0.15).toFixed(2))))}
+                      onClick={() => setPdfZoom(z => Math.max(0.2, Number((z - 0.15).toFixed(2))))}
                       className="p-1 hover:text-amber-300"
                       title="Zoom Out (Ctrl + Scroll)"
                     >
