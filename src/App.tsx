@@ -37,7 +37,7 @@ export const App: React.FC = () => {
 
       {/* Main Container - Full Widescreen for 14-Column Engineering Spreadsheet */}
       <main className="flex-1 max-w-[1920px] mx-auto w-full p-3 sm:p-5 lg:p-6 space-y-5">
-        {activeView === 'termination-spec' && (
+        {activeView === 'schedule' && (
           <ErrorBoundary fallbackTitle="Error Loading Statistics Bar">
             {/* KPI & Quick Status Bar */}
             <ScheduleStats />
