@@ -40,20 +40,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
 
   return (
     <header className="sticky top-0 z-30 glass-panel border-b border-slate-800/80 px-4 lg:px-6 py-2.5 shadow-xl">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 max-w-[1920px] mx-auto w-full">
+      <div className="flex flex-wrap items-center justify-between gap-3 max-w-[1920px] mx-auto w-full">
         
         {/* Brand & Supabase DB Indicator */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 shadow-lg shadow-amber-500/20 ring-1 ring-amber-400/40 shrink-0">
             <Zap className="w-5 h-5 fill-slate-950 stroke-slate-950" />
           </div>
 
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 whitespace-nowrap">
               <h1 className="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
                 Bergen Engines <span className="text-amber-400 font-black">Cable Tracker</span>
               </h1>
-              <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 border border-amber-500/30 text-amber-300 rounded-full">
+              <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 border border-amber-500/30 text-amber-300 rounded-full shrink-0">
                 Rev. 3
               </span>
             </div>
@@ -81,7 +81,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
         </div>
 
         {/* View Switcher Tabs */}
-        <div className="flex items-center bg-slate-950/90 border border-slate-800 rounded-xl p-1 text-xs overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-0.5 bg-slate-950/90 border border-slate-800 rounded-xl p-1 text-xs">
           <button
             onClick={() => setActiveView('schedule')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
@@ -164,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
         </div>
 
         {/* Settings & Auth */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Quick Assign Work Button - Staff Profile Only */}
           {isStaff && (
             <button
