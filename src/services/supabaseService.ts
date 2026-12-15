@@ -240,6 +240,7 @@ export async function fetchAllCablesFromSupabase(): Promise<CableEntry[] | null>
       !String(r.id || '').startsWith('__SYSTEM_') && 
       !String(r.id || '').startsWith('SYS-') && 
       !String(r.id || '').startsWith('__DOC_') &&
+      !String(r.cable_tag || '').startsWith('__DOC_') &&
       r.cable_tag !== '__STAFF_ACCOUNTS__' && 
       r.cable_tag !== '__WORK_ASSIGNMENTS__' && 
       r.cable_tag !== '__EDIT_HISTORY__' && 
@@ -735,7 +736,7 @@ export async function uploadDocumentPayloadToSupabase(
         schedule_type: 'System Doc',
         section: 'Document Library',
         sr_no: '0',
-        cable_tag: '__PROJECT_DOC__',
+        cable_tag: rowId,
         description: dataUrl,
         notes: file.name,
         updated_at: nowIso
@@ -749,12 +750,13 @@ export async function uploadDocumentPayloadToSupabase(
       const totalChunks = Math.ceil(dataUrl.length / DOC_CHUNK_SIZE);
       for (let i = 0; i < totalChunks; i++) {
         const chunkData = dataUrl.slice(i * DOC_CHUNK_SIZE, (i + 1) * DOC_CHUNK_SIZE);
+        const chunkId = `__DOC_CHUNK_${docId}_${i}`;
         const chunkRow = {
-          id: `__DOC_CHUNK_${docId}_${i}`,
+          id: chunkId,
           schedule_type: 'System Doc',
           section: 'Document Library',
           sr_no: String(i),
-          cable_tag: '__PROJECT_DOC__',
+          cable_tag: chunkId,
           description: chunkData,
           notes: `${file.name} (${i + 1}/${totalChunks})`,
           updated_at: nowIso
@@ -770,7 +772,7 @@ export async function uploadDocumentPayloadToSupabase(
         schedule_type: 'System Doc',
         section: 'Document Library',
         sr_no: '0',
-        cable_tag: '__PROJECT_DOC__',
+        cable_tag: rowId,
         description: `${DOC_CHUNK_PREFIX}${totalChunks}`,
         notes: file.name,
         updated_at: nowIso

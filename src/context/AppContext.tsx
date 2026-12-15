@@ -1784,7 +1784,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               } catch (e) {}
               return;
             }
-            if (payload.new && (String(payload.new.id || '').startsWith('__DOC_') || payload.new.cable_tag === '__PROJECT_DOC__')) {
+            if (
+              payload.new &&
+              (String(payload.new.id || '').startsWith('__DOC_') ||
+                String(payload.new.cable_tag || '').startsWith('__DOC_') ||
+                payload.new.cable_tag === '__PROJECT_DOC__')
+            ) {
               return;
             }
 
