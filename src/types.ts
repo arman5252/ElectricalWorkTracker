@@ -193,3 +193,20 @@ export interface ProjectSettings {
   webAppUrl: string;
   lastSyncTimestamp: string | null;
 }
+
+export type DocumentCategory = 'Report' | 'Manual' | 'Design';
+
+export interface ProjectDocument {
+  id: string;
+  title: string;
+  category: DocumentCategory;
+  description?: string;
+  fileName: string;
+  fileSize: number;
+  fileType: string;
+  uploadedBy: string;
+  uploadedByUsername: string;
+  uploadedAt: string;
+  storageType: 'supabase_storage' | 'supabase_row' | 'local';
+  storagePath?: string;
+}

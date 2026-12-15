@@ -13,7 +13,8 @@ import {
   History,
   Warehouse,
   Cable,
-  ClipboardCheck
+  ClipboardCheck,
+  FolderOpen
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
@@ -160,6 +161,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
           >
             <ClipboardCheck className="w-3.5 h-3.5" />
             <span>Handover &amp; Punch List</span>
+          </button>
+
+          <button
+            onClick={() => setActiveView('documents')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
+              activeView === 'documents'
+                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <FolderOpen className="w-3.5 h-3.5" />
+            <span>Report, Manual and Design</span>
           </button>
         </div>
 

@@ -7,6 +7,7 @@ import { VisualChartsView } from './components/VisualChartsView';
 import { CableStockView } from './components/CableStockView';
 import { CableTerminationSpecsView } from './components/CableTerminationSpecsView';
 import { HandoverChecklistView } from './components/HandoverChecklistView';
+import { ReportManualDesignView } from './components/ReportManualDesignView';
 import { WorkAssignmentsView } from './components/WorkAssignmentsView';
 import { CableDetailModal } from './components/CableDetailModal';
 import { AssignWorkModal } from './components/AssignWorkModal';
@@ -52,6 +53,7 @@ export const App: React.FC = () => {
           {activeView === 'stock' && <CableStockView />}
           {activeView === 'termination-spec' && <CableTerminationSpecsView />}
           {activeView === 'handover' && <HandoverChecklistView />}
+          {activeView === 'documents' && <ReportManualDesignView />}
         </ErrorBoundary>
       </main>
 

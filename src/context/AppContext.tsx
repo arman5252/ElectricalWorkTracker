@@ -11,7 +11,9 @@ import {
   STAFF_MEMBERS,
   StaffEditRecord,
   StaffAccountItem,
-  CableStockItem
+  CableStockItem,
+  ProjectDocument,
+  DocumentCategory
 } from '../types';
 import { 
   AUTH_STORAGE_KEY, 
@@ -63,18 +65,128 @@ import {
   HANDOVER_DATA_RECORD_ID,
   fetchTerminationSpecsFromSupabase,
   saveTerminationSpecsToSupabase,
-  TERMINATION_SPECS_RECORD_ID
+  TERMINATION_SPECS_RECORD_ID,
+  fetchDocumentsMetaFromSupabase,
+  saveDocumentsMetaToSupabase,
+  uploadDocumentPayloadToSupabase,
+  fetchDocumentDataUrlFromSupabase,
+  deleteDocumentPayloadFromSupabase,
+  DOCUMENTS_META_RECORD_ID
 } from '../services/supabaseService';
 import * as XLSX from 'xlsx';
 
 const STORAGE_KEY = 'volttrack_cables_schedule_state_v4_uploaded';
+const CABLES_DIRTY_IDS_KEY = 'volttrack_cables_dirty_ids_v1';
 const SETTINGS_KEY = 'volttrack_settings_state_v3';
 const ASSIGNMENTS_STORAGE_KEY = 'volttrack_work_assignments_v1';
+const ASSIGNMENTS_DIRTY_KEY = 'volttrack_work_assignments_dirty_v1';
 const EDIT_HISTORY_STORAGE_KEY = 'volttrack_staff_edit_history_v1';
 const CUSTOM_STATUSES_STORAGE_KEY = 'volttrack_custom_status_options_v1';
 const CABLE_STOCK_STORAGE_KEY = 'volttrack_cable_stock_v1';
+const CABLE_STOCK_DIRTY_KEY = 'volttrack_cable_stock_dirty_v1';
 const HANDOVER_STORAGE_KEY = 'volttrack_handover_overrides_v1';
+const HANDOVER_DIRTY_KEY = 'volttrack_handover_dirty_v1';
 const TERMINATION_SPECS_STORAGE_KEY = 'volttrack_termination_specs_overrides_v1';
+const TERMINATION_SPECS_DIRTY_KEY = 'volttrack_termination_specs_dirty_v1';
+const DOCUMENTS_META_STORAGE_KEY = 'volttrack_documents_meta_v1';
+const DOC_PAYLOAD_PREFIX = 'volttrack_doc_payload_';
+
+export function normalizeCableStockKey(cableType: string, conductorSize: string): string {
+  const normType = (cableType || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const normSize = (conductorSize || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  return `${normType}::${normSize}`;
+}
+
+function parseTimestampMs(iso?: string): number {
+  if (!iso) return 0;
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+function dedupeCableStockList(list: CableStockItem[]): CableStockItem[] {
+  const map = new Map<string, CableStockItem>();
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    const key = normalizeCableStockKey(item.cableType || '', item.conductorSize || '');
+    const existing = map.get(key);
+    if (!existing || parseTimestampMs(item.updatedAt) >= parseTimestampMs(existing.updatedAt)) {
+      map.set(key, item);
+    }
+  }
+  return Array.from(map.values());
+}
+
+function mergeCableStockByTimestamp(
+  localList: CableStockItem[],
+  remoteList: CableStockItem[]
+): CableStockItem[] {
+  const merged = new Map<string, CableStockItem>();
+  for (const item of remoteList) {
+    if (!item || typeof item !== 'object') continue;
+    merged.set(normalizeCableStockKey(item.cableType || '', item.conductorSize || ''), item);
+  }
+  for (const item of localList) {
+    if (!item || typeof item !== 'object') continue;
+    const key = normalizeCableStockKey(item.cableType || '', item.conductorSize || '');
+    const existing = merged.get(key);
+    if (!existing || parseTimestampMs(item.updatedAt) >= parseTimestampMs(existing.updatedAt)) {
+      merged.set(key, item);
+    }
+  }
+  return Array.from(merged.values());
+}
+
+function mergeWorkAssignmentsList(localList: WorkAssignment[], remoteList: WorkAssignment[]): WorkAssignment[] {
+  const map = new Map<string, WorkAssignment>();
+  for (const item of remoteList) {
+    if (item && item.id) map.set(item.id, item);
+  }
+  for (const item of localList) {
+    if (!item || !item.id) continue;
+    const existing = map.get(item.id);
+    if (!existing || parseTimestampMs(item.createdAt) >= parseTimestampMs(existing.createdAt)) {
+      map.set(item.id, item);
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => parseTimestampMs(b.createdAt) - parseTimestampMs(a.createdAt));
+}
+
+function mergeHandoverOverridesData(localData: HandoverOverrides, remoteData: HandoverOverrides): HandoverOverrides {
+  const checklist: HandoverOverrides['checklist'] = { ...(remoteData?.checklist || {}) };
+  for (const [k, v] of Object.entries(localData?.checklist || {})) {
+    const numKey = Number(k);
+    checklist[numKey] = { ...(checklist[numKey] || {}), ...v };
+  }
+  const punchList: HandoverOverrides['punchList'] = { ...(remoteData?.punchList || {}) };
+  for (const [k, v] of Object.entries(localData?.punchList || {})) {
+    const numKey = Number(k);
+    punchList[numKey] = { ...(punchList[numKey] || {}), ...v };
+  }
+  return { checklist, punchList };
+}
+
+function mergeTerminationSpecsData(
+  localData: Record<string, Partial<CableTerminationSpec>>,
+  remoteData: Record<string, Partial<CableTerminationSpec>>
+): Record<string, Partial<CableTerminationSpec>> {
+  const merged: Record<string, Partial<CableTerminationSpec>> = { ...(remoteData || {}) };
+  for (const [k, v] of Object.entries(localData || {})) {
+    merged[k] = { ...(merged[k] || {}), ...v };
+  }
+  return merged;
+}
+
+function mergeEditHistoryList(localList: StaffEditRecord[], remoteList: StaffEditRecord[], maxRecords: number): StaffEditRecord[] {
+  const map = new Map<string, StaffEditRecord>();
+  for (const r of [...remoteList, ...localList]) {
+    if (r && r.id && !map.has(r.id)) {
+      map.set(r.id, r);
+    }
+  }
+  return Array.from(map.values())
+    .sort((a, b) => parseTimestampMs(b.timestamp) - parseTimestampMs(a.timestamp))
+    .slice(0, maxRecords);
+}
 
 export const DEFAULT_STATUS_OPTIONS: string[] = [
   'Complete By VEL',
@@ -158,8 +270,8 @@ interface AppContextType {
   cables: CableEntry[];
   boq: BoqItem[];
   settings: ProjectSettings;
-  activeView: 'schedule' | 'assignments' | 'stock' | 'termination-spec' | 'handover' | 'analytics';
-  setActiveView: (view: 'schedule' | 'assignments' | 'stock' | 'termination-spec' | 'handover' | 'analytics') => void;
+  activeView: 'schedule' | 'assignments' | 'stock' | 'termination-spec' | 'handover' | 'documents' | 'analytics';
+  setActiveView: (view: 'schedule' | 'assignments' | 'stock' | 'termination-spec' | 'handover' | 'documents' | 'analytics') => void;
   selectedCable: CableEntry | null;
   setSelectedCable: (cable: CableEntry | null) => void;
 
@@ -215,6 +327,17 @@ interface AppContextType {
   // Cable Termination Specs Management
   terminationSpecs: CableTerminationSpec[];
   updateTerminationSpec: (specId: string, patch: Partial<CableTerminationSpec>) => Promise<boolean>;
+
+  // Report, Manual and Design Document Library
+  projectDocuments: ProjectDocument[];
+  uploadProjectDocument: (params: {
+    file: File;
+    title: string;
+    category: DocumentCategory;
+    description?: string;
+  }) => Promise<boolean>;
+  getProjectDocumentDataUrl: (doc: ProjectDocument) => Promise<string | null>;
+  deleteProjectDocument: (docId: string) => Promise<boolean>;
 
   // Staff Edit History & Audit Logs
   editHistory: StaffEditRecord[];
@@ -303,6 +426,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     })));
   });
 
+  const cablesRef = useRef<CableEntry[]>(cables);
+  const dirtyCableIdsRef = useRef<Set<string>>((() => {
+    try {
+      const raw = localStorage.getItem(CABLES_DIRTY_IDS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return new Set<string>(parsed);
+      }
+    } catch (e) {}
+    return new Set<string>();
+  })());
+
+  const persistDirtyCableIds = () => {
+    try {
+      const arr = Array.from(dirtyCableIdsRef.current);
+      if (arr.length > 0) {
+        localStorage.setItem(CABLES_DIRTY_IDS_KEY, JSON.stringify(arr));
+      } else {
+        localStorage.removeItem(CABLES_DIRTY_IDS_KEY);
+      }
+    } catch (e) {}
+  };
+
+  const persistLocalCables = (nextList: CableEntry[]) => {
+    cablesRef.current = nextList;
+    setCables(nextList);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextList));
+    } catch (e) {}
+    return nextList;
+  };
+
   const [boq] = useState<BoqItem[]>(boqSummary);
   const [settings, setSettings] = useState<ProjectSettings>(() => {
     try {
@@ -321,7 +476,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   });
 
-  const [activeView, setActiveView] = useState<'schedule' | 'assignments' | 'stock' | 'termination-spec' | 'handover' | 'analytics'>('schedule');
+  const [activeView, setActiveView] = useState<'schedule' | 'assignments' | 'stock' | 'termination-spec' | 'handover' | 'documents' | 'analytics'>('schedule');
   const [selectedCable, setSelectedCable] = useState<CableEntry | null>(null);
 
   // Work Assignments State
@@ -335,6 +490,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch (e) {}
     return INITIAL_WORK_ASSIGNMENTS;
   });
+
+  const workAssignmentsRef = useRef<WorkAssignment[]>(workAssignments);
+  const assignmentsWriteQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const assignmentsInFlightRef = useRef<number>(0);
+  const hasLocalAssignmentsMutationRef = useRef<boolean>(false);
+
+  const persistLocalAssignments = (nextList: WorkAssignment[], isDirty?: boolean) => {
+    workAssignmentsRef.current = nextList;
+    setWorkAssignments(nextList);
+    try {
+      localStorage.setItem(ASSIGNMENTS_STORAGE_KEY, JSON.stringify(nextList));
+      if (isDirty === true) {
+        localStorage.setItem(ASSIGNMENTS_DIRTY_KEY, '1');
+      } else if (isDirty === false) {
+        localStorage.removeItem(ASSIGNMENTS_DIRTY_KEY);
+      }
+    } catch (e) {}
+    return nextList;
+  };
 
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [preselectedCableForAssignment, setPreselectedCableForAssignment] = useState<CableEntry | null>(null);
@@ -419,11 +593,63 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const saved = localStorage.getItem(CABLE_STOCK_STORAGE_KEY);
       if (saved !== null) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) return dedupeCableStockList(parsed);
       }
     } catch (e) {}
     return [];
   });
+
+  const cableStockRef = useRef<CableStockItem[]>(cableStock);
+  const stockWriteQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const stockWriteInFlightRef = useRef<number>(0);
+  const hasLocalStockMutationRef = useRef<boolean>(false);
+
+  const persistLocalCableStock = (list: CableStockItem[], isDirty?: boolean) => {
+    const deduped = dedupeCableStockList(list);
+    cableStockRef.current = deduped;
+    setCableStock(deduped);
+    try {
+      localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(deduped));
+      if (isDirty === true) {
+        localStorage.setItem(CABLE_STOCK_DIRTY_KEY, '1');
+      } else if (isDirty === false) {
+        localStorage.removeItem(CABLE_STOCK_DIRTY_KEY);
+      }
+    } catch (e) {}
+    return deduped;
+  };
+
+  const enqueueStockSync = (
+    mutate: (baseList: CableStockItem[]) => CableStockItem[]
+  ): Promise<{ synced: boolean; finalList: CableStockItem[] }> => {
+    hasLocalStockMutationRef.current = true;
+    const optimisticList = persistLocalCableStock(mutate(cableStockRef.current), true);
+
+    return new Promise((resolve) => {
+      stockWriteQueueRef.current = stockWriteQueueRef.current.then(async () => {
+        stockWriteInFlightRef.current += 1;
+        let synced = false;
+        let finalList = optimisticList;
+        try {
+          const remoteList = await fetchCableStockFromSupabase();
+          const baseList =
+            remoteList !== null && Array.isArray(remoteList)
+              ? mergeCableStockByTimestamp(cableStockRef.current, remoteList)
+              : cableStockRef.current;
+
+          finalList = dedupeCableStockList(mutate(baseList));
+          synced = await saveCableStockToSupabase(finalList);
+          persistLocalCableStock(finalList, !synced);
+        } catch (err) {
+          console.warn('[Cable Stock Sync Queue Error]:', err);
+          synced = false;
+        } finally {
+          stockWriteInFlightRef.current = Math.max(0, stockWriteInFlightRef.current - 1);
+          resolve({ synced, finalList });
+        }
+      });
+    });
+  };
 
   // Handover Checklist & Punch List Overrides State
   const [handoverOverrides, setHandoverOverrides] = useState<HandoverOverrides>(() => {
@@ -441,6 +667,47 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch (e) {}
     return { checklist: {}, punchList: {} };
   });
+
+  const handoverOverridesRef = useRef<HandoverOverrides>(handoverOverrides);
+  const handoverWriteQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const handoverInFlightRef = useRef<number>(0);
+  const hasLocalHandoverMutationRef = useRef<boolean>(false);
+
+  const persistLocalHandover = (nextOverrides: HandoverOverrides, isDirty?: boolean) => {
+    handoverOverridesRef.current = nextOverrides;
+    setHandoverOverrides(nextOverrides);
+    try {
+      localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(nextOverrides));
+      if (isDirty === true) localStorage.setItem(HANDOVER_DIRTY_KEY, '1');
+      else if (isDirty === false) localStorage.removeItem(HANDOVER_DIRTY_KEY);
+    } catch (e) {}
+    return nextOverrides;
+  };
+
+  const enqueueHandoverSync = (mutate: (base: HandoverOverrides) => HandoverOverrides): Promise<boolean> => {
+    hasLocalHandoverMutationRef.current = true;
+    persistLocalHandover(mutate(handoverOverridesRef.current), true);
+
+    return new Promise(resolve => {
+      handoverWriteQueueRef.current = handoverWriteQueueRef.current.then(async () => {
+        handoverInFlightRef.current += 1;
+        let synced = false;
+        try {
+          const remote = await fetchHandoverDataFromSupabase();
+          const base = remote ? mergeHandoverOverridesData(handoverOverridesRef.current, remote) : handoverOverridesRef.current;
+          const finalOverrides = mutate(base);
+          synced = await saveHandoverDataToSupabase(finalOverrides);
+          persistLocalHandover(finalOverrides, !synced);
+        } catch (err) {
+          console.warn('[Handover Sync Queue Error]:', err);
+          synced = false;
+        } finally {
+          handoverInFlightRef.current = Math.max(0, handoverInFlightRef.current - 1);
+          resolve(synced);
+        }
+      });
+    });
+  };
 
   const handoverChecklist = useMemo(() => {
     return HANDOVER_CHECKLIST_ITEMS.map(item => ({
@@ -465,23 +732,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setIsLoginModalOpen(true);
       return false;
     }
-    const nextOverrides: HandoverOverrides = {
-      ...handoverOverrides,
+    const synced = await enqueueHandoverSync(base => ({
+      ...base,
       checklist: {
-        ...handoverOverrides.checklist,
+        ...base.checklist,
         [slNo]: {
-          ...(handoverOverrides.checklist[slNo] || {}),
+          ...(base.checklist[slNo] || {}),
           ...patch
         }
       }
-    };
-    setHandoverOverrides(nextOverrides);
-    try {
-      localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(nextOverrides));
-    } catch (e) {}
-    const synced = await saveHandoverDataToSupabase(nextOverrides);
+    }));
     if (!synced) {
-      showToast('Saved locally; cloud sync pending.', 'info');
+      showToast('Saved locally; cloud sync pending.', 'warning');
     }
     return true;
   };
@@ -495,23 +757,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setIsLoginModalOpen(true);
       return false;
     }
-    const nextOverrides: HandoverOverrides = {
-      ...handoverOverrides,
+    const synced = await enqueueHandoverSync(base => ({
+      ...base,
       punchList: {
-        ...handoverOverrides.punchList,
+        ...base.punchList,
         [slNo]: {
-          ...(handoverOverrides.punchList[slNo] || {}),
+          ...(base.punchList[slNo] || {}),
           ...patch
         }
       }
-    };
-    setHandoverOverrides(nextOverrides);
-    try {
-      localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(nextOverrides));
-    } catch (e) {}
-    const synced = await saveHandoverDataToSupabase(nextOverrides);
+    }));
     if (!synced) {
-      showToast('Saved locally; cloud sync pending.', 'info');
+      showToast('Saved locally; cloud sync pending.', 'warning');
     }
     return true;
   };
@@ -530,6 +787,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return {};
   });
 
+  const terminationSpecsRef = useRef<Record<string, Partial<CableTerminationSpec>>>(terminationSpecOverrides);
+  const terminationSpecsWriteQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const terminationSpecsInFlightRef = useRef<number>(0);
+  const hasLocalTerminationSpecsMutationRef = useRef<boolean>(false);
+
+  const persistLocalTerminationSpecs = (
+    nextOverrides: Record<string, Partial<CableTerminationSpec>>,
+    isDirty?: boolean
+  ) => {
+    terminationSpecsRef.current = nextOverrides;
+    setTerminationSpecOverrides(nextOverrides);
+    try {
+      localStorage.setItem(TERMINATION_SPECS_STORAGE_KEY, JSON.stringify(nextOverrides));
+      if (isDirty === true) localStorage.setItem(TERMINATION_SPECS_DIRTY_KEY, '1');
+      else if (isDirty === false) localStorage.removeItem(TERMINATION_SPECS_DIRTY_KEY);
+    } catch (e) {}
+    return nextOverrides;
+  };
+
   const terminationSpecs = useMemo(() => {
     return ALL_TERMINATION_SPECS.map(spec => ({
       ...spec,
@@ -546,23 +822,163 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setIsLoginModalOpen(true);
       return false;
     }
-    const nextOverrides: Record<string, Partial<CableTerminationSpec>> = {
-      ...terminationSpecOverrides,
+    hasLocalTerminationSpecsMutationRef.current = true;
+    const mutate = (base: Record<string, Partial<CableTerminationSpec>>) => ({
+      ...base,
       [specId]: {
-        ...(terminationSpecOverrides[specId] || {}),
+        ...(base[specId] || {}),
         ...patch
       }
-    };
-    setTerminationSpecOverrides(nextOverrides);
-    try {
-      localStorage.setItem(TERMINATION_SPECS_STORAGE_KEY, JSON.stringify(nextOverrides));
-    } catch (e) {}
-    const synced = await saveTerminationSpecsToSupabase(nextOverrides);
+    });
+    persistLocalTerminationSpecs(mutate(terminationSpecsRef.current), true);
+
+    const synced = await new Promise<boolean>(resolve => {
+      terminationSpecsWriteQueueRef.current = terminationSpecsWriteQueueRef.current.then(async () => {
+        terminationSpecsInFlightRef.current += 1;
+        let ok = false;
+        try {
+          const remote = await fetchTerminationSpecsFromSupabase();
+          const base = remote ? mergeTerminationSpecsData(terminationSpecsRef.current, remote) : terminationSpecsRef.current;
+          const finalOverrides = mutate(base);
+          ok = await saveTerminationSpecsToSupabase(finalOverrides);
+          persistLocalTerminationSpecs(finalOverrides, !ok);
+        } catch (err) {
+          console.warn('[Termination Specs Sync Queue Error]:', err);
+          ok = false;
+        } finally {
+          terminationSpecsInFlightRef.current = Math.max(0, terminationSpecsInFlightRef.current - 1);
+          resolve(ok);
+        }
+      });
+    });
+
     if (!synced) {
-      showToast('Saved locally; cloud sync pending.', 'info');
+      showToast('Saved locally; cloud sync pending.', 'warning');
     } else {
       showToast('Cable Termination Spec updated', 'success');
     }
+    return true;
+  };
+
+  // Report, Manual and Design Document Library State & Actions
+  const [projectDocuments, setProjectDocuments] = useState<ProjectDocument[]>(() => {
+    try {
+      const saved = localStorage.getItem(DOCUMENTS_META_STORAGE_KEY);
+      if (saved !== null) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return [];
+  });
+  const docPayloadCacheRef = useRef<Map<string, string>>(new Map());
+
+  const uploadProjectDocument = async (params: {
+    file: File;
+    title: string;
+    category: DocumentCategory;
+    description?: string;
+  }): Promise<boolean> => {
+    if (!isStaffProfile(currentUser) || !currentUser) {
+      showToast('Staff login required to upload files.', 'warning');
+      setIsLoginModalOpen(true);
+      return false;
+    }
+
+    const { file, title, category, description } = params;
+    const maxBytes = 15 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      showToast('File exceeds 15 MB limit. Please upload a smaller file.', 'error');
+      return false;
+    }
+
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const docId = `DOC-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      docPayloadCacheRef.current.set(docId, dataUrl);
+      try {
+        localStorage.setItem(`${DOC_PAYLOAD_PREFIX}${docId}`, dataUrl);
+      } catch (e) {
+        // Ignore localStorage quota exceeded for large files
+      }
+
+      const uploaded = await uploadDocumentPayloadToSupabase(docId, file, dataUrl);
+      const newDoc: ProjectDocument = {
+        id: docId,
+        title: title.trim() || file.name,
+        category,
+        description: description?.trim() || '',
+        fileName: file.name,
+        fileSize: file.size,
+        fileType: file.type || 'application/octet-stream',
+        uploadedBy: currentUser.name,
+        uploadedByUsername: currentUser.username,
+        uploadedAt: new Date().toISOString(),
+        storageType: uploaded.storageType,
+        storagePath: uploaded.storagePath
+      };
+
+      const nextDocs = [newDoc, ...projectDocuments];
+      setProjectDocuments(nextDocs);
+      try {
+        localStorage.setItem(DOCUMENTS_META_STORAGE_KEY, JSON.stringify(nextDocs));
+      } catch (e) {}
+      await saveDocumentsMetaToSupabase(nextDocs);
+
+      showToast(`Uploaded "${newDoc.title}" (${category})`, 'success');
+      return true;
+    } catch (e) {
+      console.error('Upload error:', e);
+      showToast('Failed to read or upload file.', 'error');
+      return false;
+    }
+  };
+
+  const getProjectDocumentDataUrl = async (doc: ProjectDocument): Promise<string | null> => {
+    const cached = docPayloadCacheRef.current.get(doc.id);
+    if (cached) return cached;
+
+    try {
+      const localVal = localStorage.getItem(`${DOC_PAYLOAD_PREFIX}${doc.id}`);
+      if (localVal) {
+        docPayloadCacheRef.current.set(doc.id, localVal);
+        return localVal;
+      }
+    } catch (e) {}
+
+    const remoteVal = await fetchDocumentDataUrlFromSupabase(doc);
+    if (remoteVal) {
+      docPayloadCacheRef.current.set(doc.id, remoteVal);
+      return remoteVal;
+    }
+    return null;
+  };
+
+  const deleteProjectDocument = async (docId: string): Promise<boolean> => {
+    if (currentUser?.role !== 'admin') {
+      showToast('Admin Only: Only Administrator can remove uploaded files.', 'warning');
+      return false;
+    }
+    const target = projectDocuments.find(d => d.id === docId);
+    if (!target) return false;
+
+    const nextDocs = projectDocuments.filter(d => d.id !== docId);
+    setProjectDocuments(nextDocs);
+    docPayloadCacheRef.current.delete(docId);
+    try {
+      localStorage.removeItem(`${DOC_PAYLOAD_PREFIX}${docId}`);
+      localStorage.setItem(DOCUMENTS_META_STORAGE_KEY, JSON.stringify(nextDocs));
+    } catch (e) {}
+
+    await deleteDocumentPayloadFromSupabase(target);
+    await saveDocumentsMetaToSupabase(nextDocs);
+    showToast(`Removed "${target.title}"`, 'info');
     return true;
   };
 
@@ -575,57 +991,69 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return false;
     }
 
-    const normalizedType = item.cableType.trim();
-    const normalizedSize = item.conductorSize.trim();
+    const normalizedType = item.cableType.trim().replace(/\s+/g, ' ');
+    const normalizedSize = item.conductorSize.trim().replace(/\s+/g, ' ');
+    const targetKey = normalizeCableStockKey(normalizedType, normalizedSize);
     const itemId = item.id || `${normalizedType}::${normalizedSize}`;
+    const nowIso = new Date().toISOString();
+    const actor = currentUser?.name || currentUser?.username || 'Staff';
 
-    const existing = cableStock.find(
-      s => s.id === itemId || (s.cableType === normalizedType && s.conductorSize === normalizedSize)
+    const previousItem = cableStockRef.current.find(
+      s => s.id === itemId || normalizeCableStockKey(s.cableType, s.conductorSize) === targetKey
     );
 
-    const receivedQty = Number(item.receivedQty ?? existing?.receivedQty ?? 0) || 0;
-    const usedQty = Number(item.usedQty ?? existing?.usedQty ?? 0) || 0;
-
-    const nextItem: CableStockItem = {
-      id: existing?.id || itemId,
-      cableType: normalizedType,
-      conductorSize: normalizedSize,
-      receivedQty,
-      usedQty,
-      minThreshold: item.minThreshold !== undefined ? Number(item.minThreshold) || 0 : existing?.minThreshold,
-      unit: item.unit || existing?.unit || 'm',
-      drumNo: item.drumNo !== undefined ? item.drumNo : (existing?.drumNo || ''),
-      storeLocation: item.storeLocation !== undefined ? item.storeLocation : (existing?.storeLocation || ''),
-      remarks: item.remarks !== undefined ? item.remarks : (existing?.remarks || ''),
-      hidden: false,
-      updatedAt: new Date().toISOString(),
-      updatedBy: currentUser?.name || currentUser?.username || 'Staff'
+    const buildNextItem = (existing?: CableStockItem): CableStockItem => {
+      const receivedQty = Number(item.receivedQty ?? existing?.receivedQty ?? 0) || 0;
+      const usedQty = Number(item.usedQty ?? existing?.usedQty ?? 0) || 0;
+      return {
+        id: existing?.id || itemId,
+        cableType: normalizedType,
+        conductorSize: normalizedSize,
+        receivedQty,
+        usedQty,
+        minThreshold: item.minThreshold !== undefined ? Number(item.minThreshold) || 0 : existing?.minThreshold,
+        unit: item.unit || existing?.unit || 'm',
+        drumNo: item.drumNo !== undefined ? item.drumNo : (existing?.drumNo || ''),
+        storeLocation: item.storeLocation !== undefined ? item.storeLocation : (existing?.storeLocation || ''),
+        remarks: item.remarks !== undefined ? item.remarks : (existing?.remarks || ''),
+        hidden: false,
+        updatedAt: nowIso,
+        updatedBy: actor
+      };
     };
 
-    const nextList = existing
-      ? cableStock.map(s => (s.id === existing.id ? nextItem : s))
-      : [...cableStock, nextItem];
+    const previewNext = buildNextItem(previousItem);
+    const { synced } = await enqueueStockSync(list => {
+      const existing = list.find(
+        s => s.id === itemId || normalizeCableStockKey(s.cableType, s.conductorSize) === targetKey
+      );
+      const nextItem = buildNextItem(existing);
+      return existing
+        ? list.map(s => (s.id === existing.id || normalizeCableStockKey(s.cableType, s.conductorSize) === targetKey ? nextItem : s))
+        : [...list, nextItem];
+    });
 
-    setCableStock(nextList);
-    try {
-      localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(nextList));
-    } catch (e) {}
-
-    const synced = await saveCableStockToSupabase(nextList);
-    const remaining = receivedQty - usedQty;
-    showToast(
-      `Stock updated for ${normalizedType} (${normalizedSize}): ${remaining} ${nextItem.unit} remaining${synced ? ' (Cloud Synced)' : ''}`,
-      'success'
-    );
+    const remaining = previewNext.receivedQty - previewNext.usedQty;
+    if (synced) {
+      showToast(
+        `Stock updated for ${normalizedType} (${normalizedSize}): ${remaining} ${previewNext.unit} remaining (Cloud Synced)`,
+        'success'
+      );
+    } else {
+      showToast(
+        `Saved locally for ${normalizedType} (${normalizedSize}), but Cloud Sync failed. Will retry automatically.`,
+        'warning'
+      );
+    }
 
     recordStaffEdit({
       targetType: 'General',
       targetIdentifier: `${normalizedType} ${normalizedSize}`,
       action: 'Updated Cable Stock',
       fieldChanged: 'Remaining Stock',
-      oldValue: existing ? `${existing.receivedQty - existing.usedQty} ${existing.unit}` : '0',
-      newValue: `${remaining} ${nextItem.unit} (Rec: ${receivedQty}, Used: ${usedQty})`,
-      notes: nextItem.remarks || undefined
+      oldValue: previousItem ? `${previousItem.receivedQty - previousItem.usedQty} ${previousItem.unit}` : '0',
+      newValue: `${remaining} ${previewNext.unit} (Rec: ${previewNext.receivedQty}, Used: ${previewNext.usedQty})`,
+      notes: previewNext.remarks || undefined
     });
 
     return true;
@@ -642,48 +1070,55 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return false;
     }
 
-    const existing = cableStock.find(s => s.id === id);
-    const resolvedType = (cableType || existing?.cableType || '').trim();
-    const resolvedSize = (conductorSize || existing?.conductorSize || '').trim();
-    const key = `${resolvedType}::${resolvedSize}`;
+    const prevMatch = cableStockRef.current.find(
+      s =>
+        s.id === id ||
+        (cableType && conductorSize && normalizeCableStockKey(s.cableType, s.conductorSize) === normalizeCableStockKey(cableType, conductorSize))
+    );
+    const resolvedType = (cableType || prevMatch?.cableType || '').trim();
+    const resolvedSize = (conductorSize || prevMatch?.conductorSize || '').trim();
+    const targetKey = normalizeCableStockKey(resolvedType, resolvedSize);
+    const nowIso = new Date().toISOString();
+    const actor = currentUser?.name || currentUser?.username || 'Admin';
 
     const isFromScheduleOrBoq =
-      boq.some(b => `${(b.cableType || 'Other').trim()}::${(b.conductorSize || 'Unknown').trim()}` === key) ||
-      cables.some(c => `${(c.cableType || 'Other').trim()}::${(c.cableSize || 'Unknown').trim()}` === key);
+      boq.some(b => normalizeCableStockKey(b.cableType || 'Other', b.conductorSize || 'Unknown') === targetKey) ||
+      cables.some(c => normalizeCableStockKey(c.cableType || 'Other', c.cableSize || 'Unknown') === targetKey);
 
-    let nextList: CableStockItem[];
-    if (isFromScheduleOrBoq) {
-      const hiddenRecord: CableStockItem = {
-        id: existing?.id || id || key,
-        cableType: resolvedType,
-        conductorSize: resolvedSize,
-        receivedQty: 0,
-        usedQty: 0,
-        minThreshold: existing?.minThreshold ?? 50,
-        unit: existing?.unit || 'm',
-        drumNo: '',
-        storeLocation: '',
-        remarks: '',
-        hidden: true,
-        updatedAt: new Date().toISOString(),
-        updatedBy: currentUser?.name || currentUser?.username || 'Admin'
-      };
-      nextList = existing
-        ? cableStock.map(s => (s.id === existing.id ? hiddenRecord : s))
-        : [...cableStock, hiddenRecord];
-    } else {
-      nextList = cableStock.filter(s => s.id !== id && `${s.cableType.trim()}::${s.conductorSize.trim()}` !== key);
-    }
+    const { synced } = await enqueueStockSync(list => {
+      const existing = list.find(
+        s => s.id === id || normalizeCableStockKey(s.cableType, s.conductorSize) === targetKey
+      );
+      if (isFromScheduleOrBoq) {
+        const hiddenRecord: CableStockItem = {
+          id: existing?.id || id || `${resolvedType}::${resolvedSize}`,
+          cableType: resolvedType,
+          conductorSize: resolvedSize,
+          receivedQty: 0,
+          usedQty: 0,
+          minThreshold: existing?.minThreshold ?? 50,
+          unit: existing?.unit || 'm',
+          drumNo: '',
+          storeLocation: '',
+          remarks: '',
+          hidden: true,
+          updatedAt: nowIso,
+          updatedBy: actor
+        };
+        return existing
+          ? list.map(s => (s.id === existing.id || normalizeCableStockKey(s.cableType, s.conductorSize) === targetKey ? hiddenRecord : s))
+          : [...list, hiddenRecord];
+      }
+      return list.filter(
+        s => s.id !== id && normalizeCableStockKey(s.cableType, s.conductorSize) !== targetKey
+      );
+    });
 
-    setCableStock(nextList);
-    try {
-      localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(nextList));
-    } catch (e) {}
-
-    const synced = await saveCableStockToSupabase(nextList);
     showToast(
-      `Removed "${resolvedType} (${resolvedSize})" from Cable Stock${synced ? ' (Cloud Synced)' : ''}`,
-      'info'
+      synced
+        ? `Removed "${resolvedType} (${resolvedSize})" from Cable Stock (Cloud Synced)`
+        : `Removed "${resolvedType} (${resolvedSize})" locally (Cloud Sync pending)`,
+      synced ? 'info' : 'warning'
     );
 
     recordStaffEdit({
@@ -691,7 +1126,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       targetIdentifier: `${resolvedType} ${resolvedSize}`,
       action: 'Removed Cable Stock Item',
       fieldChanged: 'Cable Stock',
-      oldValue: existing ? `Rec: ${existing.receivedQty}, Used: ${existing.usedQty}` : 'Scheduled Item',
+      oldValue: prevMatch ? `Rec: ${prevMatch.receivedQty}, Used: ${prevMatch.usedQty}` : 'Scheduled Item',
       newValue: 'Removed by Admin'
     });
 
@@ -704,13 +1139,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setIsLoginModalOpen(true);
       return;
     }
-    const nextList = cableStock.filter(s => !s.hidden);
-    setCableStock(nextList);
-    try {
-      localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(nextList));
-    } catch (e) {}
-    await saveCableStockToSupabase(nextList);
-    showToast('Restored all hidden schedule cable items to Cable Stock', 'success');
+    const { synced } = await enqueueStockSync(list => list.filter(s => !s.hidden));
+    showToast(
+      synced
+        ? 'Restored all hidden schedule cable items to Cable Stock'
+        : 'Restored locally (Cloud Sync pending)',
+      synced ? 'success' : 'warning'
+    );
   };
 
   const bulkImportCableStock = async (items: CableStockItem[]): Promise<void> => {
@@ -720,30 +1155,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return;
     }
 
-    const mergedMap = new Map<string, CableStockItem>();
-    for (const item of cableStock) {
-      mergedMap.set(`${item.cableType}::${item.conductorSize}`, item);
-    }
-    for (const item of items) {
-      const key = `${item.cableType.trim()}::${item.conductorSize.trim()}`;
-      mergedMap.set(key, {
-        ...item,
-        id: item.id || key,
-        cableType: item.cableType.trim(),
-        conductorSize: item.conductorSize.trim(),
-        updatedAt: new Date().toISOString(),
-        updatedBy: currentUser?.name || currentUser?.username || 'Staff'
-      });
-    }
+    const nowIso = new Date().toISOString();
+    const actor = currentUser?.name || currentUser?.username || 'Staff';
 
-    const nextList = Array.from(mergedMap.values());
-    setCableStock(nextList);
-    try {
-      localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(nextList));
-    } catch (e) {}
+    const { synced } = await enqueueStockSync(list => {
+      const mergedMap = new Map<string, CableStockItem>();
+      for (const item of list) {
+        mergedMap.set(normalizeCableStockKey(item.cableType, item.conductorSize), item);
+      }
+      for (const item of items) {
+        const cleanType = item.cableType.trim().replace(/\s+/g, ' ');
+        const cleanSize = item.conductorSize.trim().replace(/\s+/g, ' ');
+        const key = normalizeCableStockKey(cleanType, cleanSize);
+        mergedMap.set(key, {
+          ...item,
+          id: item.id || `${cleanType}::${cleanSize}`,
+          cableType: cleanType,
+          conductorSize: cleanSize,
+          hidden: false,
+          updatedAt: nowIso,
+          updatedBy: actor
+        });
+      }
+      return Array.from(mergedMap.values());
+    });
 
-    await saveCableStockToSupabase(nextList);
-    showToast(`Imported & synced ${items.length} cable stock entries!`, 'success');
+    showToast(
+      synced
+        ? `Imported & synced ${items.length} cable stock entries!`
+        : `Imported ${items.length} cable stock entries locally (Cloud Sync pending).`,
+      synced ? 'success' : 'warning'
+    );
   };
 
   // Maximum number of edit history records retained (auto-prunes older records)
@@ -980,15 +1422,50 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setToasts(prev => prev.filter(t => t.id !== id));
   };
 
+  const mergeRemoteCablesWithDirtyLocal = async (dbCables: CableEntry[]): Promise<CableEntry[]> => {
+    const dirtyIds = dirtyCableIdsRef.current;
+    if (dirtyIds.size === 0) {
+      return sortCablesInOrder(dbCables);
+    }
+    const localMap = new Map<string, CableEntry>();
+    for (const c of cablesRef.current) {
+      if (dirtyIds.has(c.id)) localMap.set(c.id, c);
+    }
+    const mergedMap = new Map<string, CableEntry>();
+    for (const dbItem of dbCables) {
+      const localDirty = localMap.get(dbItem.id);
+      if (localDirty && parseTimestampMs(localDirty.updatedAt) >= parseTimestampMs(dbItem.updatedAt)) {
+        mergedMap.set(dbItem.id, localDirty);
+      } else {
+        mergedMap.set(dbItem.id, dbItem);
+        if (localDirty) dirtyIds.delete(dbItem.id);
+      }
+    }
+    for (const [id, localDirty] of localMap.entries()) {
+      if (!mergedMap.has(id)) {
+        mergedMap.set(id, localDirty);
+      }
+    }
+    // Attempt to flush any remaining dirty cables to Supabase
+    for (const id of Array.from(dirtyIds)) {
+      const item = mergedMap.get(id);
+      if (item) {
+        const res = await updateCableInSupabase(item);
+        if (res.success) dirtyIds.delete(id);
+      } else {
+        dirtyIds.delete(id);
+      }
+    }
+    persistDirtyCableIds();
+    return sortCablesInOrder(Array.from(mergedMap.values()));
+  };
+
   const reloadFromSupabase = async () => {
     setDbStatus('connecting');
     const dbCables = await fetchAllCablesFromSupabase();
     if (dbCables && dbCables.length > 0) {
-      const sorted = sortCablesInOrder(dbCables);
-      setCables(sorted);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(sorted));
-      } catch (e) {}
+      const sorted = await mergeRemoteCablesWithDirtyLocal(dbCables);
+      persistLocalCables(sorted);
       setDbStatus('connected');
       showToast(`Reloaded and synchronized ${sorted.length} cables from Supabase Database!`, 'success');
     } else {
@@ -1006,14 +1483,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
 
     // 1. Initial fetch from Supabase if table has records
-    fetchAllCablesFromSupabase().then(dbCables => {
+    fetchAllCablesFromSupabase().then(async dbCables => {
       if (dbCables && dbCables.length > 0) {
-        const sorted = sortCablesInOrder(dbCables);
-        setCables(sorted);
+        const sorted = await mergeRemoteCablesWithDirtyLocal(dbCables);
+        persistLocalCables(sorted);
         setDbStatus('connected');
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(sorted));
-        } catch (e) {}
         console.log(`[Supabase DB] Loaded and synchronized ${sorted.length} cables from Supabase`);
       } else {
         setDbStatus('connected');
@@ -1024,12 +1498,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
 
     // 1b. Fetch Work Assignments from Supabase
-    fetchWorkAssignmentsFromSupabase().then(dbAssignments => {
+    fetchWorkAssignmentsFromSupabase().then(async dbAssignments => {
       if (dbAssignments !== null && Array.isArray(dbAssignments)) {
-        setWorkAssignments(dbAssignments);
+        let isDirty = false;
         try {
-          localStorage.setItem(ASSIGNMENTS_STORAGE_KEY, JSON.stringify(dbAssignments));
+          isDirty = localStorage.getItem(ASSIGNMENTS_DIRTY_KEY) === '1';
         } catch (e) {}
+        if (isDirty || hasLocalAssignmentsMutationRef.current || assignmentsInFlightRef.current > 0) {
+          const merged = mergeWorkAssignmentsList(workAssignmentsRef.current, dbAssignments);
+          persistLocalAssignments(merged, true);
+          if (assignmentsInFlightRef.current === 0) {
+            const synced = await saveWorkAssignmentsToSupabase(merged);
+            if (synced) persistLocalAssignments(merged, false);
+          }
+        } else {
+          persistLocalAssignments(dbAssignments, false);
+        }
         console.log(`[Supabase DB] Loaded ${dbAssignments.length} work assignments`);
       }
     }).catch(err => console.warn('[Supabase Work Assignments Load Warning]:', err));
@@ -1037,12 +1521,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // 1c. Fetch Staff Edit History from Supabase
     fetchEditHistoryFromSupabase().then(dbHistory => {
       if (dbHistory !== null && Array.isArray(dbHistory)) {
-        const trimmed = dbHistory.slice(0, MAX_EDIT_HISTORY_RECORDS);
-        setEditHistory(trimmed);
-        try {
-          localStorage.setItem(EDIT_HISTORY_STORAGE_KEY, JSON.stringify(trimmed));
-        } catch (e) {}
-        console.log(`[Supabase DB] Loaded ${trimmed.length} edit history records (capped at ${MAX_EDIT_HISTORY_RECORDS})`);
+        setEditHistory(prev => {
+          const merged = mergeEditHistoryList(prev, dbHistory, MAX_EDIT_HISTORY_RECORDS);
+          try {
+            localStorage.setItem(EDIT_HISTORY_STORAGE_KEY, JSON.stringify(merged));
+          } catch (e) {}
+          return merged;
+        });
+        console.log(`[Supabase DB] Loaded ${dbHistory.length} edit history records (capped at ${MAX_EDIT_HISTORY_RECORDS})`);
       }
     }).catch(err => console.warn('[Supabase Edit History Load Warning]:', err));
 
@@ -1068,37 +1554,82 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }).catch(err => console.warn('[Supabase Custom Statuses Load Warning]:', err));
 
     // 1f. Fetch Cable Stock from Supabase
-    fetchCableStockFromSupabase().then(dbStock => {
+    fetchCableStockFromSupabase().then(async dbStock => {
       if (dbStock !== null && Array.isArray(dbStock)) {
-        setCableStock(dbStock);
+        let isDirty = false;
         try {
-          localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(dbStock));
+          isDirty = localStorage.getItem(CABLE_STOCK_DIRTY_KEY) === '1';
         } catch (e) {}
-        console.log(`[Supabase DB] Loaded ${dbStock.length} cable stock entries`);
+
+        if (isDirty || hasLocalStockMutationRef.current || stockWriteInFlightRef.current > 0) {
+          const merged = mergeCableStockByTimestamp(cableStockRef.current, dbStock);
+          persistLocalCableStock(merged, true);
+          if (stockWriteInFlightRef.current === 0) {
+            const synced = await saveCableStockToSupabase(merged);
+            if (synced) {
+              persistLocalCableStock(merged, false);
+            }
+          }
+          console.log(`[Supabase DB] Merged ${merged.length} cable stock entries with pending local edits`);
+        } else {
+          persistLocalCableStock(dbStock, false);
+          console.log(`[Supabase DB] Loaded ${dbStock.length} cable stock entries`);
+        }
       }
     }).catch(err => console.warn('[Supabase Cable Stock Load Warning]:', err));
 
     // 1g. Fetch Handover Checklist & Punch List overrides from Supabase
-    fetchHandoverDataFromSupabase().then(dbHandover => {
+    fetchHandoverDataFromSupabase().then(async dbHandover => {
       if (dbHandover) {
-        setHandoverOverrides(dbHandover);
+        let isDirty = false;
         try {
-          localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(dbHandover));
+          isDirty = localStorage.getItem(HANDOVER_DIRTY_KEY) === '1';
         } catch (e) {}
+        if (isDirty || hasLocalHandoverMutationRef.current || handoverInFlightRef.current > 0) {
+          const merged = mergeHandoverOverridesData(handoverOverridesRef.current, dbHandover);
+          persistLocalHandover(merged, true);
+          if (handoverInFlightRef.current === 0) {
+            const synced = await saveHandoverDataToSupabase(merged);
+            if (synced) persistLocalHandover(merged, false);
+          }
+        } else {
+          persistLocalHandover(dbHandover, false);
+        }
         console.log('[Supabase DB] Loaded Handover Checklist & Punch List overrides');
       }
     }).catch(err => console.warn('[Supabase Handover Load Warning]:', err));
 
     // 1h. Fetch Cable Termination Spec overrides from Supabase
-    fetchTerminationSpecsFromSupabase().then(dbSpecs => {
+    fetchTerminationSpecsFromSupabase().then(async dbSpecs => {
       if (dbSpecs) {
-        setTerminationSpecOverrides(dbSpecs);
+        let isDirty = false;
         try {
-          localStorage.setItem(TERMINATION_SPECS_STORAGE_KEY, JSON.stringify(dbSpecs));
+          isDirty = localStorage.getItem(TERMINATION_SPECS_DIRTY_KEY) === '1';
         } catch (e) {}
+        if (isDirty || hasLocalTerminationSpecsMutationRef.current || terminationSpecsInFlightRef.current > 0) {
+          const merged = mergeTerminationSpecsData(terminationSpecsRef.current, dbSpecs);
+          persistLocalTerminationSpecs(merged, true);
+          if (terminationSpecsInFlightRef.current === 0) {
+            const synced = await saveTerminationSpecsToSupabase(merged);
+            if (synced) persistLocalTerminationSpecs(merged, false);
+          }
+        } else {
+          persistLocalTerminationSpecs(dbSpecs, false);
+        }
         console.log('[Supabase DB] Loaded Cable Termination Spec overrides');
       }
     }).catch(err => console.warn('[Supabase Termination Specs Load Warning]:', err));
+
+    // 1i. Fetch Report, Manual and Design documents metadata from Supabase
+    fetchDocumentsMetaFromSupabase().then(dbDocs => {
+      if (dbDocs !== null && Array.isArray(dbDocs)) {
+        setProjectDocuments(dbDocs);
+        try {
+          localStorage.setItem(DOCUMENTS_META_STORAGE_KEY, JSON.stringify(dbDocs));
+        } catch (e) {}
+        console.log(`[Supabase DB] Loaded ${dbDocs.length} Report/Manual/Design documents`);
+      }
+    }).catch(err => console.warn('[Supabase Documents Load Warning]:', err));
 
     // 2. Real-Time WebSocket Channel for instant sync across all users
     try {
@@ -1111,8 +1642,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               try {
                 const parsed = JSON.parse(payload.new.description);
                 if (Array.isArray(parsed)) {
-                  setWorkAssignments(parsed);
-                  localStorage.setItem(ASSIGNMENTS_STORAGE_KEY, JSON.stringify(parsed));
+                  let isDirty = false;
+                  try {
+                    isDirty = localStorage.getItem(ASSIGNMENTS_DIRTY_KEY) === '1';
+                  } catch (e) {}
+                  if (assignmentsInFlightRef.current > 0 || isDirty) {
+                    persistLocalAssignments(mergeWorkAssignmentsList(workAssignmentsRef.current, parsed));
+                  } else {
+                    persistLocalAssignments(parsed, false);
+                  }
                 }
               } catch (e) {}
               return;
@@ -1123,9 +1661,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               try {
                 const parsed = JSON.parse(payload.new.description);
                 if (Array.isArray(parsed)) {
-                  const trimmed = parsed.slice(0, MAX_EDIT_HISTORY_RECORDS);
-                  setEditHistory(trimmed);
-                  localStorage.setItem(EDIT_HISTORY_STORAGE_KEY, JSON.stringify(trimmed));
+                  setEditHistory(prev => {
+                    const merged = mergeEditHistoryList(prev, parsed, MAX_EDIT_HISTORY_RECORDS);
+                    try {
+                      localStorage.setItem(EDIT_HISTORY_STORAGE_KEY, JSON.stringify(merged));
+                    } catch (e) {}
+                    return merged;
+                  });
                 }
               } catch (e) {}
               return;
@@ -1161,8 +1703,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               try {
                 const parsed = JSON.parse(payload.new.description);
                 if (Array.isArray(parsed)) {
-                  setCableStock(parsed);
-                  localStorage.setItem(CABLE_STOCK_STORAGE_KEY, JSON.stringify(parsed));
+                  let isDirty = false;
+                  try {
+                    isDirty = localStorage.getItem(CABLE_STOCK_DIRTY_KEY) === '1';
+                  } catch (e) {}
+                  if (stockWriteInFlightRef.current > 0 || isDirty) {
+                    const merged = mergeCableStockByTimestamp(cableStockRef.current, parsed);
+                    persistLocalCableStock(merged);
+                  } else {
+                    persistLocalCableStock(parsed, false);
+                  }
                 }
               } catch (e) {}
               return;
@@ -1174,8 +1724,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 const parsed = JSON.parse(payload.new.description);
                 if (parsed && typeof parsed === 'object') {
                   const next = { checklist: parsed.checklist || {}, punchList: parsed.punchList || {} };
-                  setHandoverOverrides(next);
-                  localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(next));
+                  let isDirty = false;
+                  try {
+                    isDirty = localStorage.getItem(HANDOVER_DIRTY_KEY) === '1';
+                  } catch (e) {}
+                  if (handoverInFlightRef.current > 0 || isDirty) {
+                    persistLocalHandover(mergeHandoverOverridesData(handoverOverridesRef.current, next));
+                  } else {
+                    persistLocalHandover(next, false);
+                  }
                 }
               } catch (e) {}
               return;
@@ -1186,28 +1743,58 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               try {
                 const parsed = JSON.parse(payload.new.description);
                 if (parsed && typeof parsed === 'object') {
-                  setTerminationSpecOverrides(parsed);
-                  localStorage.setItem(TERMINATION_SPECS_STORAGE_KEY, JSON.stringify(parsed));
+                  let isDirty = false;
+                  try {
+                    isDirty = localStorage.getItem(TERMINATION_SPECS_DIRTY_KEY) === '1';
+                  } catch (e) {}
+                  if (terminationSpecsInFlightRef.current > 0 || isDirty) {
+                    persistLocalTerminationSpecs(mergeTerminationSpecsData(terminationSpecsRef.current, parsed));
+                  } else {
+                    persistLocalTerminationSpecs(parsed, false);
+                  }
                 }
               } catch (e) {}
               return;
             }
 
+            // Check if it's document library metadata or payload row
+            if (payload.new && (payload.new.id === DOCUMENTS_META_RECORD_ID || payload.new.cable_tag === '__DOCUMENTS_META__') && payload.new.description) {
+              try {
+                const parsed = JSON.parse(payload.new.description);
+                if (Array.isArray(parsed)) {
+                  setProjectDocuments(parsed);
+                  localStorage.setItem(DOCUMENTS_META_STORAGE_KEY, JSON.stringify(parsed));
+                }
+              } catch (e) {}
+              return;
+            }
+            if (payload.new && (String(payload.new.id || '').startsWith('__DOC_') || payload.new.cable_tag === '__PROJECT_DOC__')) {
+              return;
+            }
+
             const updated = mapDbRowToCableEntry(payload.new);
+            if (dirtyCableIdsRef.current.has(updated.id)) {
+              const localCable = cablesRef.current.find(c => c.id === updated.id);
+              if (localCable && parseTimestampMs(localCable.updatedAt) > parseTimestampMs(updated.updatedAt)) {
+                return;
+              }
+              dirtyCableIdsRef.current.delete(updated.id);
+              persistDirtyCableIds();
+            }
+
             setCables(prev => {
-              const exists = prev.some(c => c.id === updated.id || c.cableTag === updated.cableTag);
-              const nextList = exists
-                ? prev.map(c => (c.id === updated.id || c.cableTag === updated.cableTag) ? { ...c, ...updated } : c)
+              const existsById = prev.some(c => c.id === updated.id);
+              const nextList = existsById
+                ? prev.map(c => (c.id === updated.id ? { ...c, ...updated } : c))
                 : [...prev, updated];
               const sorted = sortCablesInOrder(nextList);
+              cablesRef.current = sorted;
               try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(sorted));
               } catch (e) {}
               return sorted;
             });
-            if (selectedCable && (selectedCable.id === updated.id || selectedCable.cableTag === updated.cableTag)) {
-              setSelectedCable(prev => prev ? { ...prev, ...updated } : updated);
-            }
+            setSelectedCable(prev => (prev && prev.id === updated.id ? { ...prev, ...updated } : prev));
           }
         })
         .subscribe();
@@ -1283,6 +1870,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('All filters cleared', 'info');
   };
 
+  // Shared helper for updating a single cable in state, localStorage, dirty-ID tracker, and Supabase
+  const applyCableUpdateAndSync = async (
+    id: string,
+    buildUpdated: (existing: CableEntry) => CableEntry,
+    successToast: string,
+    editEntry: (existing: CableEntry, updated: CableEntry) => Omit<StaffEditRecord, 'id' | 'timestamp' | 'staffUsername' | 'staffName' | 'staffRole'>
+  ) => {
+    const existing = cablesRef.current.find(c => c.id === id);
+    if (!existing) return;
+
+    const updated = buildUpdated(existing);
+
+    // 1. Immediately update React state, ref, and localStorage
+    dirtyCableIdsRef.current.add(id);
+    persistDirtyCableIds();
+    const nextList = cablesRef.current.map(c => (c.id === id ? updated : c));
+    persistLocalCables(nextList);
+    setSelectedCable(prev => (prev && prev.id === id ? updated : prev));
+
+    // 2. Immediately persist to Supabase Database
+    const res = await updateCableInSupabase(updated);
+    if (res.success) {
+      dirtyCableIdsRef.current.delete(id);
+      persistDirtyCableIds();
+      showToast(successToast, 'success');
+    } else {
+      console.warn('[Supabase Sync Warning]:', res.error);
+      showToast(`Saved locally. Supabase DB notice: ${res.error || 'Sync queued'}`, 'warning');
+    }
+
+    recordStaffEdit(editEntry(existing, updated));
+  };
+
   // Actions for Stages & Approvals with direct Supabase Database Persistence
   const updateCableLayingStatus = async (id: string, status: CableLayingStatus, remarks?: string) => {
     if (!canEdit) {
@@ -1290,45 +1910,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setIsLoginModalOpen(true);
       return;
     }
-
-    const existing = cables.find(c => c.id === id);
-    if (!existing) return;
-
-    const updated: CableEntry = { 
-      ...existing, 
-      cableLayingStatus: status, 
-      cableLayingRemarks: remarks !== undefined ? remarks : existing.cableLayingRemarks,
-      updatedAt: new Date().toISOString() 
-    };
-
-    // 1. Immediately update React state
-    setCables(prev => prev.map(c => c.id === id ? updated : c));
-    if (selectedCable && selectedCable.id === id) setSelectedCable(updated);
-
-    // 2. Immediately persist to localStorage
-    try {
-      const nextList = cables.map(c => c.id === id ? updated : c);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextList));
-    } catch (e) {}
-
-    // 3. Immediately persist to Supabase Database
-    const res = await updateCableInSupabase(updated);
-    if (res.success) {
-      showToast(`Cable Laying status set to "${status}" (Saved to Supabase DB)`, 'success');
-    } else {
-      console.warn('[Supabase Sync Warning]:', res.error);
-      showToast(`Saved locally. Supabase DB notice: ${res.error || 'Sync queued'}`, 'info');
-    }
-
-    recordStaffEdit({
-      targetType: 'Cable',
-      targetIdentifier: existing.cableTag,
-      action: 'Updated Cable Laying Status',
-      fieldChanged: 'Cable Laying',
-      oldValue: existing.cableLayingStatus,
-      newValue: status,
-      notes: remarks || undefined
-    });
+    await applyCableUpdateAndSync(
+      id,
+      existing => ({
+        ...existing,
+        cableLayingStatus: status,
+        cableLayingRemarks: remarks !== undefined ? remarks : existing.cableLayingRemarks,
+        updatedAt: new Date().toISOString()
+      }),
+      `Cable Laying status set to "${status}" (Saved to Supabase DB)`,
+      existing => ({
+        targetType: 'Cable',
+        targetIdentifier: existing.cableTag,
+        action: 'Updated Cable Laying Status',
+        fieldChanged: 'Cable Laying',
+        oldValue: existing.cableLayingStatus,
+        newValue: status,
+        notes: remarks || undefined
+      })
+    );
   };
 
   const updateCableTerminationStatus = async (id: string, status: CableTerminationStatus, remarks?: string) => {
@@ -1337,45 +1937,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setIsLoginModalOpen(true);
       return;
     }
-
-    const existing = cables.find(c => c.id === id);
-    if (!existing) return;
-
-    const updated: CableEntry = { 
-      ...existing, 
-      cableTerminationStatus: status, 
-      cableTerminationRemarks: remarks !== undefined ? remarks : existing.cableTerminationRemarks,
-      updatedAt: new Date().toISOString() 
-    };
-
-    // 1. Immediately update React state
-    setCables(prev => prev.map(c => c.id === id ? updated : c));
-    if (selectedCable && selectedCable.id === id) setSelectedCable(updated);
-
-    // 2. Immediately persist to localStorage
-    try {
-      const nextList = cables.map(c => c.id === id ? updated : c);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextList));
-    } catch (e) {}
-
-    // 3. Immediately persist to Supabase Database
-    const res = await updateCableInSupabase(updated);
-    if (res.success) {
-      showToast(`Cable Termination status set to "${status}" (Saved to Supabase DB)`, 'success');
-    } else {
-      console.warn('[Supabase Sync Warning]:', res.error);
-      showToast(`Saved locally. Supabase DB notice: ${res.error || 'Sync queued'}`, 'info');
-    }
-
-    recordStaffEdit({
-      targetType: 'Cable',
-      targetIdentifier: existing.cableTag,
-      action: 'Updated Cable Termination Status',
-      fieldChanged: 'Cable Termination',
-      oldValue: existing.cableTerminationStatus,
-      newValue: status,
-      notes: remarks || undefined
-    });
+    await applyCableUpdateAndSync(
+      id,
+      existing => ({
+        ...existing,
+        cableTerminationStatus: status,
+        cableTerminationRemarks: remarks !== undefined ? remarks : existing.cableTerminationRemarks,
+        updatedAt: new Date().toISOString()
+      }),
+      `Cable Termination status set to "${status}" (Saved to Supabase DB)`,
+      existing => ({
+        targetType: 'Cable',
+        targetIdentifier: existing.cableTag,
+        action: 'Updated Cable Termination Status',
+        fieldChanged: 'Cable Termination',
+        oldValue: existing.cableTerminationStatus,
+        newValue: status,
+        notes: remarks || undefined
+      })
+    );
   };
 
   const updatePreCommissioningStatus = async (id: string, status: CommissioningStatus, remarks?: string) => {
@@ -1384,45 +1964,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setIsLoginModalOpen(true);
       return;
     }
-
-    const existing = cables.find(c => c.id === id);
-    if (!existing) return;
-
-    const updated: CableEntry = { 
-      ...existing, 
-      preCommissioningStatus: status, 
-      preCommissioningRemarks: remarks !== undefined ? remarks : existing.preCommissioningRemarks,
-      updatedAt: new Date().toISOString() 
-    };
-
-    // 1. Immediately update React state
-    setCables(prev => prev.map(c => c.id === id ? updated : c));
-    if (selectedCable && selectedCable.id === id) setSelectedCable(updated);
-
-    // 2. Immediately persist to localStorage
-    try {
-      const nextList = cables.map(c => c.id === id ? updated : c);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextList));
-    } catch (e) {}
-
-    // 3. Immediately persist to Supabase Database
-    const res = await updateCableInSupabase(updated);
-    if (res.success) {
-      showToast(`Pre-Commissioning status set to "${status}" (Saved to Supabase DB)`, 'success');
-    } else {
-      console.warn('[Supabase Sync Warning]:', res.error);
-      showToast(`Saved locally. Supabase DB notice: ${res.error || 'Sync queued'}`, 'info');
-    }
-
-    recordStaffEdit({
-      targetType: 'Cable',
-      targetIdentifier: existing.cableTag,
-      action: 'Updated Pre-Commissioning Status',
-      fieldChanged: 'Pre-Commissioning',
-      oldValue: existing.preCommissioningStatus,
-      newValue: status,
-      notes: remarks || undefined
-    });
+    await applyCableUpdateAndSync(
+      id,
+      existing => ({
+        ...existing,
+        preCommissioningStatus: status,
+        preCommissioningRemarks: remarks !== undefined ? remarks : existing.preCommissioningRemarks,
+        updatedAt: new Date().toISOString()
+      }),
+      `Pre-Commissioning status set to "${status}" (Saved to Supabase DB)`,
+      existing => ({
+        targetType: 'Cable',
+        targetIdentifier: existing.cableTag,
+        action: 'Updated Pre-Commissioning Status',
+        fieldChanged: 'Pre-Commissioning',
+        oldValue: existing.preCommissioningStatus,
+        newValue: status,
+        notes: remarks || undefined
+      })
+    );
   };
 
   const updateCommissioningStatus = async (id: string, status: CommissioningStatus, remarks?: string) => {
@@ -1431,45 +1991,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setIsLoginModalOpen(true);
       return;
     }
-
-    const existing = cables.find(c => c.id === id);
-    if (!existing) return;
-
-    const updated: CableEntry = { 
-      ...existing, 
-      commissioningStatus: status, 
-      commissioningRemarks: remarks !== undefined ? remarks : existing.commissioningRemarks,
-      updatedAt: new Date().toISOString() 
-    };
-
-    // 1. Immediately update React state
-    setCables(prev => prev.map(c => c.id === id ? updated : c));
-    if (selectedCable && selectedCable.id === id) setSelectedCable(updated);
-
-    // 2. Immediately persist to localStorage
-    try {
-      const nextList = cables.map(c => c.id === id ? updated : c);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextList));
-    } catch (e) {}
-
-    // 3. Immediately persist to Supabase Database
-    const res = await updateCableInSupabase(updated);
-    if (res.success) {
-      showToast(`Commissioning status set to "${status}" (Saved to Supabase DB)`, 'success');
-    } else {
-      console.warn('[Supabase Sync Warning]:', res.error);
-      showToast(`Saved locally. Supabase DB notice: ${res.error || 'Sync queued'}`, 'info');
-    }
-
-    recordStaffEdit({
-      targetType: 'Cable',
-      targetIdentifier: existing.cableTag,
-      action: 'Updated Commissioning Status',
-      fieldChanged: 'Commissioning',
-      oldValue: existing.commissioningStatus,
-      newValue: status,
-      notes: remarks || undefined
-    });
+    await applyCableUpdateAndSync(
+      id,
+      existing => ({
+        ...existing,
+        commissioningStatus: status,
+        commissioningRemarks: remarks !== undefined ? remarks : existing.commissioningRemarks,
+        updatedAt: new Date().toISOString()
+      }),
+      `Commissioning status set to "${status}" (Saved to Supabase DB)`,
+      existing => ({
+        targetType: 'Cable',
+        targetIdentifier: existing.cableTag,
+        action: 'Updated Commissioning Status',
+        fieldChanged: 'Commissioning',
+        oldValue: existing.commissioningStatus,
+        newValue: status,
+        notes: remarks || undefined
+      })
+    );
   };
 
   const updateApprovers = async (id: string, level: 1 | 2 | 3, name: string, note?: string) => {
@@ -1479,49 +2019,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setIsLoginModalOpen(true);
       return;
     }
-
-    const existing = cables.find(c => c.id === id);
-    if (!existing) return;
-
-    const updated: CableEntry = { 
-      ...existing, 
-      approvedBy1: level === 1 ? name : existing.approvedBy1,
-      approvalNote1: level === 1 && note !== undefined ? note : existing.approvalNote1,
-      approvedBy2: level === 2 ? name : existing.approvedBy2,
-      approvalNote2: level === 2 && note !== undefined ? note : existing.approvalNote2,
-      approvedBy3: level === 3 ? name : existing.approvedBy3,
-      approvalNote3: level === 3 && note !== undefined ? note : existing.approvalNote3,
-      updatedAt: new Date().toISOString() 
-    };
-
-    // 1. Immediately update React state
-    setCables(prev => prev.map(c => c.id === id ? updated : c));
-    if (selectedCable && selectedCable.id === id) setSelectedCable(updated);
-
-    // 2. Immediately persist to localStorage
-    try {
-      const nextList = cables.map(c => c.id === id ? updated : c);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextList));
-    } catch (e) {}
-
-    // 3. Immediately persist to Supabase Database
-    const res = await updateCableInSupabase(updated);
-    if (res.success) {
-      showToast(`Sign-off updated for Level ${level} (Saved to Supabase DB)`, 'success');
-    } else {
-      console.warn('[Supabase Sync Warning]:', res.error);
-      showToast(`Saved locally. Supabase DB notice: ${res.error || 'Sync queued'}`, 'info');
-    }
-
-    recordStaffEdit({
-      targetType: 'Approval',
-      targetIdentifier: existing.cableTag,
-      action: `Approved Level ${level} Engineering Sign-Off`,
-      fieldChanged: `approvedBy${level}`,
-      oldValue: (level === 1 ? existing.approvedBy1 : level === 2 ? existing.approvedBy2 : existing.approvedBy3) || 'Pending Sign-Off',
-      newValue: name,
-      notes: note || undefined
-    });
+    await applyCableUpdateAndSync(
+      id,
+      existing => ({
+        ...existing,
+        approvedBy1: level === 1 ? name : existing.approvedBy1,
+        approvalNote1: level === 1 && note !== undefined ? note : existing.approvalNote1,
+        approvedBy2: level === 2 ? name : existing.approvedBy2,
+        approvalNote2: level === 2 && note !== undefined ? note : existing.approvalNote2,
+        approvedBy3: level === 3 ? name : existing.approvedBy3,
+        approvalNote3: level === 3 && note !== undefined ? note : existing.approvalNote3,
+        updatedAt: new Date().toISOString()
+      }),
+      `Sign-off updated for Level ${level} (Saved to Supabase DB)`,
+      existing => ({
+        targetType: 'Approval',
+        targetIdentifier: existing.cableTag,
+        action: `Approved Level ${level} Engineering Sign-Off`,
+        fieldChanged: `approvedBy${level}`,
+        oldValue: (level === 1 ? existing.approvedBy1 : level === 2 ? existing.approvedBy2 : existing.approvedBy3) || 'Pending Sign-Off',
+        newValue: name,
+        notes: note || undefined
+      })
+    );
   };
 
   const updateCable = async (id: string, updates: Partial<CableEntry>) => {
@@ -1530,43 +2050,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setIsLoginModalOpen(true);
       return;
     }
-
-    const existing = cables.find(c => c.id === id);
+    const existing = cablesRef.current.find(c => c.id === id);
     if (!existing) return;
-
-    const updated: CableEntry = { 
-      ...existing, 
-      ...updates, 
-      updatedAt: new Date().toISOString() 
-    };
-
-    // 1. Immediately update React state
-    setCables(prev => prev.map(c => c.id === id ? updated : c));
-    if (selectedCable && selectedCable.id === id) setSelectedCable(updated);
-
-    // 2. Immediately persist to localStorage
-    try {
-      const nextList = cables.map(c => c.id === id ? updated : c);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextList));
-    } catch (e) {}
-
-    // 3. Immediately persist to Supabase Database
-    const res = await updateCableInSupabase(updated);
-    if (res.success) {
-      showToast(`Cable ${existing.cableTag} updated (Saved to Supabase DB)`, 'success');
-    } else {
-      console.warn('[Supabase Sync Warning]:', res.error);
-      showToast(`Saved locally. Supabase DB notice: ${res.error || 'Sync queued'}`, 'info');
-    }
-
     const changedFields = Object.keys(updates).join(', ');
-    recordStaffEdit({
-      targetType: 'Cable',
-      targetIdentifier: existing.cableTag,
-      action: 'Modified Cable Specifications',
-      fieldChanged: changedFields,
-      notes: `Updated fields: ${changedFields}`
-    });
+    await applyCableUpdateAndSync(
+      id,
+      curr => ({
+        ...curr,
+        ...updates,
+        updatedAt: new Date().toISOString()
+      }),
+      `Cable ${existing.cableTag} updated (Saved to Supabase DB)`,
+      curr => ({
+        targetType: 'Cable',
+        targetIdentifier: curr.cableTag,
+        action: 'Modified Cable Specifications',
+        fieldChanged: changedFields,
+        notes: `Updated fields: ${changedFields}`
+      })
+    );
   };
 
   const addSingleCable = async (cable: CableEntry, saveToSupabase = true): Promise<boolean> => {
@@ -1576,14 +2078,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return false;
     }
 
-    setCables(prev => [cable, ...prev]);
+    const withTimestamp: CableEntry = {
+      ...cable,
+      updatedAt: cable.updatedAt || new Date().toISOString()
+    };
+
+    dirtyCableIdsRef.current.add(withTimestamp.id);
+    persistDirtyCableIds();
+    persistLocalCables([withTimestamp, ...cablesRef.current]);
 
     if (saveToSupabase) {
-      const ok = await updateCableInSupabase(cable);
-      if (ok) {
+      const res = await updateCableInSupabase(withTimestamp);
+      if (res.success) {
+        dirtyCableIdsRef.current.delete(withTimestamp.id);
+        persistDirtyCableIds();
         showToast(`Cable "${cable.cableTag}" created & saved to Supabase!`, 'success');
       } else {
-        showToast(`Cable "${cable.cableTag}" saved to local workspace.`, 'info');
+        showToast(`Cable "${cable.cableTag}" saved locally; Cloud Sync pending (${res.error || 'offline'}).`, 'warning');
       }
     } else {
       showToast(`Cable "${cable.cableTag}" added to schedule.`, 'success');
@@ -1605,20 +2116,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
 
     if (mode === 'replace') {
-      setCables(newCables);
+      persistLocalCables(newCables);
     } else {
-      setCables(prev => {
-        const merged = [...prev];
-        for (const incoming of newCables) {
-          const existingIdx = merged.findIndex(c => c.id === incoming.id || (incoming.cableTag && c.cableTag === incoming.cableTag));
-          if (existingIdx >= 0) {
-            merged[existingIdx] = { ...merged[existingIdx], ...incoming };
-          } else {
-            merged.push(incoming);
-          }
+      const merged = [...cablesRef.current];
+      for (const incoming of newCables) {
+        const existingIdx = merged.findIndex(c => c.id === incoming.id || (incoming.cableTag && c.cableTag === incoming.cableTag));
+        if (existingIdx >= 0) {
+          merged[existingIdx] = { ...merged[existingIdx], ...incoming };
+        } else {
+          merged.push(incoming);
         }
-        return merged;
-      });
+      }
+      persistLocalCables(merged);
     }
 
     if (saveToSupabase) {
@@ -1626,11 +2135,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         const res = await bulkSeedCablesToSupabase(newCables);
         if (res.success) {
+          for (const c of newCables) dirtyCableIdsRef.current.delete(c.id);
+          persistDirtyCableIds();
           showToast(`Successfully imported & saved ${res.count} cables into Supabase!`, 'success');
         } else {
+          for (const c of newCables) dirtyCableIdsRef.current.add(c.id);
+          persistDirtyCableIds();
           showToast(`Saved to workspace. Supabase notice: ${res.error}`, 'warning');
         }
       } catch (e: any) {
+        for (const c of newCables) dirtyCableIdsRef.current.add(c.id);
+        persistDirtyCableIds();
         showToast(`Saved to workspace. Supabase error: ${e.message}`, 'warning');
       }
     } else {
@@ -1641,11 +2156,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const importSpreadsheetData = (newCables: CableEntry[]) => {
-    setCables(newCables);
+    persistLocalCables(newCables);
     showToast(`Loaded ${newCables.length} cables from spreadsheet!`, 'success');
   };
 
   const resetToOriginalSpreadsheet = () => {
+    dirtyCableIdsRef.current.clear();
+    persistDirtyCableIds();
+    cablesRef.current = initialCables;
     setCables(initialCables);
     localStorage.removeItem(STORAGE_KEY);
     showToast(`Restored all ${initialCables.length} cables from original project schedule!`, 'info');
@@ -1654,6 +2172,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const updateSettings = (newSettings: Partial<ProjectSettings>) => {
     setSettings(prev => ({ ...prev, ...newSettings }));
     showToast('Settings updated', 'success');
+  };
+
+  const enqueueAssignmentsSync = (mutate: (base: WorkAssignment[]) => WorkAssignment[]): Promise<boolean> => {
+    hasLocalAssignmentsMutationRef.current = true;
+    persistLocalAssignments(mutate(workAssignmentsRef.current), true);
+
+    return new Promise(resolve => {
+      assignmentsWriteQueueRef.current = assignmentsWriteQueueRef.current.then(async () => {
+        assignmentsInFlightRef.current += 1;
+        let synced = false;
+        try {
+          const remote = await fetchWorkAssignmentsFromSupabase();
+          const base =
+            remote !== null && Array.isArray(remote)
+              ? mergeWorkAssignmentsList(workAssignmentsRef.current, remote)
+              : workAssignmentsRef.current;
+          const finalList = mutate(base);
+          synced = await saveWorkAssignmentsToSupabase(finalList);
+          persistLocalAssignments(finalList, !synced);
+        } catch (err) {
+          console.warn('Failed to sync assignments to Supabase:', err);
+          synced = false;
+        } finally {
+          assignmentsInFlightRef.current = Math.max(0, assignmentsInFlightRef.current - 1);
+          resolve(synced);
+        }
+      });
+    });
   };
 
   const createWorkAssignment = async (data: Omit<WorkAssignment, 'id' | 'createdAt'>): Promise<WorkAssignment> => {
@@ -1670,27 +2216,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       createdAt: new Date().toISOString()
     };
 
-    const nextAssignments = [newAssignment, ...workAssignments];
-    setWorkAssignments(nextAssignments);
-    try {
-      localStorage.setItem(ASSIGNMENTS_STORAGE_KEY, JSON.stringify(nextAssignments));
-    } catch (e) {}
-
     // Link with cable in schedule if specified
     if (data.cableId || data.cableTag) {
-      setCables(prev => prev.map(c => {
+      const nextCables = cablesRef.current.map(c => {
         if ((data.cableId && c.id === data.cableId) || (data.cableTag && c.cableTag === data.cableTag)) {
           return { ...c, assignedTo: data.assignedToName, assignedWorkId: id };
         }
         return c;
-      }));
+      });
+      persistLocalCables(nextCables);
     }
 
-    try {
-      await saveWorkAssignmentsToSupabase(nextAssignments);
-    } catch (err) {
-      console.warn('Failed to sync assignments to Supabase:', err);
-    }
+    const synced = await enqueueAssignmentsSync(base => [newAssignment, ...base.filter(a => a.id !== id)]);
 
     recordStaffEdit({
       targetType: 'Work Assignment',
@@ -1701,7 +2238,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       notes: `Assigned to ${data.assignedToName} (${data.priority} priority, Task: ${data.taskType})`
     });
 
-    showToast(`Work "${data.title}" assigned to ${data.assignedToName} successfully!`, 'success');
+    showToast(
+      synced
+        ? `Work "${data.title}" assigned to ${data.assignedToName} successfully!`
+        : `Work "${data.title}" saved locally (Cloud Sync pending).`,
+      synced ? 'success' : 'warning'
+    );
     return newAssignment;
   };
 
@@ -1712,26 +2254,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return false;
     }
 
-    const nextAssignments = workAssignments.map(a => a.id === id ? { ...a, ...updates } : a);
-    setWorkAssignments(nextAssignments);
-    try {
-      localStorage.setItem(ASSIGNMENTS_STORAGE_KEY, JSON.stringify(nextAssignments));
-    } catch (e) {}
+    const existingAssignment = workAssignmentsRef.current.find(a => a.id === id);
 
     // If reassigning, update cable's assignedTo
-    if (updates.assignedToName) {
-      const assignment = workAssignments.find(a => a.id === id);
-      if (assignment?.cableTag || assignment?.cableId) {
-        setCables(prev => prev.map(c => {
-          if ((assignment.cableId && c.id === assignment.cableId) || (assignment.cableTag && c.cableTag === assignment.cableTag)) {
-            return { ...c, assignedTo: updates.assignedToName };
-          }
-          return c;
-        }));
-      }
+    if (updates.assignedToName && (existingAssignment?.cableTag || existingAssignment?.cableId)) {
+      const nextCables = cablesRef.current.map(c => {
+        if (
+          (existingAssignment.cableId && c.id === existingAssignment.cableId) ||
+          (existingAssignment.cableTag && c.cableTag === existingAssignment.cableTag)
+        ) {
+          return { ...c, assignedTo: updates.assignedToName };
+        }
+        return c;
+      });
+      persistLocalCables(nextCables);
     }
 
-    const existingAssignment = workAssignments.find(a => a.id === id);
+    const synced = await enqueueAssignmentsSync(base => base.map(a => (a.id === id ? { ...a, ...updates } : a)));
+
     recordStaffEdit({
       targetType: 'Work Assignment',
       targetIdentifier: existingAssignment?.cableTag || existingAssignment?.title || id,
@@ -1742,12 +2282,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       notes: updates.completionRemarks ? `Remarks: ${updates.completionRemarks}` : undefined
     });
 
-    try {
-      await saveWorkAssignmentsToSupabase(nextAssignments);
-    } catch (e) {
-      console.warn('Failed to sync updated assignment to Supabase:', e);
-    }
-    showToast('Work assignment updated successfully!', 'success');
+    showToast(
+      synced ? 'Work assignment updated successfully!' : 'Work assignment saved locally (Cloud Sync pending).',
+      synced ? 'success' : 'warning'
+    );
     return true;
   };
 
@@ -1758,27 +2296,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return false;
     }
 
-    const assignment = workAssignments.find(a => a.id === id);
-    const nextAssignments = workAssignments.filter(a => a.id !== id);
-    setWorkAssignments(nextAssignments);
-    try {
-      localStorage.setItem(ASSIGNMENTS_STORAGE_KEY, JSON.stringify(nextAssignments));
-    } catch (e) {}
+    const assignment = workAssignmentsRef.current.find(a => a.id === id);
 
     if (assignment?.cableTag || assignment?.cableId) {
-      setCables(prev => {
-        const next = prev.map(c => {
-          if ((assignment.cableId && c.id === assignment.cableId) || (assignment.cableTag && c.cableTag === assignment.cableTag)) {
-            return { ...c, assignedTo: undefined, assignedWorkId: undefined };
-          }
-          return c;
-        });
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } catch (e) {}
-        return next;
+      const nextCables = cablesRef.current.map(c => {
+        if ((assignment.cableId && c.id === assignment.cableId) || (assignment.cableTag && c.cableTag === assignment.cableTag)) {
+          return { ...c, assignedTo: undefined, assignedWorkId: undefined };
+        }
+        return c;
       });
+      persistLocalCables(nextCables);
     }
+
+    const synced = await enqueueAssignmentsSync(base => base.filter(a => a.id !== id));
 
     recordStaffEdit({
       targetType: 'Work Assignment',
@@ -1789,12 +2319,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       newValue: 'Removed'
     });
 
-    try {
-      await saveWorkAssignmentsToSupabase(nextAssignments);
-    } catch (e) {
-      console.warn('Failed to sync deleted assignment to Supabase:', e);
-    }
-    showToast('Work assignment removed', 'info');
+    showToast(synced ? 'Work assignment removed' : 'Work assignment removed locally (Cloud Sync pending)', synced ? 'info' : 'warning');
     return true;
   };
 
@@ -1846,6 +2371,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updatePunchListItem,
       terminationSpecs,
       updateTerminationSpec,
+      projectDocuments,
+      uploadProjectDocument,
+      getProjectDocumentDataUrl,
+      deleteProjectDocument,
       editHistory,
       recordStaffEdit,
       clearEditHistory,

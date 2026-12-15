@@ -1,5 +1,5 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { CableEntry, WorkAssignment, StaffEditRecord, StaffAccountItem, CableStockItem } from '../types';
+import { CableEntry, WorkAssignment, StaffEditRecord, StaffAccountItem, CableStockItem, ProjectDocument } from '../types';
 
 export const SUPABASE_URL_KEY = 'volttrack_supabase_url';
 export const SUPABASE_ANON_KEY = 'volttrack_supabase_anon_key';
@@ -239,13 +239,16 @@ export async function fetchAllCablesFromSupabase(): Promise<CableEntry[] | null>
     const validRows = data.filter(r => 
       !String(r.id || '').startsWith('__SYSTEM_') && 
       !String(r.id || '').startsWith('SYS-') && 
+      !String(r.id || '').startsWith('__DOC_') &&
       r.cable_tag !== '__STAFF_ACCOUNTS__' && 
       r.cable_tag !== '__WORK_ASSIGNMENTS__' && 
       r.cable_tag !== '__EDIT_HISTORY__' && 
       r.cable_tag !== '__CUSTOM_STATUSES__' &&
       r.cable_tag !== '__CABLE_STOCK__' &&
       r.cable_tag !== '__HANDOVER_DATA__' &&
-      r.cable_tag !== '__TERMINATION_SPECS__'
+      r.cable_tag !== '__TERMINATION_SPECS__' &&
+      r.cable_tag !== '__DOCUMENTS_META__' &&
+      r.cable_tag !== '__PROJECT_DOC__'
     );
     const mapped = validRows.map(mapDbRowToCableEntry);
     return sortCablesInOrder(mapped);
@@ -644,5 +647,155 @@ export async function saveTerminationSpecsToSupabase(
   } catch (e: any) {
     console.error('[Supabase Termination Specs Save Exception]:', e?.message || e);
     return false;
+  }
+}
+
+export const DOCUMENTS_META_RECORD_ID = '__SYSTEM_DOCUMENTS_META__';
+export const DOCUMENT_BUCKET = 'project-documents';
+
+export async function fetchDocumentsMetaFromSupabase(): Promise<ProjectDocument[] | null> {
+  const client = getSupabaseClient();
+  if (!client) return null;
+  try {
+    const { data, error } = await client
+      .from('cables')
+      .select('description')
+      .eq('id', DOCUMENTS_META_RECORD_ID)
+      .maybeSingle();
+
+    if (error || !data || !data.description) return null;
+    const parsed = JSON.parse(data.description);
+    return Array.isArray(parsed) ? (parsed as ProjectDocument[]) : null;
+  } catch (e) {
+    console.warn('[Supabase Documents Meta Fetch Error]:', e);
+    return null;
+  }
+}
+
+export async function saveDocumentsMetaToSupabase(docs: ProjectDocument[]): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client) return false;
+  try {
+    const row = {
+      id: DOCUMENTS_META_RECORD_ID,
+      schedule_type: 'System Meta',
+      section: 'Document Library',
+      sr_no: '0',
+      cable_tag: '__DOCUMENTS_META__',
+      description: JSON.stringify(docs),
+      notes: 'Report, Manual and Design document metadata list',
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await client.from('cables').upsert(row, { onConflict: 'id' });
+    if (error) {
+      console.error('[Supabase Documents Meta Save Error]:', error.message);
+      return false;
+    }
+    return true;
+  } catch (e: any) {
+    console.error('[Supabase Documents Meta Save Exception]:', e?.message || e);
+    return false;
+  }
+}
+
+export async function uploadDocumentPayloadToSupabase(
+  docId: string,
+  file: File,
+  dataUrl: string
+): Promise<{ storageType: 'supabase_storage' | 'supabase_row' | 'local'; storagePath?: string }> {
+  const client = getSupabaseClient();
+  if (!client) return { storageType: 'local' };
+
+  // 1. Try Supabase Storage bucket first if available
+  try {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const storagePath = `${docId}_${safeName}`;
+    const { error: uploadError } = await client.storage
+      .from(DOCUMENT_BUCKET)
+      .upload(storagePath, file, { upsert: true, contentType: file.type || 'application/octet-stream' });
+
+    if (!uploadError) {
+      return { storageType: 'supabase_storage', storagePath };
+    }
+  } catch (e) {
+    // Fallback to row storage below
+  }
+
+  // 2. Fallback: store file dataUrl in dedicated row in cables table
+  try {
+    const rowId = `__DOC_FILE_${docId}`;
+    const row = {
+      id: rowId,
+      schedule_type: 'System Doc',
+      section: 'Document Library',
+      sr_no: '0',
+      cable_tag: '__PROJECT_DOC__',
+      description: dataUrl,
+      notes: file.name,
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await client.from('cables').upsert(row, { onConflict: 'id' });
+    if (!error) {
+      return { storageType: 'supabase_row', storagePath: rowId };
+    }
+  } catch (e) {
+    console.warn('[Supabase Doc Row Upload Error]:', e);
+  }
+
+  return { storageType: 'local' };
+}
+
+export async function fetchDocumentDataUrlFromSupabase(doc: ProjectDocument): Promise<string | null> {
+  const client = getSupabaseClient();
+  if (!client) return null;
+
+  if (doc.storageType === 'supabase_storage' && doc.storagePath) {
+    try {
+      const { data, error } = await client.storage.from(DOCUMENT_BUCKET).download(doc.storagePath);
+      if (!error && data) {
+        return await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = reject;
+          reader.readAsDataURL(data);
+        });
+      }
+    } catch (e) {
+      console.warn('[Supabase Storage Download Error]:', e);
+    }
+  }
+
+  if (doc.storageType === 'supabase_row' && doc.storagePath) {
+    try {
+      const { data, error } = await client
+        .from('cables')
+        .select('description')
+        .eq('id', doc.storagePath)
+        .maybeSingle();
+      if (!error && data?.description) {
+        return data.description;
+      }
+    } catch (e) {
+      console.warn('[Supabase Doc Row Download Error]:', e);
+    }
+  }
+
+  return null;
+}
+
+export async function deleteDocumentPayloadFromSupabase(doc: ProjectDocument): Promise<void> {
+  const client = getSupabaseClient();
+  if (!client) return;
+
+  if (doc.storageType === 'supabase_storage' && doc.storagePath) {
+    try {
+      await client.storage.from(DOCUMENT_BUCKET).remove([doc.storagePath]);
+    } catch (e) {}
+  }
+
+  if (doc.storageType === 'supabase_row' && doc.storagePath) {
+    try {
+      await client.from('cables').delete().eq('id', doc.storagePath);
+    } catch (e) {}
   }
 }

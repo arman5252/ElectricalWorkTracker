@@ -1,0 +1,531 @@
+import React, { useMemo, useRef, useState } from 'react';
+import { useApp } from '../context/AppContext';
+import { DocumentCategory, ProjectDocument } from '../types';
+import { exportTableReportPdf } from '../utils/pdfExport';
+import {
+  FolderOpen,
+  Upload,
+  Download,
+  Trash2,
+  FileText,
+  BookOpen,
+  Compass,
+  Search,
+  X,
+  Eye,
+  Plus,
+  File as FileIcon,
+  Lock
+} from 'lucide-react';
+
+const CATEGORIES: { key: 'All' | DocumentCategory; label: string }[] = [
+  { key: 'All', label: 'All Files' },
+  { key: 'Report', label: 'Report' },
+  { key: 'Manual', label: 'Manual' },
+  { key: 'Design', label: 'Design' }
+];
+
+const formatFileSize = (bytes: number): string => {
+  if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+};
+
+const getFileExtension = (fileName: string): string => {
+  const parts = fileName.split('.');
+  if (parts.length < 2) return 'FILE';
+  return parts[parts.length - 1].toUpperCase().slice(0, 6);
+};
+
+export const ReportManualDesignView: React.FC = () => {
+  const {
+    projectDocuments,
+    uploadProjectDocument,
+    getProjectDocumentDataUrl,
+    deleteProjectDocument,
+    isStaff,
+    currentUser,
+    settings,
+    showToast
+  } = useApp();
+
+  const isAdmin = currentUser?.role === 'admin';
+
+  const [selectedCategory, setSelectedCategory] = useState<'All' | DocumentCategory>('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
+
+  // Upload form state
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState<DocumentCategory>('Report');
+  const [description, setDescription] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
+  const [busyDocId, setBusyDocId] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const counts = useMemo(() => {
+    return {
+      All: projectDocuments.length,
+      Report: projectDocuments.filter(d => d.category === 'Report').length,
+      Manual: projectDocuments.filter(d => d.category === 'Manual').length,
+      Design: projectDocuments.filter(d => d.category === 'Design').length
+    };
+  }, [projectDocuments]);
+
+  const filteredDocs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return projectDocuments.filter(doc => {
+      if (selectedCategory !== 'All' && doc.category !== selectedCategory) return false;
+      if (q) {
+        const hay = `${doc.title} ${doc.fileName} ${doc.category} ${doc.description || ''} ${doc.uploadedBy}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [projectDocuments, selectedCategory, searchQuery]);
+
+  const handleFilePick = (file: File | null) => {
+    if (!file) return;
+    setSelectedFile(file);
+    if (!title.trim()) {
+      const baseName = file.name.replace(/\.[^/.]+$/, '');
+      setTitle(baseName);
+    }
+  };
+
+  const handleUploadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedFile) {
+      showToast('Please select a file to upload.', 'warning');
+      return;
+    }
+    setIsUploading(true);
+    const ok = await uploadProjectDocument({
+      file: selectedFile,
+      title: title.trim() || selectedFile.name,
+      category,
+      description
+    });
+    setIsUploading(false);
+    if (ok) {
+      setSelectedFile(null);
+      setTitle('');
+      setDescription('');
+      setIsUploadOpen(false);
+    }
+  };
+
+  const handleDownload = async (doc: ProjectDocument) => {
+    setBusyDocId(doc.id);
+    const dataUrl = await getProjectDocumentDataUrl(doc);
+    setBusyDocId(null);
+    if (!dataUrl) {
+      showToast('Unable to retrieve file data.', 'error');
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = doc.fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast(`Downloaded "${doc.fileName}"`, 'success');
+  };
+
+  const handlePreview = async (doc: ProjectDocument) => {
+    setBusyDocId(doc.id);
+    const dataUrl = await getProjectDocumentDataUrl(doc);
+    setBusyDocId(null);
+    if (!dataUrl) {
+      showToast('Unable to load preview.', 'error');
+      return;
+    }
+    const win = window.open();
+    if (win) {
+      win.document.write(
+        `<html><head><title>${doc.title}</title></head><body style="margin:0;background:#0f172a;"><iframe src="${dataUrl}" style="border:0;width:100vw;height:100vh;"></iframe></body></html>`
+      );
+    } else {
+      handleDownload(doc);
+    }
+  };
+
+  const handleRemove = async (doc: ProjectDocument) => {
+    if (!isAdmin) {
+      showToast('Admin Only: Only Administrator can remove files.', 'warning');
+      return;
+    }
+    const confirmed = window.confirm(`Remove "${doc.title}" (${doc.fileName}) permanently?`);
+    if (!confirmed) return;
+    await deleteProjectDocument(doc.id);
+  };
+
+  const handleExportPdf = () => {
+    exportTableReportPdf({
+      title: 'Report, Manual and Design Document Index',
+      subtitle: `Category: ${selectedCategory} (${filteredDocs.length} files)`,
+      projectTitle: settings.projectTitle,
+      generatedBy: currentUser?.name,
+      filename: `Report_Manual_Design_Index_${new Date().toISOString().slice(0, 10)}.pdf`,
+      orientation: 'landscape',
+      summary: [
+        { label: 'Total Files', value: String(counts.All) },
+        { label: 'Reports', value: String(counts.Report) },
+        { label: 'Manuals', value: String(counts.Manual) },
+        { label: 'Designs', value: String(counts.Design) }
+      ],
+      headers: ['Category', 'Title', 'File Name', 'Type', 'Size', 'Uploaded By', 'Date', 'Notes'],
+      rows: filteredDocs.map(d => [
+        d.category,
+        d.title,
+        d.fileName,
+        getFileExtension(d.fileName),
+        formatFileSize(d.fileSize),
+        d.uploadedBy,
+        new Date(d.uploadedAt).toLocaleDateString(),
+        d.description || '-'
+      ])
+    });
+    showToast(`Exported Document Index PDF (${filteredDocs.length} files)`, 'success');
+  };
+
+  const getCategoryBadge = (cat: DocumentCategory) => {
+    switch (cat) {
+      case 'Report':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            <FileText className="w-3 h-3" /> Report
+          </span>
+        );
+      case 'Manual':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+            <BookOpen className="w-3 h-3" /> Manual
+          </span>
+        );
+      case 'Design':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+            <Compass className="w-3 h-3" /> Design
+          </span>
+        );
+    }
+  };
+
+  const isPreviewable = (doc: ProjectDocument) => {
+    const ext = getFileExtension(doc.fileName);
+    return ext === 'PDF' || ['PNG', 'JPG', 'JPEG', 'WEBP', 'GIF', 'SVG'].includes(ext);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Header Banner */}
+      <div className="glass-card p-5 rounded-2xl shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 shadow-lg shadow-amber-500/20 ring-1 ring-amber-400/40 shrink-0">
+            <FolderOpen className="w-6 h-6 stroke-slate-950" />
+          </div>
+          <div>
+            <h1 className="text-base sm:text-lg font-black tracking-tight text-white">
+              Report, Manual and Design
+            </h1>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Project engineering reports, O&amp;M manuals, and design drawings • Staff can upload &amp; download (Admin-only remove)
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {isStaff && (
+            <button
+              onClick={() => setIsUploadOpen(v => !v)}
+              className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold rounded-xl text-xs transition-all shadow-md shadow-amber-500/20 active:scale-95"
+            >
+              <Plus className="w-4 h-4 stroke-[3]" />
+              <span>Upload File</span>
+            </button>
+          )}
+          {isStaff && (
+            <button
+              onClick={handleExportPdf}
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-rose-600/90 hover:bg-rose-500 border border-rose-500/50 text-white font-semibold rounded-xl text-xs transition-all shadow-sm"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Export PDF</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Upload Form Panel (Staff Only) */}
+      {isStaff && isUploadOpen && (
+        <form
+          onSubmit={handleUploadSubmit}
+          className="glass-card p-5 rounded-2xl border border-amber-500/40 bg-amber-500/5 space-y-4 text-xs"
+        >
+          <div className="flex items-center justify-between">
+            <div className="font-black text-amber-300 text-sm flex items-center gap-2">
+              <Upload className="w-4 h-4" />
+              <span>Upload Report, Manual or Design File (PDF &amp; All File Types)</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsUploadOpen(false)}
+              className="text-slate-400 hover:text-white"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">Category</label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value as DocumentCategory)}
+                className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 font-semibold focus:outline-none focus:border-amber-400"
+              >
+                <option value="Report">Report</option>
+                <option value="Manual">Manual</option>
+                <option value="Design">Design</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">Document Title</label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Commissioning Test Report / SLD Drawing"
+                className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">Notes / Description (Optional)</label>
+              <input
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Revision, engine no, or remarks..."
+                className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"
+              />
+            </div>
+          </div>
+
+          <div
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              handleFilePick(e.dataTransfer.files?.[0] || null);
+            }}
+            className="border-2 border-dashed border-slate-700 hover:border-amber-400/70 rounded-xl p-5 text-center cursor-pointer bg-slate-950/60 transition-colors"
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="*/*"
+              className="hidden"
+              onChange={(e) => handleFilePick(e.target.files?.[0] || null)}
+            />
+            {selectedFile ? (
+              <div className="flex items-center justify-center gap-2 text-emerald-300 font-bold">
+                <FileIcon className="w-4 h-4" />
+                <span>{selectedFile.name}</span>
+                <span className="text-slate-400 font-mono">({formatFileSize(selectedFile.size)})</span>
+              </div>
+            ) : (
+              <div className="text-slate-400">
+                Click or drag &amp; drop any file here (PDF, Excel, Word, DWG, ZIP, Images — up to 15 MB)
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setIsUploadOpen(false)}
+              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isUploading || !selectedFile}
+              className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold rounded-xl"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>{isUploading ? 'Uploading...' : 'Save & Upload'}</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div className="glass-card p-4 rounded-2xl border border-slate-800">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Files</div>
+          <div className="text-2xl font-black text-white font-mono mt-1">{counts.All}</div>
+          <div className="text-[10.5px] text-slate-400 mt-0.5">All uploaded documents</div>
+        </div>
+        <div className="glass-card p-4 rounded-2xl border border-emerald-500/20">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Reports</div>
+          <div className="text-2xl font-black text-emerald-300 font-mono mt-1">{counts.Report}</div>
+          <div className="text-[10.5px] text-slate-400 mt-0.5">Test &amp; progress reports</div>
+        </div>
+        <div className="glass-card p-4 rounded-2xl border border-sky-500/20">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-sky-400">Manuals</div>
+          <div className="text-2xl font-black text-sky-300 font-mono mt-1">{counts.Manual}</div>
+          <div className="text-[10.5px] text-slate-400 mt-0.5">O&amp;M &amp; equipment manuals</div>
+        </div>
+        <div className="glass-card p-4 rounded-2xl border border-purple-500/20">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-purple-400">Designs</div>
+          <div className="text-2xl font-black text-purple-300 font-mono mt-1">{counts.Design}</div>
+          <div className="text-[10.5px] text-slate-400 mt-0.5">Drawings &amp; schematics</div>
+        </div>
+      </div>
+
+      {/* Category Filter Tabs & Search */}
+      <div className="glass-card p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {CATEGORIES.map(cat => (
+            <button
+              key={cat.key}
+              onClick={() => setSelectedCategory(cat.key)}
+              className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
+                selectedCategory === cat.key
+                  ? 'bg-amber-500 text-slate-950 shadow-sm'
+                  : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800'
+              }`}
+            >
+              <span>{cat.label}</span>
+              <span
+                className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                  selectedCategory === cat.key ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-950 text-slate-400'
+                }`}
+              >
+                {counts[cat.key]}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="relative flex-1 min-w-[240px] max-w-md">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by title, file name, uploader..."
+            className="w-full pl-10 pr-8 py-2 bg-slate-950/80 border border-slate-700/80 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 font-medium"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Document List Table */}
+      <div className="glass-card rounded-2xl overflow-hidden border border-slate-800 shadow-xl">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-slate-900/90 text-slate-300 border-b border-slate-800 text-[11px] uppercase tracking-wider">
+                <th className="py-3 px-3 font-bold w-28">Category</th>
+                <th className="py-3 px-3 font-bold min-w-[220px]">Document Title</th>
+                <th className="py-3 px-3 font-bold min-w-[180px]">File Name</th>
+                <th className="py-3 px-3 font-bold w-20 text-center">Format</th>
+                <th className="py-3 px-3 font-bold w-24">Size</th>
+                <th className="py-3 px-3 font-bold w-36">Uploaded By</th>
+                <th className="py-3 px-3 font-bold w-28">Date</th>
+                <th className="py-3 px-3 font-bold text-right w-48">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/70">
+              {filteredDocs.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-12 text-center text-slate-400">
+                    {projectDocuments.length === 0
+                      ? 'No files uploaded yet. Logged-in staff can upload PDF, manuals, reports, or design files above.'
+                      : 'No documents matched your search or category filter.'}
+                  </td>
+                </tr>
+              ) : (
+                filteredDocs.map(doc => (
+                  <tr key={doc.id} className="hover:bg-slate-900/50 transition-colors">
+                    <td className="py-3 px-3">{getCategoryBadge(doc.category)}</td>
+                    <td className="py-3 px-3">
+                      <div className="font-bold text-white">{doc.title}</div>
+                      {doc.description && (
+                        <div className="text-[11px] text-slate-400 mt-0.5">{doc.description}</div>
+                      )}
+                    </td>
+                    <td className="py-3 px-3 font-mono text-[11px] text-slate-300">{doc.fileName}</td>
+                    <td className="py-3 px-3 text-center">
+                      <span className="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-mono font-bold text-[10px] border border-slate-700">
+                        {getFileExtension(doc.fileName)}
+                      </span>
+                    </td>
+                    <td className="py-3 px-3 font-mono text-slate-300">{formatFileSize(doc.fileSize)}</td>
+                    <td className="py-3 px-3 font-semibold text-slate-200">{doc.uploadedBy}</td>
+                    <td className="py-3 px-3 font-mono text-slate-400">
+                      {new Date(doc.uploadedAt).toLocaleDateString()}
+                    </td>
+                    <td className="py-3 px-3">
+                      <div className="flex items-center justify-end gap-1.5">
+                        {isPreviewable(doc) && (
+                          <button
+                            onClick={() => handlePreview(doc)}
+                            disabled={busyDocId === doc.id}
+                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold border border-slate-700 transition-all"
+                            title="Preview in new tab"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>View</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleDownload(doc)}
+                          disabled={busyDocId === doc.id}
+                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-bold border border-emerald-500/30 transition-all"
+                          title="Download file"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>{busyDocId === doc.id ? '...' : 'Download'}</span>
+                        </button>
+                        {isAdmin ? (
+                          <button
+                            onClick={() => handleRemove(doc)}
+                            className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 font-bold border border-rose-500/30 transition-all"
+                            title="Remove file (Admin Only)"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        ) : isStaff ? (
+                          <span
+                            className="p-1.5 text-slate-600"
+                            title="Only Admin has remove permission"
+                          >
+                            <Lock className="w-3.5 h-3.5" />
+                          </span>
+                        ) : null}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
