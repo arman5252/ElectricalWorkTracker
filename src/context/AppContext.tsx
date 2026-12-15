@@ -924,14 +924,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         storagePath: uploaded.storagePath
       };
 
-      const nextDocs = [newDoc, ...projectDocuments];
+      const remoteDocs = await fetchDocumentsMetaFromSupabase();
+      const baseDocs = Array.isArray(remoteDocs) ? remoteDocs : projectDocuments;
+      const mergedMap = new Map<string, ProjectDocument>();
+      mergedMap.set(newDoc.id, newDoc);
+      for (const d of baseDocs) {
+        if (!mergedMap.has(d.id)) mergedMap.set(d.id, d);
+      }
+      for (const d of projectDocuments) {
+        if (!mergedMap.has(d.id)) mergedMap.set(d.id, d);
+      }
+      const nextDocs = Array.from(mergedMap.values());
       setProjectDocuments(nextDocs);
       try {
         localStorage.setItem(DOCUMENTS_META_STORAGE_KEY, JSON.stringify(nextDocs));
       } catch (e) {}
-      await saveDocumentsMetaToSupabase(nextDocs);
+      const metaSaved = await saveDocumentsMetaToSupabase(nextDocs);
 
-      showToast(`Uploaded "${newDoc.title}" (${category})`, 'success');
+      if (uploaded.storageType === 'local' || !metaSaved) {
+        showToast(`Saved "${newDoc.title}" locally (cloud sync pending).`, 'warning');
+      } else {
+        showToast(`Uploaded "${newDoc.title}" (${category})`, 'success');
+      }
       return true;
     } catch (e) {
       console.error('Upload error:', e);
@@ -968,7 +982,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const target = projectDocuments.find(d => d.id === docId);
     if (!target) return false;
 
-    const nextDocs = projectDocuments.filter(d => d.id !== docId);
+    const remoteDocs = await fetchDocumentsMetaFromSupabase();
+    const baseDocs = Array.isArray(remoteDocs) ? remoteDocs : projectDocuments;
+    const nextDocs = baseDocs.filter(d => d.id !== docId);
     setProjectDocuments(nextDocs);
     docPayloadCacheRef.current.delete(docId);
     try {

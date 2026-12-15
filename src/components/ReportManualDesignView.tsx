@@ -131,9 +131,17 @@ export const ReportManualDesignView: React.FC = () => {
   };
 
   const startPanDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     if (!isPanMode && e.button !== 1) return;
     const container = pdfScrollContainerRef.current;
     if (!container) return;
+    // Do not hijack clicks on scrollbars
+    if (
+      e.clientX > container.getBoundingClientRect().left + container.clientWidth ||
+      e.clientY > container.getBoundingClientRect().top + container.clientHeight
+    ) {
+      return;
+    }
     e.preventDefault();
     setIsPanning(true);
     const startX = e.clientX;

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { useApp } from '../context/AppContext';
+import { useApp, normalizeCableStockKey } from '../context/AppContext';
 import { CableStockItem } from '../types';
 import { normalizeStatus } from './ScheduleView';
 import { exportTableReportPdf } from '../utils/pdfExport';
@@ -72,6 +72,7 @@ export const CableStockView: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState<string>('All');
+  const [isSaving, setIsSaving] = useState(false);
   const [editingRow, setEditingRow] = useState<{
     isNew: boolean;
     id?: string;
@@ -101,9 +102,9 @@ export const CableStockView: React.FC = () => {
 
     // Seed from BOQ summary first
     for (const b of boq) {
-      const cType = (b.cableType || 'Other').trim();
-      const cSize = (b.conductorSize || 'Unknown').trim();
-      const key = `${cType}::${cSize}`;
+      const cType = (b.cableType || 'Other').trim().replace(/\s+/g, ' ');
+      const cSize = (b.conductorSize || 'Unknown').trim().replace(/\s+/g, ' ');
+      const key = normalizeCableStockKey(cType, cSize);
       if (!map.has(key)) {
         map.set(key, {
           cableType: cType,
@@ -117,9 +118,9 @@ export const CableStockView: React.FC = () => {
 
     // Aggregate live cable entries
     for (const c of cables) {
-      const cType = (c.cableType || 'Other').trim();
-      const cSize = (c.cableSize || 'Unknown').trim();
-      const key = `${cType}::${cSize}`;
+      const cType = (c.cableType || 'Other').trim().replace(/\s+/g, ' ');
+      const cSize = (c.cableSize || 'Unknown').trim().replace(/\s+/g, ' ');
+      const key = normalizeCableStockKey(cType, cSize);
       const existing = map.get(key) || {
         cableType: cType,
         conductorSize: cSize,
@@ -140,7 +141,7 @@ export const CableStockView: React.FC = () => {
     // Index saved stock records
     const stockMap = new Map<string, CableStockItem>();
     for (const s of cableStock) {
-      const key = `${s.cableType.trim()}::${s.conductorSize.trim()}`;
+      const key = normalizeCableStockKey(s.cableType, s.conductorSize);
       stockMap.set(key, s);
     }
 
@@ -163,7 +164,7 @@ export const CableStockView: React.FC = () => {
       }
 
       result.push({
-        id: saved?.id || key,
+        id: saved?.id || `${agg.cableType}::${agg.conductorSize}`,
         cableType: agg.cableType,
         conductorSize: agg.conductorSize,
         entriesCount: agg.entriesCount,
@@ -188,7 +189,7 @@ export const CableStockView: React.FC = () => {
     // 2. Add any custom stock items not present in schedule/BOQ (unless hidden)
     for (const s of cableStock) {
       if (s.hidden) continue;
-      const key = `${s.cableType.trim()}::${s.conductorSize.trim()}`;
+      const key = normalizeCableStockKey(s.cableType, s.conductorSize);
       if (!map.has(key)) {
         const receivedQty = Number(s.receivedQty) || 0;
         const usedQty = Number(s.usedQty) || 0;
@@ -310,27 +311,37 @@ export const CableStockView: React.FC = () => {
 
   const handleSaveModal = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingRow) return;
+    if (!editingRow || isSaving) return;
     if (!editingRow.cableType.trim() || !editingRow.conductorSize.trim()) {
       showToast('Cable Type and Conductor Size are required.', 'warning');
       return;
     }
 
-    const ok = await upsertCableStockItem({
-      id: editingRow.id,
-      cableType: editingRow.cableType,
-      conductorSize: editingRow.conductorSize,
-      receivedQty: Number(editingRow.receivedQty) || 0,
-      usedQty: Number(editingRow.usedQty) || 0,
-      minThreshold: Number(editingRow.minThreshold) || 0,
-      unit: editingRow.unit || 'm',
-      drumNo: editingRow.drumNo.trim(),
-      storeLocation: editingRow.storeLocation.trim(),
-      remarks: editingRow.remarks.trim()
-    });
+    const inputKey = normalizeCableStockKey(editingRow.cableType, editingRow.conductorSize);
+    const matchedRow = editingRow.isNew
+      ? mergedRows.find(r => normalizeCableStockKey(r.cableType, r.conductorSize) === inputKey)
+      : undefined;
 
-    if (ok) {
-      setEditingRow(null);
+    setIsSaving(true);
+    try {
+      const ok = await upsertCableStockItem({
+        id: editingRow.id || matchedRow?.id,
+        cableType: matchedRow?.cableType || editingRow.cableType.trim(),
+        conductorSize: matchedRow?.conductorSize || editingRow.conductorSize.trim(),
+        receivedQty: Number(editingRow.receivedQty) || 0,
+        usedQty: Number(editingRow.usedQty) || 0,
+        minThreshold: Number(editingRow.minThreshold) || 0,
+        unit: editingRow.unit || 'm',
+        drumNo: editingRow.drumNo.trim(),
+        storeLocation: editingRow.storeLocation.trim(),
+        remarks: editingRow.remarks.trim()
+      });
+
+      if (ok) {
+        setEditingRow(null);
+      }
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -960,17 +971,19 @@ export const CableStockView: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <button
                     type="button"
+                    disabled={isSaving}
                     onClick={() => setEditingRow(null)}
-                    className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold"
+                    className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-slate-300 font-semibold"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black shadow-md shadow-amber-500/20"
+                    disabled={isSaving}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 font-black shadow-md shadow-amber-500/20"
                   >
                     <Save className="w-3.5 h-3.5" />
-                    <span>Save Stock</span>
+                    <span>{isSaving ? 'Saving...' : 'Save Stock'}</span>
                   </button>
                 </div>
               </div>
