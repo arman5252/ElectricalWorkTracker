@@ -52,7 +52,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
           <div>
             <div className="flex items-center gap-2 whitespace-nowrap">
               <h1 className="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
-                Bergen Engines <span className="text-amber-400 font-black">Cable Tracker</span>
+                30MW <span className="text-amber-400 font-black">POWER PLANT</span>
               </h1>
               <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 border border-amber-500/30 text-amber-300 rounded-full shrink-0">
                 Rev. 3
