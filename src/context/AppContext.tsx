@@ -486,56 +486,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return true;
   };
 
-  // Cable Termination Specs Overrides State
-  const [terminationSpecOverrides, setTerminationSpecOverrides] = useState<
-    Record<string, Partial<CableTerminationSpec>>
-  >(() => {
-    try {
-      const saved = localStorage.getItem(TERMINATION_SPECS_STORAGE_KEY);
-      if (saved !== null) {
-        const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed === 'object') return parsed;
-      }
-    } catch (e) {}
-    return {};
-  });
-
-  const terminationSpecs = useMemo(() => {
-    return ALL_TERMINATION_SPECS.map(spec => ({
-      ...spec,
-      ...(terminationSpecOverrides[spec.id] || {})
-    }));
-  }, [terminationSpecOverrides]);
-
-  const updateTerminationSpec = async (
-    specId: string,
-    patch: Partial<CableTerminationSpec>
-  ): Promise<boolean> => {
-    if (!isStaffProfile(currentUser)) {
-      showToast('Staff login required to edit Cable Termination Spec.', 'warning');
-      setIsLoginModalOpen(true);
-      return false;
-    }
-    const nextOverrides: Record<string, Partial<CableTerminationSpec>> = {
-      ...terminationSpecOverrides,
-      [specId]: {
-        ...(terminationSpecOverrides[specId] || {}),
-        ...patch
-      }
-    };
-    setTerminationSpecOverrides(nextOverrides);
-    try {
-      localStorage.setItem(TERMINATION_SPECS_STORAGE_KEY, JSON.stringify(nextOverrides));
-    } catch (e) {}
-    const synced = await saveTerminationSpecsToSupabase(nextOverrides);
-    if (!synced) {
-      showToast('Saved locally; cloud sync pending.', 'info');
-    } else {
-      showToast('Cable Termination Spec updated', 'success');
-    }
-    return true;
-  };
-
   const updatePunchListItem = async (
     slNo: number,
     patch: Partial<PunchListItem>
