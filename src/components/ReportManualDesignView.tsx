@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { DocumentCategory, ProjectDocument } from '../types';
 import { exportTableReportPdf } from '../utils/pdfExport';
@@ -15,7 +15,9 @@ import {
   Eye,
   Plus,
   File as FileIcon,
-  Lock
+  Lock,
+  Maximize2,
+  Minimize2
 } from 'lucide-react';
 
 const CATEGORIES: { key: 'All' | DocumentCategory; label: string }[] = [
@@ -63,6 +65,22 @@ export const ReportManualDesignView: React.FC = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [busyDocId, setBusyDocId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Same-tab resizable PDF / Image preview modal state
+  const [previewState, setPreviewState] = useState<{
+    doc: ProjectDocument;
+    blobUrl: string;
+    isImage: boolean;
+  } | null>(null);
+  const [isMaximized, setIsMaximized] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (previewState?.blobUrl) {
+        URL.revokeObjectURL(previewState.blobUrl);
+      }
+    };
+  }, [previewState]);
 
   const counts = useMemo(() => {
     return {
@@ -133,6 +151,29 @@ export const ReportManualDesignView: React.FC = () => {
     showToast(`Downloaded "${doc.fileName}"`, 'success');
   };
 
+  const dataUrlToBlobUrl = (dataUrl: string, fallbackType: string): string => {
+    const parts = dataUrl.split(',');
+    if (parts.length < 2) return dataUrl;
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : fallbackType || 'application/pdf';
+    const bstr = atob(parts[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    const blob = new Blob([u8arr], { type: mime });
+    return URL.createObjectURL(blob);
+  };
+
+  const closePreview = () => {
+    if (previewState?.blobUrl && previewState.blobUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(previewState.blobUrl);
+    }
+    setPreviewState(null);
+    setIsMaximized(false);
+  };
+
   const handlePreview = async (doc: ProjectDocument) => {
     setBusyDocId(doc.id);
     const dataUrl = await getProjectDocumentDataUrl(doc);
@@ -141,14 +182,14 @@ export const ReportManualDesignView: React.FC = () => {
       showToast('Unable to load preview.', 'error');
       return;
     }
-    const win = window.open();
-    if (win) {
-      win.document.write(
-        `<html><head><title>${doc.title}</title></head><body style="margin:0;background:#0f172a;"><iframe src="${dataUrl}" style="border:0;width:100vw;height:100vh;"></iframe></body></html>`
-      );
-    } else {
-      handleDownload(doc);
+    if (previewState?.blobUrl && previewState.blobUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(previewState.blobUrl);
     }
+    const ext = getFileExtension(doc.fileName);
+    const isImage = ['PNG', 'JPG', 'JPEG', 'WEBP', 'GIF', 'SVG'].includes(ext);
+    const blobUrl = dataUrlToBlobUrl(dataUrl, isImage ? doc.fileType : 'application/pdf');
+    setIsMaximized(false);
+    setPreviewState({ doc, blobUrl, isImage });
   };
 
   const handleRemove = async (doc: ProjectDocument) => {
@@ -526,6 +567,88 @@ export const ReportManualDesignView: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {/* Same-Tab Resizable PDF / Image Viewer Window */}
+      {previewState && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-5"
+          onClick={closePreview}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={
+              isMaximized
+                ? { width: '96vw', height: '92vh' }
+                : {
+                    resize: 'both',
+                    overflow: 'hidden',
+                    width: '920px',
+                    height: '80vh',
+                    minWidth: '340px',
+                    minHeight: '300px',
+                    maxWidth: '96vw',
+                    maxHeight: '92vh'
+                  }
+            }
+            className="glass-card rounded-2xl border border-slate-700/80 shadow-2xl flex flex-col bg-slate-950"
+          >
+            {/* Viewer Header */}
+            <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-800 bg-slate-900/90 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <FileText className="w-4 h-4 text-amber-400 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white truncate">{previewState.doc.title}</div>
+                  <div className="text-[10.5px] font-mono text-slate-400 truncate">
+                    {previewState.doc.fileName} • Drag bottom-right corner to resize
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  onClick={() => handleDownload(previewState.doc)}
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-bold border border-emerald-500/30"
+                  title="Download file"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Download</span>
+                </button>
+                <button
+                  onClick={() => setIsMaximized(v => !v)}
+                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                  title={isMaximized ? 'Restore window size' : 'Maximize window'}
+                >
+                  {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                </button>
+                <button
+                  onClick={closePreview}
+                  className="p-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/30"
+                  title="Close viewer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Viewer Content */}
+            <div className="flex-1 min-h-0 bg-slate-900/90 flex items-center justify-center overflow-auto">
+              {previewState.isImage ? (
+                <img
+                  src={previewState.blobUrl}
+                  alt={previewState.doc.title}
+                  className="max-w-full max-h-full object-contain p-2"
+                />
+              ) : (
+                <iframe
+                  src={previewState.blobUrl}
+                  title={previewState.doc.title}
+                  className="w-full h-full border-0"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
