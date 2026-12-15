@@ -22,7 +22,12 @@ import {
   Minimize2,
   ZoomIn,
   ZoomOut,
-  Hand
+  Hand,
+  RotateCw,
+  Printer,
+  ChevronUp,
+  ChevronDown,
+  MoveHorizontal
 } from 'lucide-react';
 
 try {
@@ -90,13 +95,18 @@ export const ReportManualDesignView: React.FC = () => {
     height: typeof window !== 'undefined' ? Math.floor(window.innerHeight * 0.82) : 640
   }));
   const [pdfZoom, setPdfZoom] = useState(1.25);
+  const [pdfRotation, setPdfRotation] = useState(0);
   const [pdfPageCount, setPdfPageCount] = useState(0);
+  const [currentPdfPage, setCurrentPdfPage] = useState(1);
+  const [pageInput, setPageInput] = useState('1');
   const [pdfRenderError, setPdfRenderError] = useState(false);
   const [isRenderingPdf, setIsRenderingPdf] = useState(false);
   const [isPanMode, setIsPanMode] = useState(true);
   const [isPanning, setIsPanning] = useState(false);
   const pdfCanvasContainerRef = useRef<HTMLDivElement | null>(null);
   const pdfScrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const pdfPageElementsRef = useRef<HTMLDivElement[]>([]);
+  const pdfBaseSizeRef = useRef<{ width: number; height: number } | null>(null);
 
   useEffect(() => {
     if (!previewState) return;
@@ -198,6 +208,7 @@ export const ReportManualDesignView: React.FC = () => {
       setIsRenderingPdf(true);
       setPdfRenderError(false);
       container.innerHTML = '';
+      pdfPageElementsRef.current = [];
       try {
         const loadingTask = pdfjsLib.getDocument({ data: previewState.bytes!.slice() });
         const pdf = await loadingTask.promise;
@@ -208,10 +219,15 @@ export const ReportManualDesignView: React.FC = () => {
         for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
           if (cancelled) return;
           const page = await pdf.getPage(pageNum);
-          const viewport = page.getViewport({ scale: pdfZoom });
+          if (pageNum === 1) {
+            const baseVp = page.getViewport({ scale: 1, rotation: pdfRotation });
+            pdfBaseSizeRef.current = { width: baseVp.width, height: baseVp.height };
+          }
+          const viewport = page.getViewport({ scale: pdfZoom, rotation: pdfRotation });
 
           const wrapper = document.createElement('div');
-          wrapper.className = 'mb-4 shadow-xl rounded-lg overflow-hidden bg-white border border-slate-700/60';
+          wrapper.className = 'mb-4 shadow-2xl rounded-sm overflow-hidden bg-white border border-slate-700/60';
+          wrapper.setAttribute('data-page-num', String(pageNum));
 
           const canvas = document.createElement('canvas');
           canvas.width = Math.floor(viewport.width * dpr);
@@ -227,6 +243,7 @@ export const ReportManualDesignView: React.FC = () => {
           }
           wrapper.appendChild(canvas);
           container.appendChild(wrapper);
+          pdfPageElementsRef.current[pageNum] = wrapper;
         }
       } catch (err) {
         console.warn('PDF.js canvas render failed, falling back to iframe:', err);
@@ -240,7 +257,63 @@ export const ReportManualDesignView: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [previewState, pdfZoom]);
+  }, [previewState, pdfZoom, pdfRotation]);
+
+  const jumpToPdfPage = (targetPage: number) => {
+    const clamped = Math.max(1, Math.min(pdfPageCount || 1, targetPage));
+    setCurrentPdfPage(clamped);
+    setPageInput(String(clamped));
+    const el = pdfPageElementsRef.current[clamped];
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handlePdfScroll = () => {
+    const container = pdfScrollContainerRef.current;
+    if (!container || pdfPageElementsRef.current.length === 0) return;
+    const containerTop = container.getBoundingClientRect().top;
+    let bestPage = 1;
+    let bestDist = Infinity;
+    for (let i = 1; i < pdfPageElementsRef.current.length; i++) {
+      const el = pdfPageElementsRef.current[i];
+      if (!el) continue;
+      const dist = Math.abs(el.getBoundingClientRect().top - containerTop - 20);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestPage = i;
+      }
+    }
+    if (bestPage !== currentPdfPage) {
+      setCurrentPdfPage(bestPage);
+      setPageInput(String(bestPage));
+    }
+  };
+
+  const applyFitZoom = (mode: 'width' | 'page') => {
+    const container = pdfScrollContainerRef.current;
+    const base = pdfBaseSizeRef.current;
+    if (!container || !base) return;
+    const availW = Math.max(200, container.clientWidth - 48);
+    const availH = Math.max(200, container.clientHeight - 40);
+    const scaleW = availW / base.width;
+    const scale = mode === 'width' ? scaleW : Math.min(scaleW, availH / base.height);
+    setPdfZoom(Math.min(3.0, Math.max(0.3, Number(scale.toFixed(2)))));
+  };
+
+  const handlePrintPdf = () => {
+    if (!previewState?.blobUrl) return;
+    const printWin = window.open(previewState.blobUrl, '_blank');
+    if (printWin) {
+      printWin.addEventListener('load', () => {
+        try {
+          printWin.print();
+        } catch (e) {}
+      });
+    } else {
+      handleDownload(previewState.doc);
+    }
+  };
 
   const counts = useMemo(() => {
     return {
@@ -367,6 +440,9 @@ export const ReportManualDesignView: React.FC = () => {
     const { bytes, blobUrl } = await dataUrlToBytesAndBlobUrl(dataUrl, isImage ? doc.fileType : 'application/pdf');
     setIsMaximized(false);
     setPdfZoom(1.2);
+    setPdfRotation(0);
+    setCurrentPdfPage(1);
+    setPageInput('1');
     setPdfPageCount(0);
     setPdfRenderError(false);
     setPreviewState({ doc, blobUrl, bytes, isImage });
@@ -770,61 +846,145 @@ export const ReportManualDesignView: React.FC = () => {
             }
             className="relative glass-card rounded-2xl border border-slate-700/80 shadow-2xl flex flex-col bg-slate-950 overflow-hidden"
           >
-            {/* Viewer Header */}
-            <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-800 bg-slate-900/90 shrink-0">
-              <div className="flex items-center gap-2.5 min-w-0">
+            {/* Edge-Style Viewer Toolbar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-800 bg-[#1e2433] shrink-0">
+              <div className="flex items-center gap-2 min-w-0 max-w-[260px]">
                 <FileText className="w-4 h-4 text-amber-400 shrink-0" />
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-white truncate">{previewState.doc.title}</div>
-                  <div className="text-[10.5px] font-mono text-slate-400 truncate">
-                    {previewState.doc.fileName}
-                    {!previewState.isImage && pdfPageCount > 0 ? ` • ${pdfPageCount} page${pdfPageCount > 1 ? 's' : ''}` : ''}
-                    {' • Drag bottom-right corner to resize'}
-                  </div>
+                  <div className="text-[10px] font-mono text-slate-400 truncate">{previewState.doc.fileName}</div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                {!previewState.isImage && !pdfRenderError && (
-                  <>
+              {!previewState.isImage && !pdfRenderError && (
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  {/* Page Navigation (1 / N) */}
+                  <div className="flex items-center gap-0.5 bg-slate-950/90 border border-slate-700/70 rounded-lg px-1.5 py-0.5 text-slate-200 font-mono">
                     <button
-                      onClick={() => setIsPanMode(v => !v)}
-                      className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-all ${
-                        isPanMode
-                          ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm'
-                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
-                      }`}
-                      title="Pan / Drag to move PDF"
+                      onClick={() => jumpToPdfPage(currentPdfPage - 1)}
+                      disabled={currentPdfPage <= 1}
+                      className="p-1 hover:text-amber-300 disabled:opacity-35"
+                      title="Previous Page"
                     >
-                      <Hand className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Pan</span>
+                      <ChevronUp className="w-3.5 h-3.5" />
                     </button>
-                    <div className="flex items-center gap-1 mr-1 bg-slate-950 border border-slate-800 rounded-lg px-1.5 py-0.5 text-[11px] font-mono text-slate-200">
-                      <button
-                        onClick={() => setPdfZoom(z => Math.max(0.5, Number((z - 0.2).toFixed(2))))}
-                        className="p-1 hover:text-amber-300"
-                        title="Zoom Out"
-                      >
-                        <ZoomOut className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="px-1">{Math.round(pdfZoom * 100)}%</span>
-                      <button
-                        onClick={() => setPdfZoom(z => Math.min(2.5, Number((z + 0.2).toFixed(2))))}
-                        className="p-1 hover:text-amber-300"
-                        title="Zoom In"
-                      >
-                        <ZoomIn className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </>
-                )}
+                    <input
+                      type="text"
+                      value={pageInput}
+                      onChange={(e) => setPageInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          const n = parseInt(pageInput, 10);
+                          if (!isNaN(n)) jumpToPdfPage(n);
+                        }
+                      }}
+                      onBlur={() => {
+                        const n = parseInt(pageInput, 10);
+                        if (!isNaN(n)) jumpToPdfPage(n);
+                        else setPageInput(String(currentPdfPage));
+                      }}
+                      className="w-8 text-center bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-[11px] text-white focus:outline-none focus:border-amber-400"
+                    />
+                    <span className="px-1 text-slate-400">/ {pdfPageCount || 1}</span>
+                    <button
+                      onClick={() => jumpToPdfPage(currentPdfPage + 1)}
+                      disabled={currentPdfPage >= pdfPageCount}
+                      className="p-1 hover:text-amber-300 disabled:opacity-35"
+                      title="Next Page"
+                    >
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <span className="h-4 w-px bg-slate-700/70 hidden sm:inline-block" />
+
+                  {/* Zoom Controls + Preset Dropdown */}
+                  <div className="flex items-center gap-0.5 bg-slate-950/90 border border-slate-700/70 rounded-lg px-1 py-0.5 font-mono text-slate-200">
+                    <button
+                      onClick={() => setPdfZoom(z => Math.max(0.4, Number((z - 0.15).toFixed(2))))}
+                      className="p-1 hover:text-amber-300"
+                      title="Zoom Out (Ctrl + Scroll)"
+                    >
+                      <ZoomOut className="w-3.5 h-3.5" />
+                    </button>
+                    <select
+                      value=""
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (v === 'fit-width') applyFitZoom('width');
+                        else if (v === 'fit-page') applyFitZoom('page');
+                        else if (v) setPdfZoom(Number(v));
+                      }}
+                      className="bg-transparent text-[11px] font-mono text-slate-100 px-1 py-0.5 focus:outline-none cursor-pointer"
+                      title="Zoom level"
+                    >
+                      <option value="" disabled>
+                        {Math.round(pdfZoom * 100)}%
+                      </option>
+                      <option value="fit-width">Fit to width</option>
+                      <option value="fit-page">Fit to page</option>
+                      <option value="0.5">50%</option>
+                      <option value="0.75">75%</option>
+                      <option value="1">100%</option>
+                      <option value="1.25">125%</option>
+                      <option value="1.5">150%</option>
+                      <option value="2">200%</option>
+                    </select>
+                    <button
+                      onClick={() => setPdfZoom(z => Math.min(3.0, Number((z + 0.15).toFixed(2))))}
+                      className="p-1 hover:text-amber-300"
+                      title="Zoom In (Ctrl + Scroll)"
+                    >
+                      <ZoomIn className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <button
+                    onClick={() => applyFitZoom('width')}
+                    className="p-1.5 rounded-lg bg-slate-950/90 hover:bg-slate-800 text-slate-200 border border-slate-700/70"
+                    title="Fit to width"
+                  >
+                    <MoveHorizontal className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    onClick={() => setPdfRotation(r => (r + 90) % 360)}
+                    className="p-1.5 rounded-lg bg-slate-950/90 hover:bg-slate-800 text-slate-200 border border-slate-700/70"
+                    title="Rotate clockwise"
+                  >
+                    <RotateCw className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    onClick={() => setIsPanMode(v => !v)}
+                    className={`flex items-center gap-1 px-2 py-1.5 rounded-lg border font-bold transition-all ${
+                      isPanMode
+                        ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm'
+                        : 'bg-slate-950/90 text-slate-300 border-slate-700/70 hover:bg-slate-800'
+                    }`}
+                    title="Pan / Drag to move PDF"
+                  >
+                    <Hand className="w-3.5 h-3.5" />
+                    <span className="hidden md:inline">Pan</span>
+                  </button>
+                </div>
+              )}
+
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  onClick={handlePrintPdf}
+                  className="p-1.5 rounded-lg bg-slate-950/90 hover:bg-slate-800 text-slate-200 border border-slate-700/70"
+                  title="Print"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                </button>
                 <button
                   onClick={() => handleDownload(previewState.doc)}
                   className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-bold border border-emerald-500/30"
-                  title="Download file"
+                  title="Save / Download"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Download</span>
+                  <span className="hidden sm:inline">Save</span>
                 </button>
                 <button
                   onClick={() => setIsMaximized(v => !v)}
@@ -847,7 +1007,8 @@ export const ReportManualDesignView: React.FC = () => {
             <div
               ref={pdfScrollContainerRef}
               onPointerDown={startPanDrag}
-              className={`flex-1 min-h-0 bg-slate-900/90 overflow-auto p-3 ${
+              onScroll={handlePdfScroll}
+              className={`flex-1 min-h-0 bg-[#2b3140] overflow-auto p-4 ${
                 isPanMode
                   ? isPanning
                     ? 'cursor-grabbing select-none'
