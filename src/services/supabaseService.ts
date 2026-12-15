@@ -244,7 +244,8 @@ export async function fetchAllCablesFromSupabase(): Promise<CableEntry[] | null>
       r.cable_tag !== '__EDIT_HISTORY__' && 
       r.cable_tag !== '__CUSTOM_STATUSES__' &&
       r.cable_tag !== '__CABLE_STOCK__' &&
-      r.cable_tag !== '__HANDOVER_DATA__'
+      r.cable_tag !== '__HANDOVER_DATA__' &&
+      r.cable_tag !== '__TERMINATION_SPECS__'
     );
     const mapped = validRows.map(mapDbRowToCableEntry);
     return sortCablesInOrder(mapped);
@@ -593,6 +594,55 @@ export async function saveHandoverDataToSupabase(
     return true;
   } catch (e: any) {
     console.error('[Supabase Handover Data Save Exception]:', e?.message || e);
+    return false;
+  }
+}
+
+export const TERMINATION_SPECS_RECORD_ID = '__SYSTEM_TERMINATION_SPECS__';
+
+export async function fetchTerminationSpecsFromSupabase(): Promise<Record<string, Partial<import('../data/cableTerminationSpecs').CableTerminationSpec>> | null> {
+  const client = getSupabaseClient();
+  if (!client) return null;
+  try {
+    const { data, error } = await client
+      .from('cables')
+      .select('description')
+      .eq('id', TERMINATION_SPECS_RECORD_ID)
+      .maybeSingle();
+
+    if (error || !data || !data.description) return null;
+    const parsed = JSON.parse(data.description);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch (e) {
+    console.warn('[Supabase Termination Specs Fetch Error]:', e);
+    return null;
+  }
+}
+
+export async function saveTerminationSpecsToSupabase(
+  overrides: Record<string, Partial<import('../data/cableTerminationSpecs').CableTerminationSpec>>
+): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client) return false;
+  try {
+    const row = {
+      id: TERMINATION_SPECS_RECORD_ID,
+      schedule_type: 'System Meta',
+      section: 'Termination Specs',
+      sr_no: '0',
+      cable_tag: '__TERMINATION_SPECS__',
+      description: JSON.stringify(overrides),
+      notes: 'Cable Termination Spec edits by staff',
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await client.from('cables').upsert(row, { onConflict: 'id' });
+    if (error) {
+      console.error('[Supabase Termination Specs Save Error]:', error.message);
+      return false;
+    }
+    return true;
+  } catch (e: any) {
+    console.error('[Supabase Termination Specs Save Exception]:', e?.message || e);
     return false;
   }
 }

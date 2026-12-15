@@ -2,9 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { exportTableReportPdf } from '../utils/pdfExport';
 import {
-  ALL_TERMINATION_SPECS,
   TERMINATION_DOC_META,
-  TerminationCabinet
+  TerminationCabinet,
+  CableTerminationSpec,
+  TerminationCore
 } from '../data/cableTerminationSpecs';
 import {
   Cable,
@@ -15,7 +16,11 @@ import {
   ChevronRight,
   ArrowRight,
   Info,
-  X
+  X,
+  Edit3,
+  Save,
+  Plus,
+  Trash2
 } from 'lucide-react';
 
 const CABINETS: { key: 'ALL' | TerminationCabinet; label: string; fullName: string }[] = [
@@ -28,29 +33,109 @@ const CABINETS: { key: 'ALL' | TerminationCabinet; label: string; fullName: stri
 ];
 
 export const CableTerminationSpecsView: React.FC = () => {
-  const { isStaff, currentUser, settings, showToast } = useApp();
+  const {
+    terminationSpecs,
+    updateTerminationSpec,
+    isStaff,
+    currentUser,
+    settings,
+    showToast
+  } = useApp();
   const [selectedCabinet, setSelectedCabinet] = useState<'ALL' | TerminationCabinet>('ALL');
   const [cableTypeFilter, setCableTypeFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set(['GCC-4']));
   const [showTagGuide, setShowTagGuide] = useState(false);
 
+  // Staff inline editing state
+  const [editingSpecId, setEditingSpecId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState<CableTerminationSpec | null>(null);
+
+  const startEditingSpec = (spec: CableTerminationSpec, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditingSpecId(spec.id);
+    setEditDraft({
+      ...spec,
+      cores: spec.cores.map(c => ({ ...c }))
+    });
+    setExpandedIds(prev => {
+      const next = new Set(prev);
+      next.add(spec.id);
+      return next;
+    });
+  };
+
+  const cancelEditingSpec = () => {
+    setEditingSpecId(null);
+    setEditDraft(null);
+  };
+
+  const saveEditingSpec = async () => {
+    if (!editDraft) return;
+    const ok = await updateTerminationSpec(editDraft.id, {
+      cableTag: editDraft.cableTag,
+      conductors: editDraft.conductors,
+      crossSection: editDraft.crossSection,
+      cableType: editDraft.cableType,
+      functionText: editDraft.functionText,
+      cores: editDraft.cores
+    });
+    if (ok) {
+      setEditingSpecId(null);
+      setEditDraft(null);
+    }
+  };
+
+  const updateDraftCore = (idx: number, field: keyof TerminationCore, value: string) => {
+    if (!editDraft) return;
+    const nextCores = editDraft.cores.map((c, i) => (i === idx ? { ...c, [field]: value } : c));
+    setEditDraft({ ...editDraft, cores: nextCores });
+  };
+
+  const addDraftCore = () => {
+    if (!editDraft) return;
+    const nextCoreNo = String(editDraft.cores.length + 1);
+    const lastCore = editDraft.cores[editDraft.cores.length - 1];
+    setEditDraft({
+      ...editDraft,
+      cores: [
+        ...editDraft.cores,
+        {
+          core: nextCoreNo,
+          fromLocation: lastCore?.fromLocation || '',
+          fromTerminal: '',
+          toTerminal: '',
+          toLocation: lastCore?.toLocation || '',
+          functionText: ''
+        }
+      ]
+    });
+  };
+
+  const removeDraftCore = (idx: number) => {
+    if (!editDraft) return;
+    setEditDraft({
+      ...editDraft,
+      cores: editDraft.cores.filter((_, i) => i !== idx)
+    });
+  };
+
   const cabinetCounts = useMemo(() => {
-    const counts: Record<string, number> = { ALL: ALL_TERMINATION_SPECS.length, GCC: 0, EMCC: 0, CMCC: 0, BCC: 0, UCC: 0 };
-    for (const item of ALL_TERMINATION_SPECS) {
+    const counts: Record<string, number> = { ALL: terminationSpecs.length, GCC: 0, EMCC: 0, CMCC: 0, BCC: 0, UCC: 0 };
+    for (const item of terminationSpecs) {
       counts[item.cabinet] = (counts[item.cabinet] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [terminationSpecs]);
 
   const uniqueCableTypes = useMemo(() => {
-    const set = new Set(ALL_TERMINATION_SPECS.map(s => s.cableType));
+    const set = new Set(terminationSpecs.map(s => s.cableType));
     return Array.from(set).sort();
-  }, []);
+  }, [terminationSpecs]);
 
   const filteredSpecs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return ALL_TERMINATION_SPECS.filter(spec => {
+    return terminationSpecs.filter(spec => {
       if (selectedCabinet !== 'ALL' && spec.cabinet !== selectedCabinet) return false;
       if (cableTypeFilter !== 'All' && spec.cableType !== cableTypeFilter) return false;
       if (q) {
@@ -83,7 +168,7 @@ export const CableTerminationSpecsView: React.FC = () => {
       }
       return true;
     });
-  }, [selectedCabinet, cableTypeFilter, searchQuery]);
+  }, [terminationSpecs, selectedCabinet, cableTypeFilter, searchQuery]);
 
   const toggleExpand = (id: string) => {
     setExpandedIds(prev => {
@@ -385,19 +470,24 @@ export const CableTerminationSpecsView: React.FC = () => {
           </div>
         ) : (
           filteredSpecs.map(spec => {
-            const isExpanded = expandedIds.has(spec.id) || (searchQuery.trim().length > 0 && filteredSpecs.length <= 15);
+            const isEditing = editingSpecId === spec.id && editDraft !== null;
+            const activeSpec = isEditing ? editDraft : spec;
+            const isExpanded = isEditing || expandedIds.has(spec.id) || (searchQuery.trim().length > 0 && filteredSpecs.length <= 15);
             return (
               <div
                 key={spec.id}
-                className="glass-card rounded-2xl border border-slate-800 overflow-hidden transition-all"
+                className={`glass-card rounded-2xl border overflow-hidden transition-all ${
+                  isEditing ? 'border-amber-500/60 ring-1 ring-amber-500/20' : 'border-slate-800'
+                }`}
               >
                 {/* Cable Summary Header */}
-                <button
-                  type="button"
-                  onClick={() => toggleExpand(spec.id)}
-                  className="w-full p-3.5 text-left flex flex-col md:flex-row md:items-center justify-between gap-2.5 hover:bg-slate-900/50 transition-colors"
+                <div
+                  onClick={() => !isEditing && toggleExpand(spec.id)}
+                  className={`w-full p-3.5 text-left flex flex-col md:flex-row md:items-center justify-between gap-2.5 transition-colors ${
+                    isEditing ? 'bg-slate-900/70' : 'hover:bg-slate-900/50 cursor-pointer'
+                  }`}
                 >
-                  <div className="flex items-start md:items-center gap-2.5 flex-wrap">
+                  <div className="flex items-start md:items-center gap-2.5 flex-wrap flex-1">
                     {isExpanded ? (
                       <ChevronDown className="w-4 h-4 text-amber-400 shrink-0 mt-0.5 md:mt-0" />
                     ) : (
@@ -408,24 +498,98 @@ export const CableTerminationSpecsView: React.FC = () => {
                     >
                       {spec.cabinet} • P.{spec.page}
                     </span>
-                    <span className="font-mono font-black text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded-lg text-xs">
-                      {spec.cableTag}
-                    </span>
-                    <span className="text-xs font-semibold text-white">{spec.functionText}</span>
+                    {isEditing ? (
+                      <>
+                        <input
+                          type="text"
+                          value={activeSpec.cableTag}
+                          onChange={(e) => setEditDraft({ ...activeSpec, cableTag: e.target.value })}
+                          className="font-mono font-black text-amber-300 bg-slate-950 border border-amber-500/50 px-2.5 py-0.5 rounded-lg text-xs w-36 focus:outline-none"
+                          placeholder="Cable Tag"
+                        />
+                        <input
+                          type="text"
+                          value={activeSpec.functionText}
+                          onChange={(e) => setEditDraft({ ...activeSpec, functionText: e.target.value })}
+                          className="text-xs font-semibold text-white bg-slate-950 border border-slate-700 px-2.5 py-0.5 rounded-lg flex-1 min-w-[200px] focus:outline-none focus:border-amber-400"
+                          placeholder="Function Text"
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-mono font-black text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded-lg text-xs">
+                          {spec.cableTag}
+                        </span>
+                        <span className="text-xs font-semibold text-white">{spec.functionText}</span>
+                      </>
+                    )}
                   </div>
 
-                  <div className="flex items-center gap-2 text-[11px] font-mono shrink-0 pl-6 md:pl-0">
-                    <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">
-                      {spec.conductors} {spec.crossSection}
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-cyan-300 font-bold">
-                      {spec.cableType}
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-slate-800/80 text-slate-300">
-                      {spec.cores.length} cores
-                    </span>
+                  <div className="flex items-center gap-2 text-[11px] font-mono shrink-0 pl-6 md:pl-0 flex-wrap">
+                    {isEditing ? (
+                      <>
+                        <input
+                          type="text"
+                          value={activeSpec.conductors}
+                          onChange={(e) => setEditDraft({ ...activeSpec, conductors: e.target.value })}
+                          className="px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-200 w-16 focus:outline-none focus:border-amber-400"
+                          title="Conductors"
+                        />
+                        <input
+                          type="text"
+                          value={activeSpec.crossSection}
+                          onChange={(e) => setEditDraft({ ...activeSpec, crossSection: e.target.value })}
+                          className="px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-200 w-20 focus:outline-none focus:border-amber-400"
+                          title="Cross Section"
+                        />
+                        <input
+                          type="text"
+                          value={activeSpec.cableType}
+                          onChange={(e) => setEditDraft({ ...activeSpec, cableType: e.target.value })}
+                          className="px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-cyan-300 font-bold w-24 focus:outline-none focus:border-amber-400"
+                          title="Cable Type"
+                        />
+                        <button
+                          type="button"
+                          onClick={saveEditingSpec}
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-sans font-bold text-[11px]"
+                        >
+                          <Save className="w-3 h-3" /> Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={cancelEditingSpec}
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-sans font-semibold text-[11px]"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">
+                          {spec.conductors} {spec.crossSection}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-cyan-300 font-bold">
+                          {spec.cableType}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-slate-800/80 text-slate-300">
+                          {spec.cores.length} cores
+                        </span>
+                        {isStaff && (
+                          <button
+                            type="button"
+                            onClick={(e) => startEditingSpec(spec, e)}
+                            className="flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-sans font-bold text-[11px] transition-all"
+                            title="Edit termination spec & cores"
+                          >
+                            <Edit3 className="w-3 h-3" />
+                            <span>Edit</span>
+                          </button>
+                        )}
+                      </>
+                    )}
                   </div>
-                </button>
+                </div>
 
                 {/* Core-by-Core Termination Table */}
                 {isExpanded && (
@@ -440,24 +604,132 @@ export const CableTerminationSpecsView: React.FC = () => {
                           <th className="py-2.5 px-3">To Terminal</th>
                           <th className="py-2.5 px-3">To Location</th>
                           <th className="py-2.5 px-3">Function Text</th>
+                          {isEditing && <th className="py-2.5 px-2 w-10 text-center"></th>}
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-800/60">
-                        {spec.cores.map((c, idx) => (
-                          <tr key={`${spec.id}-${c.core}-${idx}`} className="hover:bg-slate-900/40">
-                            <td className="py-2 px-3 text-center font-mono font-bold text-amber-300">{c.core}</td>
-                            <td className="py-2 px-3 font-mono text-[11px] text-slate-300">{c.fromLocation}</td>
-                            <td className="py-2 px-3 font-mono text-[11px] font-bold text-sky-300">{c.fromTerminal}</td>
+                        {activeSpec.cores.map((c, idx) => (
+                          <tr key={`${spec.id}-${idx}`} className="hover:bg-slate-900/40">
+                            <td className="py-2 px-3 text-center font-mono font-bold text-amber-300">
+                              {isEditing ? (
+                                <input
+                                  type="text"
+                                  value={c.core}
+                                  onChange={(e) => updateDraftCore(idx, 'core', e.target.value)}
+                                  className="w-12 text-center px-1.5 py-1 bg-slate-900 border border-slate-700 rounded text-amber-300 font-mono text-[11px] focus:outline-none focus:border-amber-400"
+                                />
+                              ) : (
+                                c.core
+                              )}
+                            </td>
+                            <td className="py-2 px-3 font-mono text-[11px] text-slate-300">
+                              {isEditing ? (
+                                <input
+                                  type="text"
+                                  value={c.fromLocation}
+                                  onChange={(e) => updateDraftCore(idx, 'fromLocation', e.target.value)}
+                                  className="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-200 font-mono text-[11px] focus:outline-none focus:border-amber-400"
+                                />
+                              ) : (
+                                c.fromLocation
+                              )}
+                            </td>
+                            <td className="py-2 px-3 font-mono text-[11px] font-bold text-sky-300">
+                              {isEditing ? (
+                                <input
+                                  type="text"
+                                  value={c.fromTerminal}
+                                  onChange={(e) => updateDraftCore(idx, 'fromTerminal', e.target.value)}
+                                  className="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-sky-300 font-mono font-bold text-[11px] focus:outline-none focus:border-amber-400"
+                                />
+                              ) : (
+                                c.fromTerminal
+                              )}
+                            </td>
                             <td className="py-2 px-2 text-center text-slate-500">
                               <ArrowRight className="w-3 h-3 inline" />
                             </td>
-                            <td className="py-2 px-3 font-mono text-[11px] font-bold text-emerald-300">{c.toTerminal}</td>
-                            <td className="py-2 px-3 font-mono text-[11px] text-slate-300">{c.toLocation}</td>
-                            <td className="py-2 px-3 text-slate-200 text-[11px]">{c.functionText}</td>
+                            <td className="py-2 px-3 font-mono text-[11px] font-bold text-emerald-300">
+                              {isEditing ? (
+                                <input
+                                  type="text"
+                                  value={c.toTerminal}
+                                  onChange={(e) => updateDraftCore(idx, 'toTerminal', e.target.value)}
+                                  className="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-emerald-300 font-mono font-bold text-[11px] focus:outline-none focus:border-amber-400"
+                                />
+                              ) : (
+                                c.toTerminal
+                              )}
+                            </td>
+                            <td className="py-2 px-3 font-mono text-[11px] text-slate-300">
+                              {isEditing ? (
+                                <input
+                                  type="text"
+                                  value={c.toLocation}
+                                  onChange={(e) => updateDraftCore(idx, 'toLocation', e.target.value)}
+                                  className="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-200 font-mono text-[11px] focus:outline-none focus:border-amber-400"
+                                />
+                              ) : (
+                                c.toLocation
+                              )}
+                            </td>
+                            <td className="py-2 px-3 text-slate-200 text-[11px]">
+                              {isEditing ? (
+                                <input
+                                  type="text"
+                                  value={c.functionText}
+                                  onChange={(e) => updateDraftCore(idx, 'functionText', e.target.value)}
+                                  className="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-100 text-[11px] focus:outline-none focus:border-amber-400"
+                                />
+                              ) : (
+                                c.functionText
+                              )}
+                            </td>
+                            {isEditing && (
+                              <td className="py-2 px-2 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => removeDraftCore(idx)}
+                                  className="p-1 text-slate-500 hover:text-rose-400 transition-colors"
+                                  title="Remove core row"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </td>
+                            )}
                           </tr>
                         ))}
                       </tbody>
                     </table>
+                    {isEditing && (
+                      <div className="p-2.5 border-t border-slate-800/80 flex items-center justify-between bg-slate-950/80">
+                        <button
+                          type="button"
+                          onClick={addDraftCore}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs border border-slate-700"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add Core Row</span>
+                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={cancelEditingSpec}
+                            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            onClick={saveEditingSpec}
+                            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs"
+                          >
+                            <Save className="w-3.5 h-3.5" />
+                            <span>Save Changes</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

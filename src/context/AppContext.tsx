@@ -32,6 +32,10 @@ import {
   PunchListItem,
   HandoverOverrides
 } from '../data/handoverChecklist';
+import {
+  ALL_TERMINATION_SPECS,
+  CableTerminationSpec
+} from '../data/cableTerminationSpecs';
 import { 
   getSupabaseClient, 
   fetchAllCablesFromSupabase, 
@@ -56,7 +60,10 @@ import {
   CABLE_STOCK_RECORD_ID,
   fetchHandoverDataFromSupabase,
   saveHandoverDataToSupabase,
-  HANDOVER_DATA_RECORD_ID
+  HANDOVER_DATA_RECORD_ID,
+  fetchTerminationSpecsFromSupabase,
+  saveTerminationSpecsToSupabase,
+  TERMINATION_SPECS_RECORD_ID
 } from '../services/supabaseService';
 import * as XLSX from 'xlsx';
 
@@ -67,6 +74,7 @@ const EDIT_HISTORY_STORAGE_KEY = 'volttrack_staff_edit_history_v1';
 const CUSTOM_STATUSES_STORAGE_KEY = 'volttrack_custom_status_options_v1';
 const CABLE_STOCK_STORAGE_KEY = 'volttrack_cable_stock_v1';
 const HANDOVER_STORAGE_KEY = 'volttrack_handover_overrides_v1';
+const TERMINATION_SPECS_STORAGE_KEY = 'volttrack_termination_specs_overrides_v1';
 
 export const DEFAULT_STATUS_OPTIONS: string[] = [
   'Complete By VEL',
@@ -203,6 +211,10 @@ interface AppContextType {
   handoverPunchList: PunchListItem[];
   updateHandoverChecklistItem: (slNo: number, patch: Partial<HandoverChecklistItem>) => Promise<boolean>;
   updatePunchListItem: (slNo: number, patch: Partial<PunchListItem>) => Promise<boolean>;
+
+  // Cable Termination Specs Management
+  terminationSpecs: CableTerminationSpec[];
+  updateTerminationSpec: (specId: string, patch: Partial<CableTerminationSpec>) => Promise<boolean>;
 
   // Staff Edit History & Audit Logs
   editHistory: StaffEditRecord[];
@@ -474,6 +486,56 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return true;
   };
 
+  // Cable Termination Specs Overrides State
+  const [terminationSpecOverrides, setTerminationSpecOverrides] = useState<
+    Record<string, Partial<CableTerminationSpec>>
+  >(() => {
+    try {
+      const saved = localStorage.getItem(TERMINATION_SPECS_STORAGE_KEY);
+      if (saved !== null) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (e) {}
+    return {};
+  });
+
+  const terminationSpecs = useMemo(() => {
+    return ALL_TERMINATION_SPECS.map(spec => ({
+      ...spec,
+      ...(terminationSpecOverrides[spec.id] || {})
+    }));
+  }, [terminationSpecOverrides]);
+
+  const updateTerminationSpec = async (
+    specId: string,
+    patch: Partial<CableTerminationSpec>
+  ): Promise<boolean> => {
+    if (!isStaffProfile(currentUser)) {
+      showToast('Staff login required to edit Cable Termination Spec.', 'warning');
+      setIsLoginModalOpen(true);
+      return false;
+    }
+    const nextOverrides: Record<string, Partial<CableTerminationSpec>> = {
+      ...terminationSpecOverrides,
+      [specId]: {
+        ...(terminationSpecOverrides[specId] || {}),
+        ...patch
+      }
+    };
+    setTerminationSpecOverrides(nextOverrides);
+    try {
+      localStorage.setItem(TERMINATION_SPECS_STORAGE_KEY, JSON.stringify(nextOverrides));
+    } catch (e) {}
+    const synced = await saveTerminationSpecsToSupabase(nextOverrides);
+    if (!synced) {
+      showToast('Saved locally; cloud sync pending.', 'info');
+    } else {
+      showToast('Cable Termination Spec updated', 'success');
+    }
+    return true;
+  };
+
   const updatePunchListItem = async (
     slNo: number,
     patch: Partial<PunchListItem>
@@ -500,6 +562,56 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const synced = await saveHandoverDataToSupabase(nextOverrides);
     if (!synced) {
       showToast('Saved locally; cloud sync pending.', 'info');
+    }
+    return true;
+  };
+
+  // Cable Termination Specs Overrides State
+  const [terminationSpecOverrides, setTerminationSpecOverrides] = useState<
+    Record<string, Partial<CableTerminationSpec>>
+  >(() => {
+    try {
+      const saved = localStorage.getItem(TERMINATION_SPECS_STORAGE_KEY);
+      if (saved !== null) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (e) {}
+    return {};
+  });
+
+  const terminationSpecs = useMemo(() => {
+    return ALL_TERMINATION_SPECS.map(spec => ({
+      ...spec,
+      ...(terminationSpecOverrides[spec.id] || {})
+    }));
+  }, [terminationSpecOverrides]);
+
+  const updateTerminationSpec = async (
+    specId: string,
+    patch: Partial<CableTerminationSpec>
+  ): Promise<boolean> => {
+    if (!isStaffProfile(currentUser)) {
+      showToast('Staff login required to edit Cable Termination Spec.', 'warning');
+      setIsLoginModalOpen(true);
+      return false;
+    }
+    const nextOverrides: Record<string, Partial<CableTerminationSpec>> = {
+      ...terminationSpecOverrides,
+      [specId]: {
+        ...(terminationSpecOverrides[specId] || {}),
+        ...patch
+      }
+    };
+    setTerminationSpecOverrides(nextOverrides);
+    try {
+      localStorage.setItem(TERMINATION_SPECS_STORAGE_KEY, JSON.stringify(nextOverrides));
+    } catch (e) {}
+    const synced = await saveTerminationSpecsToSupabase(nextOverrides);
+    if (!synced) {
+      showToast('Saved locally; cloud sync pending.', 'info');
+    } else {
+      showToast('Cable Termination Spec updated', 'success');
     }
     return true;
   };
@@ -1027,6 +1139,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }).catch(err => console.warn('[Supabase Handover Load Warning]:', err));
 
+    // 1h. Fetch Cable Termination Spec overrides from Supabase
+    fetchTerminationSpecsFromSupabase().then(dbSpecs => {
+      if (dbSpecs) {
+        setTerminationSpecOverrides(dbSpecs);
+        try {
+          localStorage.setItem(TERMINATION_SPECS_STORAGE_KEY, JSON.stringify(dbSpecs));
+        } catch (e) {}
+        console.log('[Supabase DB] Loaded Cable Termination Spec overrides');
+      }
+    }).catch(err => console.warn('[Supabase Termination Specs Load Warning]:', err));
+
     // 2. Real-Time WebSocket Channel for instant sync across all users
     try {
       const channel = client
@@ -1103,6 +1226,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                   const next = { checklist: parsed.checklist || {}, punchList: parsed.punchList || {} };
                   setHandoverOverrides(next);
                   localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(next));
+                }
+              } catch (e) {}
+              return;
+            }
+
+            // Check if it's cable termination specs record
+            if (payload.new && (payload.new.id === TERMINATION_SPECS_RECORD_ID || payload.new.cable_tag === '__TERMINATION_SPECS__') && payload.new.description) {
+              try {
+                const parsed = JSON.parse(payload.new.description);
+                if (parsed && typeof parsed === 'object') {
+                  setTerminationSpecOverrides(parsed);
+                  localStorage.setItem(TERMINATION_SPECS_STORAGE_KEY, JSON.stringify(parsed));
                 }
               } catch (e) {}
               return;
@@ -1759,6 +1894,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       handoverPunchList,
       updateHandoverChecklistItem,
       updatePunchListItem,
+      terminationSpecs,
+      updateTerminationSpec,
       editHistory,
       recordStaffEdit,
       clearEditHistory,
