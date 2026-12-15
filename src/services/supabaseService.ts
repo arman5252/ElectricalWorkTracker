@@ -698,6 +698,9 @@ export async function saveDocumentsMetaToSupabase(docs: ProjectDocument[]): Prom
   }
 }
 
+const DOC_CHUNK_SIZE = 350_000;
+const DOC_CHUNK_PREFIX = '__CHUNKED__:';
+
 export async function uploadDocumentPayloadToSupabase(
   docId: string,
   file: File,
@@ -721,22 +724,62 @@ export async function uploadDocumentPayloadToSupabase(
     // Fallback to row storage below
   }
 
-  // 2. Fallback: store file dataUrl in dedicated row in cables table
+  // 2. Fallback: store file dataUrl in cables table (chunked if > 350 KB to avoid payload limits)
   try {
     const rowId = `__DOC_FILE_${docId}`;
-    const row = {
-      id: rowId,
-      schedule_type: 'System Doc',
-      section: 'Document Library',
-      sr_no: '0',
-      cable_tag: '__PROJECT_DOC__',
-      description: dataUrl,
-      notes: file.name,
-      updated_at: new Date().toISOString()
-    };
-    const { error } = await client.from('cables').upsert(row, { onConflict: 'id' });
-    if (!error) {
-      return { storageType: 'supabase_row', storagePath: rowId };
+    const nowIso = new Date().toISOString();
+
+    if (dataUrl.length <= DOC_CHUNK_SIZE) {
+      const row = {
+        id: rowId,
+        schedule_type: 'System Doc',
+        section: 'Document Library',
+        sr_no: '0',
+        cable_tag: '__PROJECT_DOC__',
+        description: dataUrl,
+        notes: file.name,
+        updated_at: nowIso
+      };
+      const { error } = await client.from('cables').upsert(row, { onConflict: 'id' });
+      if (!error) {
+        return { storageType: 'supabase_row', storagePath: rowId };
+      }
+      console.warn('[Supabase Doc Single-Row Upload Error]:', error.message);
+    } else {
+      const totalChunks = Math.ceil(dataUrl.length / DOC_CHUNK_SIZE);
+      for (let i = 0; i < totalChunks; i++) {
+        const chunkData = dataUrl.slice(i * DOC_CHUNK_SIZE, (i + 1) * DOC_CHUNK_SIZE);
+        const chunkRow = {
+          id: `__DOC_CHUNK_${docId}_${i}`,
+          schedule_type: 'System Doc',
+          section: 'Document Library',
+          sr_no: String(i),
+          cable_tag: '__PROJECT_DOC__',
+          description: chunkData,
+          notes: `${file.name} (${i + 1}/${totalChunks})`,
+          updated_at: nowIso
+        };
+        const { error: chunkErr } = await client.from('cables').upsert(chunkRow, { onConflict: 'id' });
+        if (chunkErr) {
+          console.warn(`[Supabase Doc Chunk ${i} Upload Error]:`, chunkErr.message);
+          return { storageType: 'local' };
+        }
+      }
+      const manifestRow = {
+        id: rowId,
+        schedule_type: 'System Doc',
+        section: 'Document Library',
+        sr_no: '0',
+        cable_tag: '__PROJECT_DOC__',
+        description: `${DOC_CHUNK_PREFIX}${totalChunks}`,
+        notes: file.name,
+        updated_at: nowIso
+      };
+      const { error: manifestErr } = await client.from('cables').upsert(manifestRow, { onConflict: 'id' });
+      if (!manifestErr) {
+        return { storageType: 'supabase_row', storagePath: rowId };
+      }
+      console.warn('[Supabase Doc Manifest Upload Error]:', manifestErr.message);
     }
   } catch (e) {
     console.warn('[Supabase Doc Row Upload Error]:', e);
@@ -776,6 +819,25 @@ export async function fetchDocumentDataUrlFromSupabase(doc: ProjectDocument): Pr
         .eq('id', rowId)
         .maybeSingle();
       if (!error && data?.description) {
+        if (data.description.startsWith(DOC_CHUNK_PREFIX)) {
+          const totalChunks = parseInt(data.description.slice(DOC_CHUNK_PREFIX.length), 10);
+          if (!isNaN(totalChunks) && totalChunks > 0) {
+            const chunkIds = Array.from({ length: totalChunks }, (_, i) => `__DOC_CHUNK_${doc.id}_${i}`);
+            const chunkResults = await Promise.all(
+              chunkIds.map(cid =>
+                client.from('cables').select('description').eq('id', cid).maybeSingle()
+              )
+            );
+            const parts: string[] = [];
+            for (const res of chunkResults) {
+              if (res.error || !res.data?.description) {
+                return null;
+              }
+              parts.push(res.data.description);
+            }
+            return parts.join('');
+          }
+        }
         return data.description;
       }
     } catch (e) {
@@ -796,9 +858,16 @@ export async function deleteDocumentPayloadFromSupabase(doc: ProjectDocument): P
     } catch (e) {}
   }
 
-  if (doc.storageType === 'supabase_row' && doc.storagePath) {
-    try {
-      await client.from('cables').delete().eq('id', doc.storagePath);
-    } catch (e) {}
-  }
+  const fileRowId = doc.storagePath && doc.storagePath.startsWith('__DOC_') ? doc.storagePath : `__DOC_FILE_${doc.id}`;
+  try {
+    const { data } = await client.from('cables').select('description').eq('id', fileRowId).maybeSingle();
+    if (data?.description?.startsWith(DOC_CHUNK_PREFIX)) {
+      const totalChunks = parseInt(data.description.slice(DOC_CHUNK_PREFIX.length), 10);
+      if (!isNaN(totalChunks) && totalChunks > 0) {
+        const chunkIds = Array.from({ length: totalChunks }, (_, i) => `__DOC_CHUNK_${doc.id}_${i}`);
+        await client.from('cables').delete().in('id', chunkIds);
+      }
+    }
+    await client.from('cables').delete().eq('id', fileRowId);
+  } catch (e) {}
 }
