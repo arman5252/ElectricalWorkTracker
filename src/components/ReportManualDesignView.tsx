@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import * as pdfjsLib from 'pdfjs-dist';
 import { useApp } from '../context/AppContext';
 import { DocumentCategory, ProjectDocument } from '../types';
 import { exportTableReportPdf } from '../utils/pdfExport';
@@ -17,8 +18,17 @@ import {
   File as FileIcon,
   Lock,
   Maximize2,
-  Minimize2
+  Minimize2,
+  ZoomIn,
+  ZoomOut
 } from 'lucide-react';
+
+try {
+  if (typeof window !== 'undefined') {
+    (pdfjsLib as any).GlobalWorkerOptions.workerSrc =
+      `https://unpkg.com/pdfjs-dist@${pdfjsLib.version || '4.10.38'}/build/pdf.worker.min.mjs`;
+  }
+} catch (e) {}
 
 const CATEGORIES: { key: 'All' | DocumentCategory; label: string }[] = [
   { key: 'All', label: 'All Files' },
@@ -70,17 +80,78 @@ export const ReportManualDesignView: React.FC = () => {
   const [previewState, setPreviewState] = useState<{
     doc: ProjectDocument;
     blobUrl: string;
+    bytes: Uint8Array | null;
     isImage: boolean;
   } | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
+  const [pdfZoom, setPdfZoom] = useState(1.25);
+  const [pdfPageCount, setPdfPageCount] = useState(0);
+  const [pdfRenderError, setPdfRenderError] = useState(false);
+  const [isRenderingPdf, setIsRenderingPdf] = useState(false);
+  const pdfCanvasContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return () => {
-      if (previewState?.blobUrl) {
+      if (previewState?.blobUrl && previewState.blobUrl.startsWith('blob:')) {
         URL.revokeObjectURL(previewState.blobUrl);
       }
     };
   }, [previewState]);
+
+  // Render PDF pages to canvas via pdfjs-dist for reliable same-tab viewing across all browsers
+  useEffect(() => {
+    if (!previewState || previewState.isImage || !previewState.bytes) return;
+    let cancelled = false;
+    const container = pdfCanvasContainerRef.current;
+    if (!container) return;
+
+    const renderPdf = async () => {
+      setIsRenderingPdf(true);
+      setPdfRenderError(false);
+      container.innerHTML = '';
+      try {
+        const loadingTask = pdfjsLib.getDocument({ data: previewState.bytes!.slice() });
+        const pdf = await loadingTask.promise;
+        if (cancelled) return;
+        setPdfPageCount(pdf.numPages);
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          if (cancelled) return;
+          const page = await pdf.getPage(pageNum);
+          const viewport = page.getViewport({ scale: pdfZoom });
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'mb-4 shadow-xl rounded-lg overflow-hidden bg-white border border-slate-700/60';
+
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.floor(viewport.width * dpr);
+          canvas.height = Math.floor(viewport.height * dpr);
+          canvas.style.width = `${Math.floor(viewport.width)}px`;
+          canvas.style.height = `${Math.floor(viewport.height)}px`;
+          canvas.style.display = 'block';
+
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            await page.render({ canvasContext: ctx, viewport, canvas } as any).promise;
+          }
+          wrapper.appendChild(canvas);
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        console.warn('PDF.js canvas render failed, falling back to iframe:', err);
+        if (!cancelled) setPdfRenderError(true);
+      } finally {
+        if (!cancelled) setIsRenderingPdf(false);
+      }
+    };
+
+    renderPdf();
+    return () => {
+      cancelled = true;
+    };
+  }, [previewState, pdfZoom]);
 
   const counts = useMemo(() => {
     return {
@@ -151,9 +222,12 @@ export const ReportManualDesignView: React.FC = () => {
     showToast(`Downloaded "${doc.fileName}"`, 'success');
   };
 
-  const dataUrlToBlobUrl = (dataUrl: string, fallbackType: string): string => {
+  const dataUrlToBytesAndBlobUrl = (
+    dataUrl: string,
+    fallbackType: string
+  ): { bytes: Uint8Array | null; blobUrl: string } => {
     const parts = dataUrl.split(',');
-    if (parts.length < 2) return dataUrl;
+    if (parts.length < 2) return { bytes: null, blobUrl: dataUrl };
     const mimeMatch = parts[0].match(/:(.*?);/);
     const mime = mimeMatch ? mimeMatch[1] : fallbackType || 'application/pdf';
     const bstr = atob(parts[1]);
@@ -163,7 +237,7 @@ export const ReportManualDesignView: React.FC = () => {
       u8arr[n] = bstr.charCodeAt(n);
     }
     const blob = new Blob([u8arr], { type: mime });
-    return URL.createObjectURL(blob);
+    return { bytes: u8arr, blobUrl: URL.createObjectURL(blob) };
   };
 
   const closePreview = () => {
@@ -172,6 +246,8 @@ export const ReportManualDesignView: React.FC = () => {
     }
     setPreviewState(null);
     setIsMaximized(false);
+    setPdfPageCount(0);
+    setPdfRenderError(false);
   };
 
   const handlePreview = async (doc: ProjectDocument) => {
@@ -187,9 +263,12 @@ export const ReportManualDesignView: React.FC = () => {
     }
     const ext = getFileExtension(doc.fileName);
     const isImage = ['PNG', 'JPG', 'JPEG', 'WEBP', 'GIF', 'SVG'].includes(ext);
-    const blobUrl = dataUrlToBlobUrl(dataUrl, isImage ? doc.fileType : 'application/pdf');
+    const { bytes, blobUrl } = dataUrlToBytesAndBlobUrl(dataUrl, isImage ? doc.fileType : 'application/pdf');
     setIsMaximized(false);
-    setPreviewState({ doc, blobUrl, isImage });
+    setPdfZoom(1.2);
+    setPdfPageCount(0);
+    setPdfRenderError(false);
+    setPreviewState({ doc, blobUrl, bytes, isImage });
   };
 
   const handleRemove = async (doc: ProjectDocument) => {
@@ -599,12 +678,33 @@ export const ReportManualDesignView: React.FC = () => {
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-white truncate">{previewState.doc.title}</div>
                   <div className="text-[10.5px] font-mono text-slate-400 truncate">
-                    {previewState.doc.fileName} • Drag bottom-right corner to resize
+                    {previewState.doc.fileName}
+                    {!previewState.isImage && pdfPageCount > 0 ? ` • ${pdfPageCount} page${pdfPageCount > 1 ? 's' : ''}` : ''}
+                    {' • Drag bottom-right corner to resize'}
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
+                {!previewState.isImage && !pdfRenderError && (
+                  <div className="flex items-center gap-1 mr-1 bg-slate-950 border border-slate-800 rounded-lg px-1.5 py-0.5 text-[11px] font-mono text-slate-200">
+                    <button
+                      onClick={() => setPdfZoom(z => Math.max(0.5, Number((z - 0.2).toFixed(2))))}
+                      className="p-1 hover:text-amber-300"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="px-1">{Math.round(pdfZoom * 100)}%</span>
+                    <button
+                      onClick={() => setPdfZoom(z => Math.min(2.5, Number((z + 0.2).toFixed(2))))}
+                      className="p-1 hover:text-amber-300"
+                      title="Zoom In"
+                    >
+                      <ZoomIn className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
                 <button
                   onClick={() => handleDownload(previewState.doc)}
                   className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-bold border border-emerald-500/30"
@@ -631,19 +731,26 @@ export const ReportManualDesignView: React.FC = () => {
             </div>
 
             {/* Viewer Content */}
-            <div className="flex-1 min-h-0 bg-slate-900/90 flex items-center justify-center overflow-auto">
+            <div className="flex-1 min-h-0 bg-slate-900/90 overflow-auto p-3 flex flex-col items-center">
               {previewState.isImage ? (
                 <img
                   src={previewState.blobUrl}
                   alt={previewState.doc.title}
-                  className="max-w-full max-h-full object-contain p-2"
+                  className="max-w-full max-h-full object-contain m-auto"
                 />
-              ) : (
+              ) : pdfRenderError ? (
                 <iframe
                   src={previewState.blobUrl}
                   title={previewState.doc.title}
-                  className="w-full h-full border-0"
+                  className="w-full h-full border-0 min-h-[400px]"
                 />
+              ) : (
+                <>
+                  {isRenderingPdf && (
+                    <div className="text-xs text-amber-300 font-semibold py-4">Rendering PDF pages...</div>
+                  )}
+                  <div ref={pdfCanvasContainerRef} className="flex flex-col items-center w-full" />
+                </>
               )}
             </div>
           </div>
