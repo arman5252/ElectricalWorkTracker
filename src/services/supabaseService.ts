@@ -765,12 +765,15 @@ export async function fetchDocumentDataUrlFromSupabase(doc: ProjectDocument): Pr
     }
   }
 
-  if (doc.storageType === 'supabase_row' && doc.storagePath) {
+  const rowIdsToTry = [doc.storagePath, `__DOC_FILE_${doc.id}`].filter(
+    (v, i, arr): v is string => Boolean(v) && v.startsWith('__DOC_') && arr.indexOf(v) === i
+  );
+  for (const rowId of rowIdsToTry) {
     try {
       const { data, error } = await client
         .from('cables')
         .select('description')
-        .eq('id', doc.storagePath)
+        .eq('id', rowId)
         .maybeSingle();
       if (!error && data?.description) {
         return data.description;

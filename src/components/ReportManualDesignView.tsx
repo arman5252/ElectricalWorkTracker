@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { useApp } from '../context/AppContext';
 import { DocumentCategory, ProjectDocument } from '../types';
 import { exportTableReportPdf } from '../utils/pdfExport';
@@ -24,9 +25,8 @@ import {
 } from 'lucide-react';
 
 try {
-  if (typeof window !== 'undefined') {
-    (pdfjsLib as any).GlobalWorkerOptions.workerSrc =
-      `https://unpkg.com/pdfjs-dist@${pdfjsLib.version || '4.10.38'}/build/pdf.worker.min.mjs`;
+  if (typeof window !== 'undefined' && pdfWorkerUrl) {
+    (pdfjsLib as any).GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
   }
 } catch (e) {}
 
@@ -84,11 +84,47 @@ export const ReportManualDesignView: React.FC = () => {
     isImage: boolean;
   } | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
+  const [modalSize, setModalSize] = useState<{ width: number; height: number }>(() => ({
+    width: typeof window !== 'undefined' ? Math.min(960, Math.floor(window.innerWidth * 0.9)) : 920,
+    height: typeof window !== 'undefined' ? Math.floor(window.innerHeight * 0.82) : 640
+  }));
   const [pdfZoom, setPdfZoom] = useState(1.25);
   const [pdfPageCount, setPdfPageCount] = useState(0);
   const [pdfRenderError, setPdfRenderError] = useState(false);
   const [isRenderingPdf, setIsRenderingPdf] = useState(false);
   const pdfCanvasContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!previewState) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closePreview();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [previewState]);
+
+  const startResizeDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startW = modalSize.width;
+    const startH = modalSize.height;
+
+    const onMove = (ev: PointerEvent) => {
+      const nextW = Math.max(340, Math.min(window.innerWidth * 0.96, startW + (ev.clientX - startX)));
+      const nextH = Math.max(280, Math.min(window.innerHeight * 0.94, startH + (ev.clientY - startY)));
+      setModalSize({ width: Math.round(nextW), height: Math.round(nextH) });
+    };
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
 
   useEffect(() => {
     return () => {
@@ -222,22 +258,34 @@ export const ReportManualDesignView: React.FC = () => {
     showToast(`Downloaded "${doc.fileName}"`, 'success');
   };
 
-  const dataUrlToBytesAndBlobUrl = (
+  const dataUrlToBytesAndBlobUrl = async (
     dataUrl: string,
     fallbackType: string
-  ): { bytes: Uint8Array | null; blobUrl: string } => {
-    const parts = dataUrl.split(',');
-    if (parts.length < 2) return { bytes: null, blobUrl: dataUrl };
-    const mimeMatch = parts[0].match(/:(.*?);/);
-    const mime = mimeMatch ? mimeMatch[1] : fallbackType || 'application/pdf';
-    const bstr = atob(parts[1]);
-    let n = bstr.length;
-    const u8arr = new Uint8Array(n);
-    while (n--) {
-      u8arr[n] = bstr.charCodeAt(n);
+  ): Promise<{ bytes: Uint8Array | null; blobUrl: string }> => {
+    try {
+      const parts = dataUrl.split(',');
+      if (parts.length >= 2 && parts[0].includes('base64')) {
+        const mimeMatch = parts[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : fallbackType || 'application/pdf';
+        const cleanB64 = parts[1].replace(/\s+/g, '');
+        const bstr = atob(cleanB64);
+        let n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        while (n--) {
+          u8arr[n] = bstr.charCodeAt(n);
+        }
+        const blob = new Blob([u8arr], { type: mime });
+        return { bytes: u8arr, blobUrl: URL.createObjectURL(blob) };
+      }
+      const res = await fetch(dataUrl);
+      const buf = await res.arrayBuffer();
+      const u8arr = new Uint8Array(buf);
+      const blob = new Blob([u8arr], { type: fallbackType || 'application/pdf' });
+      return { bytes: u8arr, blobUrl: URL.createObjectURL(blob) };
+    } catch (e) {
+      console.warn('dataUrlToBytesAndBlobUrl fallback:', e);
+      return { bytes: null, blobUrl: dataUrl };
     }
-    const blob = new Blob([u8arr], { type: mime });
-    return { bytes: u8arr, blobUrl: URL.createObjectURL(blob) };
   };
 
   const closePreview = () => {
@@ -263,7 +311,7 @@ export const ReportManualDesignView: React.FC = () => {
     }
     const ext = getFileExtension(doc.fileName);
     const isImage = ['PNG', 'JPG', 'JPEG', 'WEBP', 'GIF', 'SVG'].includes(ext);
-    const { bytes, blobUrl } = dataUrlToBytesAndBlobUrl(dataUrl, isImage ? doc.fileType : 'application/pdf');
+    const { bytes, blobUrl } = await dataUrlToBytesAndBlobUrl(dataUrl, isImage ? doc.fileType : 'application/pdf');
     setIsMaximized(false);
     setPdfZoom(1.2);
     setPdfPageCount(0);
@@ -606,7 +654,7 @@ export const ReportManualDesignView: React.FC = () => {
                             onClick={() => handlePreview(doc)}
                             disabled={busyDocId === doc.id}
                             className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold border border-slate-700 transition-all"
-                            title="Preview in new tab"
+                            title="View in resizable window"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>View</span>
@@ -659,17 +707,15 @@ export const ReportManualDesignView: React.FC = () => {
               isMaximized
                 ? { width: '96vw', height: '92vh' }
                 : {
-                    resize: 'both',
-                    overflow: 'hidden',
-                    width: '920px',
-                    height: '80vh',
+                    width: `${modalSize.width}px`,
+                    height: `${modalSize.height}px`,
                     minWidth: '340px',
-                    minHeight: '300px',
+                    minHeight: '280px',
                     maxWidth: '96vw',
-                    maxHeight: '92vh'
+                    maxHeight: '94vh'
                   }
             }
-            className="glass-card rounded-2xl border border-slate-700/80 shadow-2xl flex flex-col bg-slate-950"
+            className="relative glass-card rounded-2xl border border-slate-700/80 shadow-2xl flex flex-col bg-slate-950 overflow-hidden"
           >
             {/* Viewer Header */}
             <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-800 bg-slate-900/90 shrink-0">
@@ -753,6 +799,19 @@ export const ReportManualDesignView: React.FC = () => {
                 </>
               )}
             </div>
+
+            {/* Drag-to-resize grip in bottom-right corner */}
+            {!isMaximized && (
+              <div
+                onPointerDown={startResizeDrag}
+                title="Drag to resize window"
+                className="absolute bottom-1 right-1 w-5 h-5 cursor-nwse-resize flex items-end justify-end p-1 text-slate-400 hover:text-amber-400 select-none z-10"
+              >
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M11 1L1 11M11 5L5 11M11 9L9 11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
+              </div>
+            )}
           </div>
         </div>
       )}
