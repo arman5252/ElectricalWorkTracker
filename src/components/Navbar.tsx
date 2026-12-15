@@ -81,7 +81,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
         </div>
 
         {/* View Switcher Tabs */}
-        <div className="flex flex-wrap items-center gap-0.5 bg-slate-950/90 border border-slate-800 rounded-xl p-1 text-xs">
+        <div className="flex flex-wrap items-center gap-0.5 bg-slate-950/90 border border-slate-800 rounded-xl p-1 text-xs max-w-full min-w-0">
           <button
             onClick={() => setActiveView('schedule')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${

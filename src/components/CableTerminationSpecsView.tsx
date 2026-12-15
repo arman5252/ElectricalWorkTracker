@@ -418,7 +418,7 @@ export const CableTerminationSpecsView: React.FC = () => {
 
         <div className="flex items-center gap-2 flex-wrap">
           <span className="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400 font-mono text-[11px]">
-            Showing <strong className="text-amber-300">{filteredSpecs.length}</strong> / {ALL_TERMINATION_SPECS.length}
+            Showing <strong className="text-amber-300">{filteredSpecs.length}</strong> / {terminationSpecs.length}
           </span>
           <select
             value={cableTypeFilter}
