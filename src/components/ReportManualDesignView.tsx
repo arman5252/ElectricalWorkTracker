@@ -157,10 +157,27 @@ export const ReportManualDesignView: React.FC = () => {
       setIsPanning(false);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   };
+
+  // Ctrl + Mouse Wheel zoom inside PDF viewer
+  useEffect(() => {
+    const el = pdfScrollContainerRef.current;
+    if (!el || !previewState || previewState.isImage) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const step = e.deltaY < 0 ? 0.15 : -0.15;
+      setPdfZoom(z => Math.min(3.0, Math.max(0.4, Number((z + step).toFixed(2)))));
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [previewState]);
 
   useEffect(() => {
     return () => {
@@ -830,7 +847,7 @@ export const ReportManualDesignView: React.FC = () => {
             <div
               ref={pdfScrollContainerRef}
               onPointerDown={startPanDrag}
-              className={`flex-1 min-h-0 bg-slate-900/90 overflow-auto p-3 flex flex-col items-center ${
+              className={`flex-1 min-h-0 bg-slate-900/90 overflow-auto p-3 ${
                 isPanMode
                   ? isPanning
                     ? 'cursor-grabbing select-none'
@@ -839,11 +856,13 @@ export const ReportManualDesignView: React.FC = () => {
               }`}
             >
               {previewState.isImage ? (
-                <img
-                  src={previewState.blobUrl}
-                  alt={previewState.doc.title}
-                  className="max-w-full max-h-full object-contain m-auto"
-                />
+                <div className="w-full h-full flex items-center justify-center">
+                  <img
+                    src={previewState.blobUrl}
+                    alt={previewState.doc.title}
+                    className="max-w-full max-h-full object-contain"
+                  />
+                </div>
               ) : pdfRenderError ? (
                 <iframe
                   src={previewState.blobUrl}
@@ -853,9 +872,9 @@ export const ReportManualDesignView: React.FC = () => {
               ) : (
                 <>
                   {isRenderingPdf && (
-                    <div className="text-xs text-amber-300 font-semibold py-4">Rendering PDF pages...</div>
+                    <div className="text-xs text-amber-300 font-semibold py-4 text-center">Rendering PDF pages...</div>
                   )}
-                  <div ref={pdfCanvasContainerRef} className="flex flex-col items-center w-full" />
+                  <div ref={pdfCanvasContainerRef} className="w-max min-w-full flex flex-col items-center mx-auto" />
                 </>
               )}
             </div>
