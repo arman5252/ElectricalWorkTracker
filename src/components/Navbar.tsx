@@ -40,12 +40,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
   const pendingTasksCount = workAssignments.filter(a => a.status !== 'Completed').length;
 
   return (
-    <header className="sticky top-0 z-30 glass-panel border-b border-slate-800/80 px-4 lg:px-6 py-2.5 shadow-xl">
+    <header className="sticky top-0 z-30 glass-panel border-b border-slate-700/40 px-4 lg:px-6 py-3 shadow-2xl">
       <div className="flex flex-wrap items-center justify-between gap-3 max-w-[1920px] mx-auto w-full">
         
         {/* Brand & Supabase DB Indicator */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 shadow-lg shadow-amber-500/20 ring-1 ring-amber-400/40 shrink-0">
+          <div className="flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-500 text-slate-950 shadow-lg shadow-amber-500/25 ring-1 ring-amber-300/50 shrink-0">
             <Zap className="w-5 h-5 fill-slate-950 stroke-slate-950" />
           </div>
 
@@ -82,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
         </div>
 
         {/* View Switcher Tabs */}
-        <div className="flex flex-wrap items-center gap-0.5 bg-slate-950/90 border border-slate-800 rounded-xl p-1 text-xs max-w-full min-w-0">
+        <div className="flex flex-wrap items-center gap-1 bg-slate-950/75 border border-slate-700/50 rounded-2xl p-1 text-xs max-w-full min-w-0 shadow-inner">
           <button
             onClick={() => setActiveView('schedule')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
