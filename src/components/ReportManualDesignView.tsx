@@ -1014,7 +1014,7 @@ export const ReportManualDesignView: React.FC = () => {
       {/* Same-Tab Resizable PDF / Image Viewer Window (Full-screen on Mobile) */}
       {previewState && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm sm:p-5"
+          className="pdf-viewer-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm sm:p-5"
           onClick={closePreview}
         >
           <div

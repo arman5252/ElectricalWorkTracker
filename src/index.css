@@ -3,14 +3,15 @@
 @layer base {
   :root {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    background-color: #050814;
+    background-color: #f3eef0;
+    color: #1c1317;
   }
 
   code, pre, .font-mono {
@@ -20,42 +21,35 @@
   button, select, input, textarea {
     transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 120ms ease, color 160ms ease;
   }
-
-  select option {
-    background-color: #090e1a;
-    color: #e2e8f0;
-  }
 }
 
-/* Modern dark ambient mesh + subtle engineering micro-grid */
+/* Warm Pearl / Soft Blush Bento Canvas */
 .engineering-grid {
-  background-color: #050814;
-  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+  background-color: #f3eef0;
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245, 158, 11, 0.08), transparent 70%),
-    radial-gradient(ellipse 60% 45% at 90% 15%, rgba(56, 189, 248, 0.05), transparent 70%),
-    linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+    radial-gradient(ellipse 85% 55% at 20% -5%, rgba(136, 27, 68, 0.12), transparent 65%),
+    radial-gradient(ellipse 70% 50% at 88% 12%, rgba(180, 62, 102, 0.10), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(122, 27, 65, 0.06), transparent 70%);
   background-attachment: fixed;
 }
 
 /* Sleek custom scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(5, 8, 20, 0.8);
+  background: rgba(243, 238, 240, 0.9);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(71, 85, 105, 0.65);
+  background: rgba(136, 27, 68, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.9);
+  background: rgba(136, 27, 68, 0.48);
 }
 
 /* Custom scrollbar utility for inner modal/table boxes */
@@ -67,58 +61,218 @@
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(71, 85, 105, 0.65);
+  background: rgba(136, 27, 68, 0.28);
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.8);
+  background: rgba(136, 27, 68, 0.48);
 }
 
-/* Modern elevated glassmorphic surfaces with crisp inner highlight */
+/* Top Deep Burgundy / Plum Hero Header */
 .glass-panel {
-  background: linear-gradient(180deg, rgba(11, 17, 32, 0.88) 0%, rgba(7, 11, 22, 0.92) 100%);
+  background: linear-gradient(125deg, #3b0d20 0%, #6b1638 52%, #8a1f4a 100%);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border-color: rgba(148, 163, 184, 0.14);
+  border-color: rgba(255, 255, 255, 0.14);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 8px 32px -4px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 32px -8px rgba(59, 13, 32, 0.38);
 }
 
+header.glass-panel .bg-slate-950\/90,
+header.glass-panel .bg-slate-950\/75 {
+  background-color: rgba(26, 6, 14, 0.35) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+header.glass-panel .bg-amber-500 {
+  background-color: #ffffff !important;
+  color: #4b1228 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18) !important;
+}
+
+header.glass-panel .bg-amber-500 * {
+  color: #4b1228 !important;
+}
+
+/* Frosted White / Pearl Bento Cards */
 .glass-card {
-  background: linear-gradient(155deg, rgba(15, 23, 42, 0.88) 0%, rgba(10, 15, 30, 0.94) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 246, 248, 0.92) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(122, 27, 65, 0.11);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 12px 30px -8px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 28px -10px rgba(59, 13, 32, 0.10),
+    0 2px 6px -1px rgba(59, 13, 32, 0.04);
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .glass-card:hover {
-  border-color: rgba(148, 163, 184, 0.25);
+  border-color: rgba(136, 27, 68, 0.24);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 16px 36px -8px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 16px 36px -10px rgba(59, 13, 32, 0.15);
 }
 
-/* Glowing accent effects */
-.glow-amber {
-  box-shadow: 0 0 24px -4px rgba(245, 158, 11, 0.3);
+/* ============================================================================
+   Pearl & Burgundy Bento Theme Mapping for Main Content & Dialogs
+   (Preserves dark styling inside .glass-panel Navbar and .pdf-viewer-overlay)
+   ============================================================================ */
+main .glass-card,
+.fixed.inset-0:not(.pdf-viewer-overlay) .glass-card,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-900 {
+  color: #1c1317;
 }
 
-.glow-emerald {
-  box-shadow: 0 0 24px -4px rgba(16, 185, 129, 0.3);
+/* Light surfaces inside main content & non-PDF modals */
+main .bg-slate-950,
+main .bg-slate-950\/90,
+main .bg-slate-950\/80,
+main .bg-slate-950\/70,
+main .bg-slate-950\/60,
+main .bg-slate-900,
+main .bg-slate-900\/90,
+main .bg-slate-900\/80,
+main .bg-slate-900\/70,
+main .bg-slate-900\/50,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-950,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-950\/80,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-950\/70,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-900 {
+  background-color: #faf6f8 !important;
+  color: #1c1317 !important;
 }
 
-.glow-cyan {
-  box-shadow: 0 0 24px -4px rgba(6, 182, 212, 0.3);
+main .bg-slate-800,
+main .bg-slate-800\/80,
+main .bg-slate-800\/60,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-800 {
+  background-color: #efe7ea !important;
+  color: #2c1c23 !important;
+}
+
+/* Borders inside main content */
+main .border-slate-800,
+main .border-slate-800\/80,
+main .border-slate-800\/70,
+main .border-slate-700,
+main .border-slate-700\/80,
+.fixed.inset-0:not(.pdf-viewer-overlay) .border-slate-800,
+.fixed.inset-0:not(.pdf-viewer-overlay) .border-slate-700 {
+  border-color: rgba(122, 27, 65, 0.14) !important;
+}
+
+main .divide-slate-800\/70 > :not(:last-child),
+main .divide-slate-800\/60 > :not(:last-child),
+main .divide-slate-800 > :not(:last-child) {
+  border-color: rgba(122, 27, 65, 0.09) !important;
+}
+
+/* Typography ink inside main content */
+main .text-white,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-white {
+  color: #181014 !important;
+}
+
+/* Keep white text on solid dark/colored action buttons */
+main button.bg-rose-600\/90,
+main button.bg-emerald-600,
+main button.bg-emerald-600 *,
+main button.bg-rose-600\/90 *,
+.fixed.inset-0:not(.pdf-viewer-overlay) button.bg-emerald-600,
+.fixed.inset-0:not(.pdf-viewer-overlay) button.bg-emerald-600 * {
+  color: #ffffff !important;
+}
+
+main .text-slate-100,
+main .text-slate-200,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-slate-100,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-slate-200 {
+  color: #24181e !important;
+}
+
+main .text-slate-300,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-slate-300 {
+  color: #423139 !important;
+}
+
+main .text-slate-400,
+main .text-slate-500,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-slate-400,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-slate-500 {
+  color: #705e66 !important;
+}
+
+/* Burgundy & Wine Accent Mapping */
+main .text-amber-300,
+main .text-amber-400,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-amber-300,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-amber-400 {
+  color: #881b44 !important;
+}
+
+main .bg-amber-500,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-amber-500 {
+  background-color: #7c1d42 !important;
+  color: #ffffff !important;
+}
+
+main .bg-amber-500 *,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-amber-500 * {
+  color: #ffffff !important;
+}
+
+main .bg-gradient-to-r.from-amber-500.to-yellow-500,
+main .bg-gradient-to-tr.from-amber-500.to-yellow-400 {
+  background: linear-gradient(135deg, #2b121b 0%, #6b1638 100%) !important;
+  color: #ffffff !important;
+}
+
+main .bg-gradient-to-r.from-amber-500.to-yellow-500 *,
+main .bg-gradient-to-tr.from-amber-500.to-yellow-400 * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+/* Readable semantic status colors on light cards */
+main .text-emerald-300,
+main .text-emerald-400 {
+  color: #047857 !important;
+}
+
+main .text-sky-300,
+main .text-sky-400,
+main .text-cyan-300 {
+  color: #0369a1 !important;
+}
+
+main .text-rose-300,
+main .text-rose-400 {
+  color: #be123c !important;
+}
+
+main .text-purple-300,
+main .text-purple-400 {
+  color: #7e22ce !important;
 }
 
 /* Table row highlight on hover */
 .table-row-hover:hover td {
-  background-color: rgba(30, 41, 59, 0.45) !important;
+  background-color: rgba(136, 27, 68, 0.05) !important;
+}
+
+/* Glowing accent effects */
+.glow-amber {
+  box-shadow: 0 0 24px -4px rgba(136, 27, 68, 0.25);
+}
+
+.glow-emerald {
+  box-shadow: 0 0 24px -4px rgba(16, 185, 129, 0.25);
+}
+
+.glow-cyan {
+  box-shadow: 0 0 24px -4px rgba(6, 182, 212, 0.25);
 }
 
 /* Print styles */

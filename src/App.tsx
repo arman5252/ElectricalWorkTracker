@@ -32,7 +32,7 @@ export const App: React.FC = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col font-sans selection:bg-amber-500/30 selection:text-amber-200 engineering-grid">
+    <div className="min-h-screen flex flex-col font-sans text-[#1c1317] selection:bg-[#881b44]/20 selection:text-[#5c112d] engineering-grid">
       {/* Top Navbar */}
       <Navbar onOpenSettings={() => setIsSettingsOpen(true)} />
 
