@@ -105,7 +105,7 @@ export const ScheduleStats: React.FC = () => {
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+      <div className="stats-3d-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 text-xs">
         
         {/* Phase 1: Cable Laying */}
         <div 
