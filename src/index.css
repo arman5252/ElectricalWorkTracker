@@ -84,24 +84,30 @@
 
 header.glass-panel .bg-slate-950\/90,
 header.glass-panel .bg-slate-950\/75 {
-  background-color: rgba(22, 4, 12, 0.34) !important;
+  background-color: rgba(22, 4, 12, 0.36) !important;
   border-color: rgba(255, 255, 255, 0.18) !important;
 }
 
 header.glass-panel .bg-slate-900,
-header.glass-panel .bg-slate-800 {
-  background-color: rgba(255, 255, 255, 0.11) !important;
-  border-color: rgba(255, 255, 255, 0.20) !important;
+header.glass-panel .bg-slate-800,
+header.glass-panel .bg-slate-800\/90 {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
   color: #fff5f8 !important;
 }
 
 header.glass-panel .bg-slate-900:hover,
-header.glass-panel .bg-slate-800:hover {
-  background-color: rgba(255, 255, 255, 0.20) !important;
+header.glass-panel .bg-slate-800:hover,
+header.glass-panel .bg-slate-800\/90:hover {
+  background-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+header.glass-panel .border-slate-800 {
+  border-color: rgba(255, 255, 255, 0.20) !important;
 }
 
 header.glass-panel .text-slate-400 {
-  color: rgba(255, 228, 236, 0.80) !important;
+  color: rgba(255, 228, 236, 0.85) !important;
 }
 
 header.glass-panel .text-slate-300,
@@ -126,7 +132,7 @@ header.glass-panel .bg-amber-500 * {
 
 header.glass-panel .bg-gradient-to-br.from-amber-400,
 header.glass-panel .bg-gradient-to-r.from-amber-500 {
-  background: rgba(255, 255, 255, 0.94) !important;
+  background: rgba(255, 255, 255, 0.95) !important;
   color: #4b1228 !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18) !important;
 }
@@ -183,9 +189,11 @@ main .bg-slate-900\/80,
 main .bg-slate-900\/70,
 main .bg-slate-900\/50,
 .fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-950,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-950\/90,
 .fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-950\/80,
 .fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-950\/70,
-.fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-900 {
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-900,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-900\/90 {
   background-color: #faf7f8 !important;
   color: #1c1317 !important;
 }
@@ -206,14 +214,15 @@ main .bg-slate-800\/60,
   color: #2c1c23 !important;
 }
 
-/* Crisp form inputs & selects */
+/* Crisp form inputs & non-status selects */
 main input[type="text"],
 main input[type="date"],
 main input[type="number"],
-main select,
+main input[type="password"],
+main select:not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-amber-"]):not([class*="bg-sky-"]),
 main textarea,
 .fixed.inset-0:not(.pdf-viewer-overlay) input,
-.fixed.inset-0:not(.pdf-viewer-overlay) select,
+.fixed.inset-0:not(.pdf-viewer-overlay) select:not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-amber-"]):not([class*="bg-sky-"]),
 .fixed.inset-0:not(.pdf-viewer-overlay) textarea {
   background-color: #ffffff !important;
   color: #1c1317 !important;
@@ -254,16 +263,6 @@ main .text-white,
   color: #181014 !important;
 }
 
-/* Keep white text on solid dark/colored action buttons */
-main button.bg-rose-600\/90,
-main button.bg-emerald-600,
-main button.bg-emerald-600 *,
-main button.bg-rose-600\/90 *,
-.fixed.inset-0:not(.pdf-viewer-overlay) button.bg-emerald-600,
-.fixed.inset-0:not(.pdf-viewer-overlay) button.bg-emerald-600 * {
-  color: #ffffff !important;
-}
-
 main .text-slate-100,
 main .text-slate-200,
 .fixed.inset-0:not(.pdf-viewer-overlay) .text-slate-100,
@@ -296,13 +295,13 @@ main .bg-amber-500\/10,
 main .bg-amber-500\/15,
 main .bg-amber-500\/20,
 main .bg-amber-500\/5 {
-  background-color: rgba(136, 27, 68, 0.08) !important;
+  background-color: rgba(136, 27, 68, 0.09) !important;
 }
 
 main .border-amber-500\/25,
 main .border-amber-500\/30,
 main .border-amber-500\/40 {
-  border-color: rgba(136, 27, 68, 0.24) !important;
+  border-color: rgba(136, 27, 68, 0.25) !important;
 }
 
 main .bg-amber-500,
@@ -316,38 +315,90 @@ main .bg-amber-500 *,
   color: #ffffff !important;
 }
 
+main .bg-amber-500 [class*="bg-slate-950"] {
+  background-color: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+
 main .bg-gradient-to-r.from-amber-500.to-yellow-500,
-main .bg-gradient-to-tr.from-amber-500.to-yellow-400 {
+main .bg-gradient-to-tr.from-amber-500.to-yellow-400,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-gradient-to-r.from-amber-500.to-yellow-500,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-gradient-to-tr.from-amber-500.to-yellow-400 {
   background: linear-gradient(135deg, #2b121b 0%, #6b1638 100%) !important;
   color: #ffffff !important;
   box-shadow: 0 6px 16px -4px rgba(59, 13, 32, 0.35) !important;
 }
 
 main .bg-gradient-to-r.from-amber-500.to-yellow-500 *,
-main .bg-gradient-to-tr.from-amber-500.to-yellow-400 * {
+main .bg-gradient-to-tr.from-amber-500.to-yellow-400 *,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-gradient-to-r.from-amber-500.to-yellow-500 *,
+.fixed.inset-0:not(.pdf-viewer-overlay) .bg-gradient-to-tr.from-amber-500.to-yellow-400 * {
   color: #ffffff !important;
   stroke: #ffffff !important;
 }
 
+/* Preserve crisp white text on ALL solid colored buttons */
+main button[class*="bg-emerald-6"],
+main button[class*="bg-rose-6"],
+main button[class*="bg-sky-6"],
+main button[class*="bg-indigo-6"],
+main button[class*="bg-purple-6"],
+main button[class*="bg-amber-6"],
+main button.bg-slate-700,
+.fixed.inset-0:not(.pdf-viewer-overlay) button[class*="bg-emerald-6"],
+.fixed.inset-0:not(.pdf-viewer-overlay) button[class*="bg-rose-6"],
+.fixed.inset-0:not(.pdf-viewer-overlay) button[class*="bg-sky-6"],
+.fixed.inset-0:not(.pdf-viewer-overlay) button[class*="bg-indigo-6"],
+.fixed.inset-0:not(.pdf-viewer-overlay) button[class*="bg-purple-6"],
+.fixed.inset-0:not(.pdf-viewer-overlay) button[class*="bg-amber-6"],
+.fixed.inset-0:not(.pdf-viewer-overlay) button.bg-slate-700 {
+  color: #ffffff !important;
+}
+
+main button[class*="bg-emerald-6"] *,
+main button[class*="bg-rose-6"] *,
+main button[class*="bg-sky-6"] *,
+main button[class*="bg-indigo-6"] *,
+main button[class*="bg-purple-6"] *,
+main button[class*="bg-amber-6"] *,
+main button.bg-slate-700 *,
+.fixed.inset-0:not(.pdf-viewer-overlay) button[class*="bg-emerald-6"] *,
+.fixed.inset-0:not(.pdf-viewer-overlay) button[class*="bg-rose-6"] *,
+.fixed.inset-0:not(.pdf-viewer-overlay) button[class*="bg-sky-6"] *,
+.fixed.inset-0:not(.pdf-viewer-overlay) button[class*="bg-indigo-6"] *,
+.fixed.inset-0:not(.pdf-viewer-overlay) button[class*="bg-purple-6"] *,
+.fixed.inset-0:not(.pdf-viewer-overlay) button[class*="bg-amber-6"] *,
+.fixed.inset-0:not(.pdf-viewer-overlay) button.bg-slate-700 * {
+  color: #ffffff !important;
+}
+
 /* Readable semantic status colors on light cards */
 main .text-emerald-300,
-main .text-emerald-400 {
+main .text-emerald-400,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-emerald-300,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-emerald-400 {
   color: #047857 !important;
 }
 
 main .text-sky-300,
 main .text-sky-400,
-main .text-cyan-300 {
+main .text-cyan-300,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-sky-300,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-sky-400 {
   color: #0369a1 !important;
 }
 
 main .text-rose-300,
-main .text-rose-400 {
+main .text-rose-400,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-rose-300,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-rose-400 {
   color: #be123c !important;
 }
 
 main .text-purple-300,
-main .text-purple-400 {
+main .text-purple-400,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-purple-300,
+.fixed.inset-0:not(.pdf-viewer-overlay) .text-purple-400 {
   color: #7e22ce !important;
 }
 
