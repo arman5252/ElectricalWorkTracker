@@ -16,6 +16,7 @@
 
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
   }
 
   button, select, input, textarea {
@@ -27,9 +28,9 @@
 .engineering-grid {
   background-color: #f3eef0;
   background-image:
-    radial-gradient(ellipse 85% 55% at 20% -5%, rgba(136, 27, 68, 0.12), transparent 65%),
-    radial-gradient(ellipse 70% 50% at 88% 12%, rgba(180, 62, 102, 0.10), transparent 65%),
-    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(122, 27, 65, 0.06), transparent 70%);
+    radial-gradient(ellipse 85% 55% at 18% -5%, rgba(136, 27, 68, 0.13), transparent 65%),
+    radial-gradient(ellipse 70% 50% at 88% 10%, rgba(180, 62, 102, 0.10), transparent 65%),
+    radial-gradient(ellipse 65% 50% at 50% 100%, rgba(122, 27, 65, 0.07), transparent 70%);
   background-attachment: fixed;
 }
 
@@ -44,12 +45,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(136, 27, 68, 0.28);
+  background: rgba(136, 27, 68, 0.26);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(136, 27, 68, 0.48);
+  background: rgba(136, 27, 68, 0.45);
 }
 
 /* Custom scrollbar utility for inner modal/table boxes */
@@ -61,58 +62,103 @@
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(136, 27, 68, 0.28);
+  background: rgba(136, 27, 68, 0.26);
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(136, 27, 68, 0.48);
+  background: rgba(136, 27, 68, 0.45);
 }
 
-/* Top Deep Burgundy / Plum Hero Header */
+/* ============================================================================
+   Top Deep Burgundy / Plum Hero Header (Navbar)
+   ============================================================================ */
 .glass-panel {
-  background: linear-gradient(125deg, #3b0d20 0%, #6b1638 52%, #8a1f4a 100%);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: linear-gradient(125deg, #350b1c 0%, #661435 50%, #871e48 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 12px 32px -8px rgba(59, 13, 32, 0.38);
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 34px -10px rgba(53, 11, 28, 0.42);
 }
 
 header.glass-panel .bg-slate-950\/90,
 header.glass-panel .bg-slate-950\/75 {
-  background-color: rgba(26, 6, 14, 0.35) !important;
-  border-color: rgba(255, 255, 255, 0.16) !important;
+  background-color: rgba(22, 4, 12, 0.34) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+header.glass-panel .bg-slate-900,
+header.glass-panel .bg-slate-800 {
+  background-color: rgba(255, 255, 255, 0.11) !important;
+  border-color: rgba(255, 255, 255, 0.20) !important;
+  color: #fff5f8 !important;
+}
+
+header.glass-panel .bg-slate-900:hover,
+header.glass-panel .bg-slate-800:hover {
+  background-color: rgba(255, 255, 255, 0.20) !important;
+}
+
+header.glass-panel .text-slate-400 {
+  color: rgba(255, 228, 236, 0.80) !important;
+}
+
+header.glass-panel .text-slate-300,
+header.glass-panel .text-slate-200 {
+  color: #fff5f8 !important;
+}
+
+header.glass-panel .text-amber-400,
+header.glass-panel .text-amber-300 {
+  color: #ffd6e3 !important;
 }
 
 header.glass-panel .bg-amber-500 {
   background-color: #ffffff !important;
   color: #4b1228 !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.20) !important;
 }
 
 header.glass-panel .bg-amber-500 * {
   color: #4b1228 !important;
 }
 
-/* Frosted White / Pearl Bento Cards */
+header.glass-panel .bg-gradient-to-br.from-amber-400,
+header.glass-panel .bg-gradient-to-r.from-amber-500 {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #4b1228 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18) !important;
+}
+
+header.glass-panel .bg-gradient-to-br.from-amber-400 *,
+header.glass-panel .bg-gradient-to-r.from-amber-500 * {
+  color: #4b1228 !important;
+  fill: #4b1228 !important;
+  stroke: #4b1228 !important;
+}
+
+/* ============================================================================
+   Frosted White / Pearl Bento Cards
+   ============================================================================ */
 .glass-card {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 246, 248, 0.92) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 246, 248, 0.94) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(122, 27, 65, 0.11);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 10px 28px -10px rgba(59, 13, 32, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 10px 28px -10px rgba(59, 13, 32, 0.09),
     0 2px 6px -1px rgba(59, 13, 32, 0.04);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 .glass-card:hover {
   border-color: rgba(136, 27, 68, 0.24);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 16px 36px -10px rgba(59, 13, 32, 0.15);
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 16px 38px -10px rgba(59, 13, 32, 0.14),
+    0 4px 10px -2px rgba(59, 13, 32, 0.05);
 }
 
 /* ============================================================================
@@ -140,16 +186,49 @@ main .bg-slate-900\/50,
 .fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-950\/80,
 .fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-950\/70,
 .fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-900 {
-  background-color: #faf6f8 !important;
+  background-color: #faf7f8 !important;
   color: #1c1317 !important;
+}
+
+/* Subtle plum-tinted table headers */
+main thead tr,
+main thead.bg-slate-950,
+main thead tr.bg-slate-900\/90 {
+  background-color: #f3ebee !important;
+  color: #4f2c3a !important;
 }
 
 main .bg-slate-800,
 main .bg-slate-800\/80,
 main .bg-slate-800\/60,
 .fixed.inset-0:not(.pdf-viewer-overlay) .bg-slate-800 {
-  background-color: #efe7ea !important;
+  background-color: #efe6ea !important;
   color: #2c1c23 !important;
+}
+
+/* Crisp form inputs & selects */
+main input[type="text"],
+main input[type="date"],
+main input[type="number"],
+main select,
+main textarea,
+.fixed.inset-0:not(.pdf-viewer-overlay) input,
+.fixed.inset-0:not(.pdf-viewer-overlay) select,
+.fixed.inset-0:not(.pdf-viewer-overlay) textarea {
+  background-color: #ffffff !important;
+  color: #1c1317 !important;
+  border-color: rgba(122, 27, 65, 0.18) !important;
+  box-shadow: inset 0 1px 2px rgba(59, 13, 32, 0.04);
+}
+
+main input:focus,
+main select:focus,
+main textarea:focus,
+.fixed.inset-0:not(.pdf-viewer-overlay) input:focus,
+.fixed.inset-0:not(.pdf-viewer-overlay) select:focus,
+.fixed.inset-0:not(.pdf-viewer-overlay) textarea:focus {
+  border-color: #881b44 !important;
+  box-shadow: 0 0 0 3px rgba(136, 27, 68, 0.14) !important;
 }
 
 /* Borders inside main content */
@@ -160,13 +239,13 @@ main .border-slate-700,
 main .border-slate-700\/80,
 .fixed.inset-0:not(.pdf-viewer-overlay) .border-slate-800,
 .fixed.inset-0:not(.pdf-viewer-overlay) .border-slate-700 {
-  border-color: rgba(122, 27, 65, 0.14) !important;
+  border-color: rgba(122, 27, 65, 0.13) !important;
 }
 
 main .divide-slate-800\/70 > :not(:last-child),
 main .divide-slate-800\/60 > :not(:last-child),
 main .divide-slate-800 > :not(:last-child) {
-  border-color: rgba(122, 27, 65, 0.09) !important;
+  border-color: rgba(122, 27, 65, 0.08) !important;
 }
 
 /* Typography ink inside main content */
@@ -194,22 +273,36 @@ main .text-slate-200,
 
 main .text-slate-300,
 .fixed.inset-0:not(.pdf-viewer-overlay) .text-slate-300 {
-  color: #423139 !important;
+  color: #443139 !important;
 }
 
 main .text-slate-400,
 main .text-slate-500,
 .fixed.inset-0:not(.pdf-viewer-overlay) .text-slate-400,
 .fixed.inset-0:not(.pdf-viewer-overlay) .text-slate-500 {
-  color: #705e66 !important;
+  color: #705d65 !important;
 }
 
 /* Burgundy & Wine Accent Mapping */
 main .text-amber-300,
 main .text-amber-400,
+main .text-amber-200,
 .fixed.inset-0:not(.pdf-viewer-overlay) .text-amber-300,
 .fixed.inset-0:not(.pdf-viewer-overlay) .text-amber-400 {
   color: #881b44 !important;
+}
+
+main .bg-amber-500\/10,
+main .bg-amber-500\/15,
+main .bg-amber-500\/20,
+main .bg-amber-500\/5 {
+  background-color: rgba(136, 27, 68, 0.08) !important;
+}
+
+main .border-amber-500\/25,
+main .border-amber-500\/30,
+main .border-amber-500\/40 {
+  border-color: rgba(136, 27, 68, 0.24) !important;
 }
 
 main .bg-amber-500,
@@ -227,6 +320,7 @@ main .bg-gradient-to-r.from-amber-500.to-yellow-500,
 main .bg-gradient-to-tr.from-amber-500.to-yellow-400 {
   background: linear-gradient(135deg, #2b121b 0%, #6b1638 100%) !important;
   color: #ffffff !important;
+  box-shadow: 0 6px 16px -4px rgba(59, 13, 32, 0.35) !important;
 }
 
 main .bg-gradient-to-r.from-amber-500.to-yellow-500 *,
@@ -259,20 +353,20 @@ main .text-purple-400 {
 
 /* Table row highlight on hover */
 .table-row-hover:hover td {
-  background-color: rgba(136, 27, 68, 0.05) !important;
+  background-color: rgba(136, 27, 68, 0.045) !important;
 }
 
 /* Glowing accent effects */
 .glow-amber {
-  box-shadow: 0 0 24px -4px rgba(136, 27, 68, 0.25);
+  box-shadow: 0 0 24px -4px rgba(136, 27, 68, 0.22);
 }
 
 .glow-emerald {
-  box-shadow: 0 0 24px -4px rgba(16, 185, 129, 0.25);
+  box-shadow: 0 0 24px -4px rgba(16, 185, 129, 0.22);
 }
 
 .glow-cyan {
-  box-shadow: 0 0 24px -4px rgba(6, 182, 212, 0.25);
+  box-shadow: 0 0 24px -4px rgba(6, 182, 212, 0.22);
 }
 
 /* Print styles */
