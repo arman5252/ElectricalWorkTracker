@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { 
   Zap, 
   Settings as SettingsIcon, 
@@ -38,6 +38,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
   } = useApp();
 
   const pendingTasksCount = workAssignments.filter(a => a.status !== 'Completed').length;
+
+  useEffect(() => {
+    const tabTitleMap: Record<typeof activeView, string> = {
+      schedule: 'Schedule',
+      assignments: 'Work Tasks',
+      analytics: 'Visual Analytics',
+      stock: 'Cable Stock',
+      'termination-spec': 'Cable Termination Spec',
+      handover: 'Handover & Punch List',
+      documents: 'Report, Manual and Design'
+    };
+    document.title = `${tabTitleMap[activeView] || 'Dashboard'} | 30MW POWER PLANT`;
+  }, [activeView]);
 
   return (
     <header className="sticky top-0 z-30 glass-panel border-b border-slate-700/40 px-4 lg:px-6 py-3 shadow-2xl">
@@ -148,7 +161,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
             }`}
           >
             <Cable className="w-3.5 h-3.5" />
-            <span>CABLE TERMINATION Spec</span>
+            <span>Cable Termination Spec</span>
           </button>
 
           <button
