@@ -32,6 +32,21 @@ const CABINETS: { key: 'ALL' | TerminationCabinet; label: string; fullName: stri
   { key: 'UCC', label: 'UCC', fullName: 'Utility Control Cabinet' }
 ];
 
+const BASE_TERMINATION_STATUSES = ['Verified By Bergen', 'Pending', 'N/A'] as const;
+
+const getTerminationStatusStyle = (status: string) => {
+  if (status === 'Verified By Bergen') {
+    return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+  }
+  if (status === 'Pending') {
+    return 'bg-rose-500/15 text-rose-300 border-rose-500/40';
+  }
+  if (status === 'N/A') {
+    return 'bg-slate-700/40 text-slate-300 border-slate-600/50';
+  }
+  return 'bg-purple-500/15 text-purple-300 border-purple-500/40';
+};
+
 export const CableTerminationSpecsView: React.FC = () => {
   const {
     terminationSpecs,
@@ -50,6 +65,55 @@ export const CableTerminationSpecsView: React.FC = () => {
   // Staff inline editing state
   const [editingSpecId, setEditingSpecId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<CableTerminationSpec | null>(null);
+  const [customTerminationStatuses, setCustomTerminationStatuses] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('vel_termination_custom_statuses');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const allStatusOptions = useMemo(() => {
+    const set = new Set<string>([...BASE_TERMINATION_STATUSES, ...customTerminationStatuses]);
+    for (const s of terminationSpecs) {
+      for (const c of s.cores) {
+        if (c.status && c.status.trim()) set.add(c.status.trim());
+      }
+    }
+    return Array.from(set);
+  }, [customTerminationStatuses, terminationSpecs]);
+
+  const handleCoreStatusChange = async (
+    spec: CableTerminationSpec,
+    idx: number,
+    rawVal: string,
+    isEditing: boolean
+  ) => {
+    let nextVal = rawVal;
+    if (rawVal === '__ADD_CUSTOM__') {
+      const input = window.prompt('Enter custom status option:');
+      if (!input || !input.trim()) return;
+      nextVal = input.trim();
+      setCustomTerminationStatuses(prev => {
+        if (prev.includes(nextVal)) return prev;
+        const updated = [...prev, nextVal];
+        try {
+          localStorage.setItem('vel_termination_custom_statuses', JSON.stringify(updated));
+        } catch {
+          // ignore storage quota errors
+        }
+        return updated;
+      });
+    }
+
+    if (isEditing) {
+      updateDraftCore(idx, 'status', nextVal);
+    } else if (isStaff) {
+      const nextCores = spec.cores.map((row, i) => (i === idx ? { ...row, status: nextVal } : row));
+      await updateTerminationSpec(spec.id, { cores: nextCores });
+    }
+  };
 
   const startEditingSpec = (spec: CableTerminationSpec, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -106,7 +170,9 @@ export const CableTerminationSpecsView: React.FC = () => {
           fromTerminal: '',
           toTerminal: '',
           toLocation: lastCore?.toLocation || '',
-          functionText: ''
+          functionText: '',
+          status: 'Pending',
+          remarks: ''
         }
       ]
     });
@@ -201,7 +267,9 @@ export const CableTerminationSpecsView: React.FC = () => {
       'From Terminal',
       'To Terminal',
       'To Location',
-      'Core Function'
+      'Core Function',
+      'Status',
+      'Remarks'
     ];
     const rows: string[][] = [];
     for (const spec of filteredSpecs) {
@@ -219,7 +287,9 @@ export const CableTerminationSpecsView: React.FC = () => {
           `"${c.fromTerminal}"`,
           `"${c.toTerminal}"`,
           `"${c.toLocation}"`,
-          `"${c.functionText.replace(/"/g, '""')}"`
+          `"${c.functionText.replace(/"/g, '""')}"`,
+          `"${(c.status || 'Pending').replace(/"/g, '""')}"`,
+          `"${(c.remarks || '').replace(/"/g, '""')}"`
         ]);
       }
     }
@@ -243,7 +313,9 @@ export const CableTerminationSpecsView: React.FC = () => {
       'From Term',
       'To Term',
       'To Loc',
-      'Function'
+      'Function',
+      'Status',
+      'Remarks'
     ];
     const rows: (string | number)[][] = [];
     for (const spec of filteredSpecs) {
@@ -258,7 +330,9 @@ export const CableTerminationSpecsView: React.FC = () => {
           c.fromTerminal,
           c.toTerminal,
           c.toLocation,
-          c.functionText || spec.functionText
+          c.functionText || spec.functionText,
+          c.status || 'Pending',
+          c.remarks || ''
         ]);
       }
     }
@@ -604,6 +678,8 @@ export const CableTerminationSpecsView: React.FC = () => {
                           <th className="py-2.5 px-3">To Terminal</th>
                           <th className="py-2.5 px-3">To Location</th>
                           <th className="py-2.5 px-3">Function Text</th>
+                          <th className="py-2.5 px-3 w-44 text-center">Status</th>
+                          <th className="py-2.5 px-3 w-48">Remarks</th>
                           {isEditing && <th className="py-2.5 px-2 w-10 text-center"></th>}
                         </tr>
                       </thead>
@@ -683,6 +759,66 @@ export const CableTerminationSpecsView: React.FC = () => {
                                 />
                               ) : (
                                 c.functionText
+                              )}
+                            </td>
+                            <td className="py-2 px-2 text-center whitespace-nowrap">
+                              {isEditing || isStaff ? (
+                                <div className="relative inline-block w-full">
+                                  <select
+                                    value={c.status || 'Pending'}
+                                    onChange={(e) => handleCoreStatusChange(spec, idx, e.target.value, isEditing)}
+                                    className={`appearance-none cursor-pointer w-full py-1 pl-2.5 pr-6 rounded-full text-[10.5px] font-bold border focus:outline-none transition-all text-center ${getTerminationStatusStyle(c.status || 'Pending')}`}
+                                  >
+                                    {allStatusOptions.map(opt => (
+                                      <option key={opt} value={opt} className="bg-slate-900 text-slate-100 font-semibold">
+                                        {opt}
+                                      </option>
+                                    ))}
+                                    <option value="__ADD_CUSTOM__" className="bg-amber-950 text-amber-300 font-bold">
+                                      + Add Custom Option...
+                                    </option>
+                                  </select>
+                                  <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-75" />
+                                </div>
+                              ) : (
+                                <span
+                                  className={`inline-block px-2.5 py-1 rounded-full text-[10.5px] font-bold border whitespace-nowrap ${getTerminationStatusStyle(c.status || 'Pending')}`}
+                                >
+                                  {c.status || 'Pending'}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-2 px-3 text-[11px] text-slate-200">
+                              {isEditing ? (
+                                <input
+                                  type="text"
+                                  value={c.remarks || ''}
+                                  onChange={(e) => updateDraftCore(idx, 'remarks', e.target.value)}
+                                  placeholder="Remarks..."
+                                  className="w-full px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-100 text-[11px] focus:outline-none focus:border-amber-400"
+                                />
+                              ) : isStaff ? (
+                                <input
+                                  key={`${spec.id}-${idx}-remarks-${c.remarks || ''}`}
+                                  type="text"
+                                  defaultValue={c.remarks || ''}
+                                  onBlur={(e) => {
+                                    const next = e.target.value;
+                                    if (next !== (c.remarks || '')) {
+                                      const nextCores = spec.cores.map((row, i) =>
+                                        i === idx ? { ...row, remarks: next } : row
+                                      );
+                                      updateTerminationSpec(spec.id, { cores: nextCores });
+                                    }
+                                  }}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') e.currentTarget.blur();
+                                  }}
+                                  placeholder="Add remarks..."
+                                  className="w-full px-2 py-1 bg-slate-900/60 border border-slate-700/70 rounded text-slate-100 text-[11px] focus:outline-none focus:border-amber-400"
+                                />
+                              ) : (
+                                <span className="text-slate-300">{c.remarks || '—'}</span>
                               )}
                             </td>
                             {isEditing && (

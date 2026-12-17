@@ -7,6 +7,8 @@ export interface TerminationCore {
   toTerminal: string;
   toLocation: string;
   functionText: string;
+  status?: string;
+  remarks?: string;
 }
 
 export interface CableTerminationSpec {
