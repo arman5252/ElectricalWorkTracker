@@ -1096,25 +1096,25 @@ export const ScheduleView: React.FC = () => {
                 {/* 1. Sr # */}
                 <col style={{ width: '3%' }} />
                 {/* 2. Cable Designation */}
-                <col style={{ width: '8.5%' }} />
+                <col style={{ width: '9%' }} />
                 {/* 3. From (Origin) */}
-                <col style={{ width: '9%' }} />
+                <col style={{ width: '9.5%' }} />
                 {/* 4. To (Destination) */}
-                <col style={{ width: '9%' }} />
+                <col style={{ width: '9.5%' }} />
                 {/* 5. Cable Laying Status */}
-                <col style={{ width: '11.5%' }} />
+                <col style={{ width: '10%' }} />
                 {/* 6. Cable Termination Status */}
-                <col style={{ width: '11.5%' }} />
+                <col style={{ width: '10%' }} />
                 {/* 7. Pre-Commissioning Status */}
-                <col style={{ width: '11.5%' }} />
+                <col style={{ width: '10%' }} />
                 {/* 8. Commissioning Status */}
-                <col style={{ width: '11.5%' }} />
+                <col style={{ width: '10%' }} />
                 {/* 9. Nayem Siddik */}
-                <col style={{ width: '7.2%' }} />
+                <col style={{ width: '8.7%' }} />
                 {/* 10. Mossadek Hossain */}
-                <col style={{ width: '7.2%' }} />
+                <col style={{ width: '8.7%' }} />
                 {/* 11. Md Fahad */}
-                <col style={{ width: '7.2%' }} />
+                <col style={{ width: '8.7%' }} />
                 {/* 12. View Action */}
                 <col style={{ width: '2.9%' }} />
               </colgroup>
