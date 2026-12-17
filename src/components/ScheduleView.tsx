@@ -101,7 +101,7 @@ export const StatusPill: React.FC<{
           onBlocked?.();
         }}
         title="Public Viewer Mode: Click to log in as Senior Engineer or Admin to change status"
-        className={`inline-flex items-center justify-center gap-1 cursor-pointer py-1 px-2.5 rounded-full text-[10.5px] border border-white/10 opacity-90 transition-all hover:opacity-100 hover:ring-1 hover:ring-amber-400/50 w-full whitespace-nowrap text-center select-none ${getPillStyle(norm)}`}
+        className={`inline-flex items-center justify-center gap-1 cursor-pointer py-1 px-1.5 rounded-full text-[10px] border border-white/10 opacity-90 transition-all hover:opacity-100 hover:ring-1 hover:ring-amber-400/50 w-full whitespace-nowrap text-center select-none ${getPillStyle(norm)}`}
       >
         <span>{norm}</span>
         <Lock className="w-2.5 h-2.5 opacity-60 shrink-0" />
@@ -117,7 +117,7 @@ export const StatusPill: React.FC<{
       <select
         value={norm}
         onChange={handleSelectChange}
-        className={`appearance-none cursor-pointer py-1 pl-2.5 pr-6 rounded-full text-[10.5px] tracking-tight border border-white/10 focus:outline-none transition-all w-full whitespace-nowrap text-center ${getPillStyle(norm)}`}
+        className={`appearance-none cursor-pointer py-1 pl-1.5 pr-4 rounded-full text-[10px] tracking-tight border border-white/10 focus:outline-none transition-all w-full whitespace-nowrap text-center ${getPillStyle(norm)}`}
       >
         <option value="Complete By VEL" className="bg-slate-900 text-emerald-400 py-1 font-bold">✓ Complete By VEL</option>
         <option value="Complete By Bargen" className="bg-slate-900 text-emerald-300 py-1 font-bold">✓ Complete By Bargen</option>
@@ -135,7 +135,7 @@ export const StatusPill: React.FC<{
           ➕ Add More Option...
         </option>
       </select>
-      <ChevronDown className={`w-2.5 h-2.5 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none ${
+      <ChevronDown className={`w-2.5 h-2.5 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none ${
         norm === 'Progress' ? 'text-[#14532d]' : 'text-white/80'
       }`} />
     </div>
@@ -1091,32 +1091,32 @@ export const ScheduleView: React.FC = () => {
       {viewMode === 'table' ? (
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
           <div className="overflow-x-auto max-h-[75vh] overflow-y-auto">
-            <table className="w-full min-w-[1150px] text-left text-xs text-slate-300 border-collapse table-fixed">
+            <table className="w-full min-w-[1100px] text-left text-xs text-slate-300 border-collapse table-fixed">
               <colgroup>
                 {/* 1. Sr # */}
-                <col style={{ width: '44px' }} />
+                <col style={{ width: '3%' }} />
                 {/* 2. Cable Designation */}
-                <col style={{ width: '140px' }} />
+                <col style={{ width: '8.5%' }} />
                 {/* 3. From (Origin) */}
-                <col style={{ width: '155px' }} />
+                <col style={{ width: '9%' }} />
                 {/* 4. To (Destination) */}
-                <col style={{ width: '155px' }} />
+                <col style={{ width: '9%' }} />
                 {/* 5. Cable Laying Status */}
-                <col style={{ width: '175px' }} />
+                <col style={{ width: '11.5%' }} />
                 {/* 6. Cable Termination Status */}
-                <col style={{ width: '175px' }} />
+                <col style={{ width: '11.5%' }} />
                 {/* 7. Pre-Commissioning Status */}
-                <col style={{ width: '175px' }} />
+                <col style={{ width: '11.5%' }} />
                 {/* 8. Commissioning Status */}
-                <col style={{ width: '175px' }} />
+                <col style={{ width: '11.5%' }} />
                 {/* 9. Nayem Siddik */}
-                <col style={{ width: '115px' }} />
+                <col style={{ width: '7.2%' }} />
                 {/* 10. Mossadek Hossain */}
-                <col style={{ width: '115px' }} />
+                <col style={{ width: '7.2%' }} />
                 {/* 11. Md Fahad */}
-                <col style={{ width: '115px' }} />
+                <col style={{ width: '7.2%' }} />
                 {/* 12. View Action */}
-                <col style={{ width: '44px' }} />
+                <col style={{ width: '2.9%' }} />
               </colgroup>
 
               {/* Top Tier Headers */}
@@ -1250,7 +1250,7 @@ export const ScheduleView: React.FC = () => {
                       </td>
 
                       {/* Cable Laying Status Pill */}
-                      <td className="py-2 px-2 text-center whitespace-nowrap bg-slate-950/30 border-r border-slate-800">
+                      <td className="py-2 px-1 text-center whitespace-nowrap bg-slate-950/30 border-r border-slate-800">
                         <StatusPill
                           type="laying"
                           status={cable.cableLayingStatus}
@@ -1264,7 +1264,7 @@ export const ScheduleView: React.FC = () => {
                       </td>
 
                       {/* Cable Termination Status Pill */}
-                      <td className="py-2 px-2 text-center whitespace-nowrap bg-slate-950/25 border-r border-slate-800">
+                      <td className="py-2 px-1 text-center whitespace-nowrap bg-slate-950/25 border-r border-slate-800">
                         <StatusPill
                           type="termination"
                           status={cable.cableTerminationStatus}
@@ -1278,7 +1278,7 @@ export const ScheduleView: React.FC = () => {
                       </td>
 
                       {/* Pre-Commissioning Status Pill */}
-                      <td className="py-2 px-2 text-center whitespace-nowrap bg-slate-950/20 border-r border-slate-800">
+                      <td className="py-2 px-1 text-center whitespace-nowrap bg-slate-950/20 border-r border-slate-800">
                         <StatusPill
                           type="pre"
                           status={cable.preCommissioningStatus}
@@ -1292,7 +1292,7 @@ export const ScheduleView: React.FC = () => {
                       </td>
 
                       {/* Commissioning Status Pill */}
-                      <td className="py-2 px-2 text-center whitespace-nowrap bg-slate-950/30 border-r border-slate-800">
+                      <td className="py-2 px-1 text-center whitespace-nowrap bg-slate-950/30 border-r border-slate-800">
                         <StatusPill
                           type="comm"
                           status={cable.commissioningStatus}
