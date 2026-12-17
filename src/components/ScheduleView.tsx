@@ -101,9 +101,9 @@ export const StatusPill: React.FC<{
           onBlocked?.();
         }}
         title="Public Viewer Mode: Click to log in as Senior Engineer or Admin to change status"
-        className={`inline-flex items-center justify-center gap-1 cursor-pointer py-1 px-2 rounded-full text-[10.5px] border border-white/10 opacity-90 transition-all hover:opacity-100 hover:ring-1 hover:ring-amber-400/50 w-full max-w-[118px] text-center select-none truncate ${getPillStyle(norm)}`}
+        className={`inline-flex items-center justify-center gap-1 cursor-pointer py-1 px-2.5 rounded-full text-[10.5px] border border-white/10 opacity-90 transition-all hover:opacity-100 hover:ring-1 hover:ring-amber-400/50 whitespace-nowrap text-center select-none ${getPillStyle(norm)}`}
       >
-        <span className="truncate">{norm}</span>
+        <span>{norm}</span>
         <Lock className="w-2.5 h-2.5 opacity-60 shrink-0" />
       </div>
     );
@@ -111,13 +111,13 @@ export const StatusPill: React.FC<{
 
   return (
     <div 
-      className="relative inline-block whitespace-nowrap w-full max-w-[118px]"
+      className="relative inline-block whitespace-nowrap"
       onClick={(e) => e.stopPropagation()}
     >
       <select
         value={norm}
         onChange={handleSelectChange}
-        className={`appearance-none cursor-pointer py-1 pl-2 pr-5 rounded-full text-[10.5px] tracking-tight border border-white/10 focus:outline-none transition-all w-full text-center truncate ${getPillStyle(norm)}`}
+        className={`appearance-none cursor-pointer py-1 pl-2.5 pr-6 rounded-full text-[10.5px] tracking-tight border border-white/10 focus:outline-none transition-all whitespace-nowrap text-center ${getPillStyle(norm)}`}
       >
         <option value="Complete By VEL" className="bg-slate-900 text-emerald-400 py-1 font-bold">✓ Complete By VEL</option>
         <option value="Complete By Bargen" className="bg-slate-900 text-emerald-300 py-1 font-bold">✓ Complete By Bargen</option>
