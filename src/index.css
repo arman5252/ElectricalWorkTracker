@@ -185,12 +185,73 @@ main .glass-card,
 }
 
 /* Light surfaces inside main content & non-PDF modals (all opacity variants) */
-main [class*="bg-slate-950"]:not(.bg-slate-950\/20):not(.bg-slate-950\/30),
+main [class*="bg-slate-950"]:not(span.bg-slate-950\/20):not(span.bg-slate-950\/30),
 main [class*="bg-slate-900"],
-.fixed.inset-0:not(.pdf-viewer-overlay) [class*="bg-slate-950"]:not(.bg-slate-950\/20):not(.bg-slate-950\/30),
+.fixed.inset-0:not(.pdf-viewer-overlay) [class*="bg-slate-950"]:not(span.bg-slate-950\/20):not(span.bg-slate-950\/30),
 .fixed.inset-0:not(.pdf-viewer-overlay) [class*="bg-slate-900"] {
   background-color: #f8fafc !important;
   color: #0f172a !important;
+}
+
+/* Crisp modern table cells & subtle column tints (fixes muddy grey alternating columns) */
+main table td {
+  background-color: #ffffff !important;
+}
+main table tbody tr:nth-child(even) td {
+  background-color: #f8fbfe !important;
+}
+main table td[class*="bg-slate-950\/25"] {
+  background-color: #f4f9fd !important;
+}
+main table td[class*="bg-slate-950\/30"],
+main table td[class*="bg-slate-950\/20"] {
+  background-color: #f7fafd !important;
+}
+
+/* Refreshing modern pastel status pills in tables */
+main table select[class*="bg-emerald-"],
+main table span[class*="bg-emerald-"] {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  border-color: #a7f3d0 !important;
+  box-shadow: 0 1px 2px rgba(4, 120, 87, 0.08);
+}
+main table select[class*="bg-sky-"],
+main table span[class*="bg-sky-"],
+main table select[class*="bg-cyan-"],
+main table span[class*="bg-cyan-"] {
+  background-color: #f0f9ff !important;
+  color: #0369a1 !important;
+  border-color: #bae6fd !important;
+  box-shadow: 0 1px 2px rgba(3, 105, 161, 0.08);
+}
+main table select[class*="bg-rose-"],
+main table span[class*="bg-rose-"] {
+  background-color: #fff1f2 !important;
+  color: #be123c !important;
+  border-color: #fecdd3 !important;
+  box-shadow: 0 1px 2px rgba(190, 18, 60, 0.08);
+}
+main table select[class*="bg-amber-"],
+main table span[class*="bg-amber-"] {
+  background-color: #fffbeb !important;
+  color: #b45309 !important;
+  border-color: #fde68a !important;
+  box-shadow: 0 1px 2px rgba(180, 83, 9, 0.08);
+}
+main table select[class*="bg-teal-"],
+main table span[class*="bg-teal-"] {
+  background-color: #f0fdfa !important;
+  color: #0f766e !important;
+  border-color: #99f6e4 !important;
+  box-shadow: 0 1px 2px rgba(15, 118, 110, 0.08);
+}
+main table select[class*="bg-purple-"],
+main table span[class*="bg-purple-"] {
+  background-color: #faf5ff !important;
+  color: #7e22ce !important;
+  border-color: #e9d5ff !important;
+  box-shadow: 0 1px 2px rgba(126, 34, 206, 0.08);
 }
 
 main [class*="bg-slate-800"],
