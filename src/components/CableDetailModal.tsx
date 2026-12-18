@@ -63,6 +63,17 @@ export const CableDetailModal: React.FC = () => {
   const [approvedBy3, setApprovedBy3] = useState<boolean>(Boolean(selectedCable.approvedBy3));
   const [approvalNote3, setApprovalNote3] = useState<string>(selectedCable.approvalNote3 || '');
 
+  const [cableTag, setCableTag] = useState<string>(selectedCable.cableTag || '');
+  const [scheduleType, setScheduleType] = useState<string>(selectedCable.scheduleType || '');
+  const [section, setSection] = useState<string>(selectedCable.section || '');
+  const [fromEquipment, setFromEquipment] = useState<string>(selectedCable.fromEquipment || '');
+  const [fromLocation, setFromLocation] = useState<string>(selectedCable.fromLocation || '');
+  const [toEquipment, setToEquipment] = useState<string>(selectedCable.toEquipment || '');
+  const [toLocation, setToLocation] = useState<string>(selectedCable.toLocation || '');
+  const [cableSize, setCableSize] = useState<string>(selectedCable.cableSize || '');
+  const [cableType, setCableType] = useState<string>(selectedCable.cableType || '');
+  const [voltage, setVoltage] = useState<string>(selectedCable.voltage || '');
+
   const [notes, setNotes] = useState<string>(selectedCable.notes || '');
   const [runs, setRuns] = useState<number>(selectedCable.runs || 1);
   const [drawingUrl, setDrawingUrl] = useState<string>(selectedCable.drawingUrl || '');
@@ -105,6 +116,16 @@ export const CableDetailModal: React.FC = () => {
       : selectedCable.approvedBy3;
 
     updateCable(selectedCable.id, {
+      cableTag: cableTag.trim() || selectedCable.cableTag,
+      scheduleType: (scheduleType.trim() || selectedCable.scheduleType) as CableEntry['scheduleType'],
+      section: section.trim() || selectedCable.section,
+      fromEquipment: fromEquipment.trim(),
+      fromLocation: fromLocation.trim(),
+      toEquipment: toEquipment.trim(),
+      toLocation: toLocation.trim(),
+      cableSize: cableSize.trim(),
+      cableType: cableType.trim(),
+      voltage: voltage.trim(),
       runs: Math.max(1, Number(runs) || 1),
       cableLayingStatus,
       cableTerminationStatus,
@@ -143,18 +164,47 @@ export const CableDetailModal: React.FC = () => {
       <div className="glass-card rounded-2xl max-w-3xl w-full p-6 shadow-2xl relative my-8 text-xs max-h-[90vh] overflow-y-auto custom-scrollbar">
         
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-base font-bold text-amber-300 bg-amber-500/10 px-3 py-1 rounded-xl border border-amber-500/20">
-              {selectedCable.cableTag}
-            </span>
-            <span className="text-slate-400 font-medium">
-              {selectedCable.scheduleType} • {selectedCable.section}
-            </span>
+        <div className="flex items-center justify-between pb-4 border-b border-slate-800 gap-2">
+          <div className="flex items-center gap-2 flex-wrap flex-1">
+            {canEdit ? (
+              <>
+                <input
+                  type="text"
+                  value={cableTag}
+                  onChange={(e) => setCableTag(e.target.value)}
+                  className="font-mono text-base font-bold text-amber-300 bg-amber-500/10 px-3 py-1 rounded-xl border border-amber-500/30 focus:border-amber-400 focus:outline-none w-32"
+                  placeholder="Cable Tag"
+                />
+                <input
+                  type="text"
+                  value={scheduleType}
+                  onChange={(e) => setScheduleType(e.target.value)}
+                  className="text-slate-200 font-medium bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-lg px-2.5 py-1 text-xs w-48"
+                  placeholder="Schedule Type"
+                />
+                <span className="text-slate-500">•</span>
+                <input
+                  type="text"
+                  value={section}
+                  onChange={(e) => setSection(e.target.value)}
+                  className="text-slate-200 font-medium bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-lg px-2.5 py-1 text-xs flex-1 min-w-[160px]"
+                  placeholder="Section"
+                />
+              </>
+            ) : (
+              <>
+                <span className="font-mono text-base font-bold text-amber-300 bg-amber-500/10 px-3 py-1 rounded-xl border border-amber-500/20">
+                  {selectedCable.cableTag}
+                </span>
+                <span className="text-slate-400 font-medium">
+                  {selectedCable.scheduleType} • {selectedCable.section}
+                </span>
+              </>
+            )}
           </div>
           <button
             onClick={() => setSelectedCable(null)}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -169,16 +219,58 @@ export const CableDetailModal: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
             {/* Origin */}
             <div className="p-3 bg-slate-900/80 rounded-lg border border-slate-800">
-              <span className="text-[10px] text-amber-400 block font-semibold mb-0.5">SOURCE / FROM:</span>
-              <div className="font-bold text-sm text-white">{selectedCable.fromEquipment}</div>
-              <div className="text-slate-400 mt-0.5 text-xs">{selectedCable.fromLocation}</div>
+              <span className="text-[10px] text-amber-400 block font-semibold mb-1">SOURCE / FROM:</span>
+              {canEdit ? (
+                <div className="space-y-1.5">
+                  <input
+                    type="text"
+                    value={fromEquipment}
+                    onChange={(e) => setFromEquipment(e.target.value)}
+                    className="w-full px-2 py-1 bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none rounded font-bold text-sm text-white"
+                    placeholder="Source Equipment"
+                  />
+                  <input
+                    type="text"
+                    value={fromLocation}
+                    onChange={(e) => setFromLocation(e.target.value)}
+                    className="w-full px-2 py-1 bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none rounded text-slate-300 text-xs"
+                    placeholder="Source Location"
+                  />
+                </div>
+              ) : (
+                <>
+                  <div className="font-bold text-sm text-white">{selectedCable.fromEquipment}</div>
+                  <div className="text-slate-400 mt-0.5 text-xs">{selectedCable.fromLocation}</div>
+                </>
+              )}
             </div>
 
             {/* Destination */}
             <div className="p-3 bg-slate-900/80 rounded-lg border border-slate-800">
-              <span className="text-[10px] text-emerald-400 block font-semibold mb-0.5">DESTINATION / TO:</span>
-              <div className="font-bold text-sm text-white">{selectedCable.toEquipment}</div>
-              <div className="text-slate-400 mt-0.5 text-xs">{selectedCable.toLocation}</div>
+              <span className="text-[10px] text-emerald-400 block font-semibold mb-1">DESTINATION / TO:</span>
+              {canEdit ? (
+                <div className="space-y-1.5">
+                  <input
+                    type="text"
+                    value={toEquipment}
+                    onChange={(e) => setToEquipment(e.target.value)}
+                    className="w-full px-2 py-1 bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded font-bold text-sm text-white"
+                    placeholder="Destination Equipment"
+                  />
+                  <input
+                    type="text"
+                    value={toLocation}
+                    onChange={(e) => setToLocation(e.target.value)}
+                    className="w-full px-2 py-1 bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded text-slate-300 text-xs"
+                    placeholder="Destination Location"
+                  />
+                </div>
+              ) : (
+                <>
+                  <div className="font-bold text-sm text-white">{selectedCable.toEquipment}</div>
+                  <div className="text-slate-400 mt-0.5 text-xs">{selectedCable.toLocation}</div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -187,11 +279,31 @@ export const CableDetailModal: React.FC = () => {
         <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
             <span className="text-[10px] text-slate-400 block">Conductor Size</span>
-            <div className="font-bold text-white text-xs mt-0.5">{selectedCable.cableSize}</div>
+            {canEdit ? (
+              <input
+                type="text"
+                value={cableSize}
+                onChange={(e) => setCableSize(e.target.value)}
+                className="w-full mt-1 px-2 py-0.5 bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded font-bold text-white text-xs"
+                placeholder="Conductor Size"
+              />
+            ) : (
+              <div className="font-bold text-white text-xs mt-0.5">{selectedCable.cableSize}</div>
+            )}
           </div>
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
             <span className="text-[10px] text-amber-400 block">Cable Type</span>
-            <div className="font-bold text-amber-400 font-mono text-xs mt-0.5">{selectedCable.cableType}</div>
+            {canEdit ? (
+              <input
+                type="text"
+                value={cableType}
+                onChange={(e) => setCableType(e.target.value)}
+                className="w-full mt-1 px-2 py-0.5 bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded font-bold text-amber-400 font-mono text-xs"
+                placeholder="Cable Type"
+              />
+            ) : (
+              <div className="font-bold text-amber-400 font-mono text-xs mt-0.5">{selectedCable.cableType}</div>
+            )}
           </div>
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
             <span className="text-[10px] text-slate-400 block flex items-center justify-between">
@@ -215,7 +327,17 @@ export const CableDetailModal: React.FC = () => {
           </div>
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
             <span className="text-[10px] text-slate-400 block">System Voltage</span>
-            <div className="font-bold text-sky-400 text-xs mt-0.5">{selectedCable.voltage}</div>
+            {canEdit ? (
+              <input
+                type="text"
+                value={voltage}
+                onChange={(e) => setVoltage(e.target.value)}
+                className="w-full mt-1 px-2 py-0.5 bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none rounded font-bold text-sky-400 text-xs"
+                placeholder="System Voltage"
+              />
+            ) : (
+              <div className="font-bold text-sky-400 text-xs mt-0.5">{selectedCable.voltage}</div>
+            )}
           </div>
         </div>
 
