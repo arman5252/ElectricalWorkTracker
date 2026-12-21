@@ -833,11 +833,10 @@ export const CableStockView: React.FC = () => {
                   <input
                     type="text"
                     required
-                    disabled={!editingRow.isNew}
                     value={editingRow.cableType}
                     onChange={e => setEditingRow({ ...editingRow, cableType: e.target.value })}
                     placeholder="e.g. YFY, 2XWY"
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 disabled:opacity-60 rounded-lg text-white font-mono"
+                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-lg text-white font-mono"
                   />
                 </div>
                 <div>
@@ -845,11 +844,10 @@ export const CableStockView: React.FC = () => {
                   <input
                     type="text"
                     required
-                    disabled={!editingRow.isNew}
                     value={editingRow.conductorSize}
                     onChange={e => setEditingRow({ ...editingRow, conductorSize: e.target.value })}
                     placeholder="e.g. 1C x 500, 4C x 2.5"
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 disabled:opacity-60 rounded-lg text-white font-mono"
+                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-lg text-white font-mono"
                   />
                 </div>
               </div>
