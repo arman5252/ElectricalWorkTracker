@@ -327,6 +327,7 @@ interface AppContextType {
   // Cable Termination Specs Management
   terminationSpecs: CableTerminationSpec[];
   updateTerminationSpec: (specId: string, patch: Partial<CableTerminationSpec>) => Promise<boolean>;
+  addTerminationSpec: (spec: Omit<CableTerminationSpec, 'id'>) => Promise<string | null>;
 
   // Report, Manual and Design Document Library
   projectDocuments: ProjectDocument[];
@@ -807,11 +808,77 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const terminationSpecs = useMemo(() => {
-    return ALL_TERMINATION_SPECS.map(spec => ({
+    const baseIds = new Set(ALL_TERMINATION_SPECS.map(s => s.id));
+    const mergedBase = ALL_TERMINATION_SPECS.map(spec => ({
       ...spec,
       ...(terminationSpecOverrides[spec.id] || {})
     }));
+    const customSpecs: CableTerminationSpec[] = [];
+    for (const [id, override] of Object.entries(terminationSpecOverrides)) {
+      if (!baseIds.has(id) && override && override.cableTag) {
+        customSpecs.push({
+          id,
+          cabinet: (override.cabinet as CableTerminationSpec['cabinet']) || 'GCC',
+          page: Number(override.page) || 1,
+          cableTag: override.cableTag,
+          conductors: override.conductors || '1C',
+          crossSection: override.crossSection || '1.5 mm²',
+          cableType: override.cableType || '2XWY',
+          functionText: override.functionText || '',
+          cores: Array.isArray(override.cores) ? override.cores : []
+        });
+      }
+    }
+    return [...mergedBase, ...customSpecs];
   }, [terminationSpecOverrides]);
+
+  const addTerminationSpec = async (
+    spec: Omit<CableTerminationSpec, 'id'>
+  ): Promise<string | null> => {
+    if (!isStaffProfile(currentUser)) {
+      showToast('Staff login required to add Cable Termination Spec.', 'warning');
+      setIsLoginModalOpen(true);
+      return null;
+    }
+    const newId = `${spec.cabinet}-CUSTOM-${Date.now()}`;
+    const fullSpec: CableTerminationSpec = {
+      id: newId,
+      ...spec
+    };
+    hasLocalTerminationSpecsMutationRef.current = true;
+    const mutate = (base: Record<string, Partial<CableTerminationSpec>>) => ({
+      ...base,
+      [newId]: fullSpec
+    });
+    persistLocalTerminationSpecs(mutate(terminationSpecsRef.current), true);
+
+    const synced = await new Promise<boolean>(resolve => {
+      terminationSpecsWriteQueueRef.current = terminationSpecsWriteQueueRef.current.then(async () => {
+        terminationSpecsInFlightRef.current += 1;
+        let ok = false;
+        try {
+          const remote = await fetchTerminationSpecsFromSupabase();
+          const base = remote ? mergeTerminationSpecsData(terminationSpecsRef.current, remote) : terminationSpecsRef.current;
+          const finalOverrides = mutate(base);
+          ok = await saveTerminationSpecsToSupabase(finalOverrides);
+          persistLocalTerminationSpecs(finalOverrides, !ok);
+        } catch (err) {
+          console.warn('[Termination Specs Add Sync Error]:', err);
+          ok = false;
+        } finally {
+          terminationSpecsInFlightRef.current = Math.max(0, terminationSpecsInFlightRef.current - 1);
+          resolve(ok);
+        }
+      });
+    });
+
+    if (!synced) {
+      showToast('Added locally; cloud sync pending.', 'warning');
+    } else {
+      showToast('Cable Termination Spec added', 'success');
+    }
+    return newId;
+  };
 
   const updateTerminationSpec = async (
     specId: string,
@@ -2419,6 +2486,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updatePunchListItem,
       terminationSpecs,
       updateTerminationSpec,
+      addTerminationSpec,
       projectDocuments,
       uploadProjectDocument,
       getProjectDocumentDataUrl,
