@@ -879,27 +879,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5">
-                            <span className={`text-[9.5px] px-2 py-0.5 rounded-md font-mono font-bold ${
-                              account.role === 'admin'
-                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                                : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'
-                            }`}>
-                              {account.role === 'admin' ? 'ADMIN' : (account.approvalName || account.title.toUpperCase())}
-                            </span>
-
-                            {!isSelf && account.id !== 'arman' && (
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveStaff(account.id, account.name)}
-                                disabled={removingStaffId === account.id}
-                                title={`Remove ${account.name}`}
-                                className="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/30 transition-all disabled:opacity-50"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </div>
+                          <span className={`text-[9.5px] px-2 py-0.5 rounded-md font-mono font-bold ${
+                            account.role === 'admin'
+                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                              : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'
+                          }`}>
+                            {account.role === 'admin' ? 'ADMIN' : (account.approvalName || account.title.toUpperCase())}
+                          </span>
                         </div>
 
                         {/* Editable Form Inputs */}
@@ -946,38 +932,52 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                             </div>
                           </div>
 
-                          {/* Save Button & Last Updated Indicator */}
-                          <div className="flex items-center justify-between pt-1">
+                          {/* Save & Remove Buttons + Last Updated Indicator */}
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                             <span className="text-[9.5px] text-slate-500 font-mono">
                               {account.lastUpdated 
                                 ? `Updated: ${new Date(account.lastUpdated).toLocaleDateString()}` 
                                 : 'Default credentials'}
                             </span>
 
-                            <button
-                              type="button"
-                              onClick={() => handleSaveStaffCredentials(account.id)}
-                              disabled={isSaving}
-                              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm ${
-                                isSaved
-                                  ? 'bg-emerald-500 text-slate-950 shadow-emerald-500/20'
-                                  : 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20 active:scale-95'
-                              } disabled:opacity-60`}
-                            >
-                              {isSaving ? (
-                                <span>Saving...</span>
-                              ) : isSaved ? (
-                                <>
-                                  <Check className="w-3.5 h-3.5" />
-                                  <span>Saved!</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Save className="w-3.5 h-3.5" />
-                                  <span>Save Changes</span>
-                                </>
+                            <div className="flex items-center gap-2">
+                              {!isSelf && account.id !== 'arman' && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveStaff(account.id, account.name)}
+                                  disabled={removingStaffId === account.id}
+                                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35 hover:bg-rose-500 hover:text-white transition-all active:scale-95 disabled:opacity-50"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>{removingStaffId === account.id ? 'Removing...' : 'Remove'}</span>
+                                </button>
                               )}
-                            </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleSaveStaffCredentials(account.id)}
+                                disabled={isSaving}
+                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm ${
+                                  isSaved
+                                    ? 'bg-emerald-500 text-slate-950 shadow-emerald-500/20'
+                                    : 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20 active:scale-95'
+                                } disabled:opacity-60`}
+                              >
+                                {isSaving ? (
+                                  <span>Saving...</span>
+                                ) : isSaved ? (
+                                  <>
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Saved!</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Save className="w-3.5 h-3.5" />
+                                    <span>Save Changes</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </div>
