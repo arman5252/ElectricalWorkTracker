@@ -517,15 +517,15 @@ export const CableStockView: React.FC = () => {
               <span>Restore Removed ({hiddenCount})</span>
             </button>
           )}
-          <button
-            onClick={openNewModal}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black rounded-xl text-xs transition-all shadow-md shadow-amber-500/20"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Cable Stock</span>
-          </button>
           {isStaff && (
             <>
+              <button
+                onClick={openNewModal}
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black rounded-xl text-xs transition-all shadow-md shadow-amber-500/20"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Cable Stock</span>
+              </button>
               <button
                 onClick={handleExportCsv}
                 className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold rounded-xl text-xs transition-all"
