@@ -12,6 +12,8 @@ import {
   ClipboardList,
   History,
   Warehouse,
+  Package,
+  KeyRound,
   Cable,
   ClipboardCheck,
   FolderOpen
@@ -20,9 +22,10 @@ import { useApp } from '../context/AppContext';
 
 interface NavbarProps {
   onOpenSettings: () => void;
+  onOpenEntryCode?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings, onOpenEntryCode }) => {
   const { 
     activeView, 
     setActiveView, 
@@ -153,6 +156,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
           </button>
 
           <button
+            onClick={() => setActiveView('other-stock')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
+              activeView === 'other-stock'
+                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Package className="w-3.5 h-3.5" />
+            <span>Other Materials Stock</span>
+          </button>
+
+          <button
             onClick={() => setActiveView('termination-spec')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
               activeView === 'termination-spec'
@@ -193,14 +208,26 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSettings }) => {
         <div className="flex flex-wrap items-center gap-2">
           {/* Quick Assign Work Button - Staff Profile Only */}
           {isStaff && (
-            <button
-              onClick={() => openAssignWorkModal()}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black rounded-xl text-xs transition-all shadow-md shadow-amber-500/20 active:scale-95"
-              title="Assign new work to another staff member"
-            >
-              <UserCheck className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span className="hidden sm:inline">Assign Work</span>
-            </button>
+            <>
+              <button
+                onClick={() => openAssignWorkModal()}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black rounded-xl text-xs transition-all shadow-md shadow-amber-500/20 active:scale-95"
+                title="Assign new work to another staff member"
+              >
+                <UserCheck className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span className="hidden sm:inline">Assign Work</span>
+              </button>
+              {onOpenEntryCode && (
+                <button
+                  onClick={onOpenEntryCode}
+                  title="Change Dashboard Entry Login Code (Admin & Staff)"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-slate-300 hover:text-white bg-slate-800/90 hover:bg-slate-750 border border-slate-700/80 rounded-lg text-xs font-semibold transition-colors"
+                >
+                  <KeyRound className="w-4 h-4 text-amber-400" />
+                  <span className="hidden sm:inline">Entry Code</span>
+                </button>
+              )}
+            </>
           )}
 
           {/* Import Data button - Admin Profile Only */}

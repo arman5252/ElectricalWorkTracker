@@ -12,6 +12,8 @@ import {
   StaffEditRecord,
   StaffAccountItem,
   CableStockItem,
+  OtherMaterialStockItem,
+  AccessConfig,
   ProjectDocument,
   DocumentCategory
 } from '../types';
@@ -71,7 +73,13 @@ import {
   uploadDocumentPayloadToSupabase,
   fetchDocumentDataUrlFromSupabase,
   deleteDocumentPayloadFromSupabase,
-  DOCUMENTS_META_RECORD_ID
+  DOCUMENTS_META_RECORD_ID,
+  fetchOtherMaterialsStockFromSupabase,
+  saveOtherMaterialsStockToSupabase,
+  OTHER_MATERIALS_STOCK_RECORD_ID,
+  fetchAccessConfigFromSupabase,
+  saveAccessConfigToSupabase,
+  ACCESS_CONFIG_RECORD_ID
 } from '../services/supabaseService';
 import * as XLSX from 'xlsx';
 
@@ -90,6 +98,11 @@ const TERMINATION_SPECS_STORAGE_KEY = 'volttrack_termination_specs_overrides_v1'
 const TERMINATION_SPECS_DIRTY_KEY = 'volttrack_termination_specs_dirty_v1';
 const DOCUMENTS_META_STORAGE_KEY = 'volttrack_documents_meta_v1';
 const DOC_PAYLOAD_PREFIX = 'volttrack_doc_payload_';
+const OTHER_MATERIALS_STOCK_STORAGE_KEY = 'volttrack_other_materials_stock_v1';
+const OTHER_MATERIALS_STOCK_DIRTY_KEY = 'volttrack_other_materials_stock_dirty_v1';
+const ACCESS_CONFIG_STORAGE_KEY = 'volttrack_access_config_v1';
+const DEFAULT_ENTRY_LOGIN_CODE = '30MW2026';
+const DEFAULT_TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
 
 export function normalizeCableStockKey(cableType: string, conductorSize: string): string {
   const normType = (cableType || '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -270,8 +283,8 @@ interface AppContextType {
   cables: CableEntry[];
   boq: BoqItem[];
   settings: ProjectSettings;
-  activeView: 'schedule' | 'assignments' | 'stock' | 'termination-spec' | 'handover' | 'documents' | 'analytics';
-  setActiveView: (view: 'schedule' | 'assignments' | 'stock' | 'termination-spec' | 'handover' | 'documents' | 'analytics') => void;
+  activeView: 'schedule' | 'assignments' | 'stock' | 'other-stock' | 'termination-spec' | 'handover' | 'documents' | 'analytics';
+  setActiveView: (view: 'schedule' | 'assignments' | 'stock' | 'other-stock' | 'termination-spec' | 'handover' | 'documents' | 'analytics') => void;
   selectedCable: CableEntry | null;
   setSelectedCable: (cable: CableEntry | null) => void;
 
@@ -317,6 +330,15 @@ interface AppContextType {
   deleteCableStockItem: (id: string, cableType?: string, conductorSize?: string) => Promise<boolean>;
   restoreHiddenCableStock: () => Promise<void>;
   bulkImportCableStock: (items: CableStockItem[]) => Promise<void>;
+
+  // Other Materials Stock Management
+  otherMaterialsStock: OtherMaterialStockItem[];
+  upsertOtherMaterialItem: (item: Partial<OtherMaterialStockItem> & { materialName: string }) => Promise<boolean>;
+  deleteOtherMaterialItem: (id: string) => Promise<boolean>;
+
+  // Entry Gate & Cloudflare Verification Config
+  accessConfig: AccessConfig;
+  updateAccessConfig: (patch: Partial<AccessConfig>) => Promise<boolean>;
 
   // Handover Checklist & Punch List Management
   handoverChecklist: HandoverChecklistItem[];
@@ -477,7 +499,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   });
 
-  const [activeView, setActiveView] = useState<'schedule' | 'assignments' | 'stock' | 'termination-spec' | 'handover' | 'documents' | 'analytics'>('schedule');
+  const [activeView, setActiveView] = useState<'schedule' | 'assignments' | 'stock' | 'other-stock' | 'termination-spec' | 'handover' | 'documents' | 'analytics'>('schedule');
   const [selectedCable, setSelectedCable] = useState<CableEntry | null>(null);
 
   // Work Assignments State
@@ -1271,6 +1293,174 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   };
 
+  // Other Materials Stock State & Actions (All Staff Manual Entry Permission)
+  const [otherMaterialsStock, setOtherMaterialsStock] = useState<OtherMaterialStockItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(OTHER_MATERIALS_STOCK_STORAGE_KEY);
+      if (saved !== null) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return [];
+  });
+  const otherMaterialsStockRef = useRef<OtherMaterialStockItem[]>(otherMaterialsStock);
+  const otherStockWriteQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const otherStockInFlightRef = useRef<number>(0);
+  const hasLocalOtherStockMutationRef = useRef<boolean>(false);
+
+  const persistLocalOtherMaterialsStock = (nextList: OtherMaterialStockItem[], isDirty?: boolean) => {
+    otherMaterialsStockRef.current = nextList;
+    setOtherMaterialsStock(nextList);
+    try {
+      localStorage.setItem(OTHER_MATERIALS_STOCK_STORAGE_KEY, JSON.stringify(nextList));
+      if (isDirty === true) localStorage.setItem(OTHER_MATERIALS_STOCK_DIRTY_KEY, '1');
+      else if (isDirty === false) localStorage.removeItem(OTHER_MATERIALS_STOCK_DIRTY_KEY);
+    } catch (e) {}
+  };
+
+  const enqueueOtherStockSync = (
+    mutate: (base: OtherMaterialStockItem[]) => OtherMaterialStockItem[]
+  ): Promise<boolean> => {
+    hasLocalOtherStockMutationRef.current = true;
+    persistLocalOtherMaterialsStock(mutate(otherMaterialsStockRef.current), true);
+    return new Promise<boolean>(resolve => {
+      otherStockWriteQueueRef.current = otherStockWriteQueueRef.current.then(async () => {
+        otherStockInFlightRef.current += 1;
+        let synced = false;
+        try {
+          const remote = await fetchOtherMaterialsStockFromSupabase();
+          const map = new Map<string, OtherMaterialStockItem>();
+          for (const item of [...(remote || []), ...otherMaterialsStockRef.current]) {
+            if (!item?.id) continue;
+            const existing = map.get(item.id);
+            if (!existing || (item.updatedAt || '') >= (existing.updatedAt || '')) {
+              map.set(item.id, item);
+            }
+          }
+          const finalList = mutate(Array.from(map.values()));
+          synced = await saveOtherMaterialsStockToSupabase(finalList);
+          persistLocalOtherMaterialsStock(finalList, !synced);
+        } catch (err) {
+          console.warn('[Other Stock Sync Queue Error]:', err);
+          synced = false;
+        } finally {
+          otherStockInFlightRef.current = Math.max(0, otherStockInFlightRef.current - 1);
+          resolve(synced);
+        }
+      });
+    });
+  };
+
+  const upsertOtherMaterialItem = async (
+    item: Partial<OtherMaterialStockItem> & { materialName: string }
+  ): Promise<boolean> => {
+    if (!isStaffProfile(currentUser)) {
+      showToast('Staff login required for manual entry in Other Materials Stock.', 'warning');
+      setIsLoginModalOpen(true);
+      return false;
+    }
+    const cleanName = item.materialName.trim();
+    if (!cleanName) {
+      showToast('Material Name is required.', 'warning');
+      return false;
+    }
+    const nowIso = new Date().toISOString();
+    const actor = currentUser?.name || currentUser?.username || 'Staff';
+    const itemId = item.id || `mat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const nextItem: OtherMaterialStockItem = {
+      id: itemId,
+      materialName: cleanName,
+      category: (item.category || 'General').trim(),
+      specification: (item.specification || '').trim(),
+      receivedQty: Number(item.receivedQty) || 0,
+      usedQty: Number(item.usedQty) || 0,
+      minThreshold: item.minThreshold !== undefined ? Number(item.minThreshold) || 0 : 10,
+      unit: (item.unit || 'pcs').trim(),
+      storeLocation: (item.storeLocation || '').trim(),
+      remarks: (item.remarks || '').trim(),
+      updatedAt: nowIso,
+      updatedBy: actor
+    };
+
+    const synced = await enqueueOtherStockSync(list => {
+      const exists = list.some(m => m.id === itemId);
+      return exists ? list.map(m => (m.id === itemId ? nextItem : m)) : [nextItem, ...list];
+    });
+
+    showToast(
+      synced
+        ? `Saved "${cleanName}" in Other Materials Stock (Cloud Synced)`
+        : `Saved "${cleanName}" locally; cloud sync pending.`,
+      synced ? 'success' : 'warning'
+    );
+    return true;
+  };
+
+  const deleteOtherMaterialItem = async (id: string): Promise<boolean> => {
+    if (!isStaffProfile(currentUser)) {
+      showToast('Staff login required to remove items from Other Materials Stock.', 'warning');
+      setIsLoginModalOpen(true);
+      return false;
+    }
+    const synced = await enqueueOtherStockSync(list => list.filter(m => m.id !== id));
+    showToast(
+      synced ? 'Material removed from Other Materials Stock' : 'Removed locally; cloud sync pending.',
+      synced ? 'success' : 'warning'
+    );
+    return true;
+  };
+
+  // Entry Gate & Cloudflare Human Verification Config (Admin & Staff can change Entry Login Code)
+  const [accessConfig, setAccessConfig] = useState<AccessConfig>(() => {
+    try {
+      const saved = localStorage.getItem(ACCESS_CONFIG_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.entryLoginCode) {
+          return {
+            entryLoginCode: String(parsed.entryLoginCode),
+            turnstileSiteKey: parsed.turnstileSiteKey || DEFAULT_TURNSTILE_SITE_KEY,
+            updatedAt: parsed.updatedAt,
+            updatedBy: parsed.updatedBy
+          };
+        }
+      }
+    } catch (e) {}
+    return {
+      entryLoginCode: DEFAULT_ENTRY_LOGIN_CODE,
+      turnstileSiteKey: DEFAULT_TURNSTILE_SITE_KEY
+    };
+  });
+
+  const persistLocalAccessConfig = (nextConfig: AccessConfig) => {
+    setAccessConfig(nextConfig);
+    try {
+      localStorage.setItem(ACCESS_CONFIG_STORAGE_KEY, JSON.stringify(nextConfig));
+    } catch (e) {}
+  };
+
+  const updateAccessConfig = async (patch: Partial<AccessConfig>): Promise<boolean> => {
+    if (!isStaffProfile(currentUser)) {
+      showToast('Admin or Staff login required to change the Entry Login Code.', 'warning');
+      setIsLoginModalOpen(true);
+      return false;
+    }
+    const nextConfig: AccessConfig = {
+      entryLoginCode: (patch.entryLoginCode ?? accessConfig.entryLoginCode).trim() || DEFAULT_ENTRY_LOGIN_CODE,
+      turnstileSiteKey: (patch.turnstileSiteKey ?? accessConfig.turnstileSiteKey ?? DEFAULT_TURNSTILE_SITE_KEY).trim() || DEFAULT_TURNSTILE_SITE_KEY,
+      updatedAt: new Date().toISOString(),
+      updatedBy: currentUser?.name || currentUser?.username || 'Staff'
+    };
+    persistLocalAccessConfig(nextConfig);
+    const synced = await saveAccessConfigToSupabase(nextConfig);
+    showToast(
+      synced ? 'Entry Login Code updated & synced to cloud' : 'Entry Login Code saved locally; cloud sync pending.',
+      synced ? 'success' : 'warning'
+    );
+    return true;
+  };
+
   // Maximum number of edit history records retained (auto-prunes older records)
   const MAX_EDIT_HISTORY_RECORDS = 500;
 
@@ -1682,6 +1872,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }).catch(err => console.warn('[Supabase Handover Load Warning]:', err));
 
+    // 1i. Fetch Other Materials Stock from Supabase
+    fetchOtherMaterialsStockFromSupabase().then(async dbOther => {
+      if (dbOther !== null && Array.isArray(dbOther)) {
+        let isDirty = false;
+        try {
+          isDirty = localStorage.getItem(OTHER_MATERIALS_STOCK_DIRTY_KEY) === '1';
+        } catch (e) {}
+        if (isDirty || hasLocalOtherStockMutationRef.current || otherStockInFlightRef.current > 0) {
+          const map = new Map<string, OtherMaterialStockItem>();
+          for (const item of [...dbOther, ...otherMaterialsStockRef.current]) {
+            if (!item?.id) continue;
+            const existing = map.get(item.id);
+            if (!existing || (item.updatedAt || '') >= (existing.updatedAt || '')) {
+              map.set(item.id, item);
+            }
+          }
+          const merged = Array.from(map.values());
+          persistLocalOtherMaterialsStock(merged, true);
+          if (otherStockInFlightRef.current === 0) {
+            const synced = await saveOtherMaterialsStockToSupabase(merged);
+            if (synced) persistLocalOtherMaterialsStock(merged, false);
+          }
+        } else {
+          persistLocalOtherMaterialsStock(dbOther, false);
+        }
+      }
+    }).catch(err => console.warn('[Supabase Other Stock Load Warning]:', err));
+
+    // 1j. Fetch Access Config (Entry Login Code + Turnstile Site Key) from Supabase
+    fetchAccessConfigFromSupabase().then(dbConfig => {
+      if (dbConfig && dbConfig.entryLoginCode) {
+        persistLocalAccessConfig({
+          entryLoginCode: String(dbConfig.entryLoginCode),
+          turnstileSiteKey: dbConfig.turnstileSiteKey || DEFAULT_TURNSTILE_SITE_KEY,
+          updatedAt: dbConfig.updatedAt,
+          updatedBy: dbConfig.updatedBy
+        });
+      }
+    }).catch(err => console.warn('[Supabase Access Config Load Warning]:', err));
+
     // 1h. Fetch Cable Termination Spec overrides from Supabase
     fetchTerminationSpecsFromSupabase().then(async dbSpecs => {
       if (dbSpecs) {
@@ -1843,6 +2073,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                   } else {
                     persistLocalHandover(next, false);
                   }
+                }
+              } catch (e) {}
+              return;
+            }
+
+            // Check if it's other materials stock record
+            if (payload.new && (payload.new.id === OTHER_MATERIALS_STOCK_RECORD_ID || payload.new.cable_tag === '__OTHER_MATERIALS_STOCK__') && payload.new.description) {
+              try {
+                const parsed = JSON.parse(payload.new.description);
+                if (Array.isArray(parsed)) {
+                  let isDirty = false;
+                  try {
+                    isDirty = localStorage.getItem(OTHER_MATERIALS_STOCK_DIRTY_KEY) === '1';
+                  } catch (e) {}
+                  if (otherStockInFlightRef.current === 0 && !isDirty) {
+                    persistLocalOtherMaterialsStock(parsed, false);
+                  }
+                }
+              } catch (e) {}
+              return;
+            }
+
+            // Check if it's access config record
+            if (payload.new && (payload.new.id === ACCESS_CONFIG_RECORD_ID || payload.new.cable_tag === '__ACCESS_CONFIG__') && payload.new.description) {
+              try {
+                const parsed = JSON.parse(payload.new.description);
+                if (parsed && parsed.entryLoginCode) {
+                  persistLocalAccessConfig({
+                    entryLoginCode: String(parsed.entryLoginCode),
+                    turnstileSiteKey: parsed.turnstileSiteKey || DEFAULT_TURNSTILE_SITE_KEY,
+                    updatedAt: parsed.updatedAt,
+                    updatedBy: parsed.updatedBy
+                  });
                 }
               } catch (e) {}
               return;
@@ -2480,6 +2743,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       deleteCableStockItem,
       restoreHiddenCableStock,
       bulkImportCableStock,
+      otherMaterialsStock,
+      upsertOtherMaterialItem,
+      deleteOtherMaterialItem,
+      accessConfig,
+      updateAccessConfig,
       handoverChecklist,
       handoverPunchList,
       updateHandoverChecklistItem,

@@ -1,5 +1,5 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { CableEntry, WorkAssignment, StaffEditRecord, StaffAccountItem, CableStockItem, ProjectDocument } from '../types';
+import { CableEntry, WorkAssignment, StaffEditRecord, StaffAccountItem, CableStockItem, OtherMaterialStockItem, AccessConfig, ProjectDocument } from '../types';
 
 export const SUPABASE_URL_KEY = 'volttrack_supabase_url';
 export const SUPABASE_ANON_KEY = 'volttrack_supabase_anon_key';
@@ -872,4 +872,96 @@ export async function deleteDocumentPayloadFromSupabase(doc: ProjectDocument): P
     }
     await client.from('cables').delete().eq('id', fileRowId);
   } catch (e) {}
+}
+
+export const OTHER_MATERIALS_STOCK_RECORD_ID = '__SYSTEM_OTHER_MATERIALS_STOCK__';
+
+export async function fetchOtherMaterialsStockFromSupabase(): Promise<OtherMaterialStockItem[] | null> {
+  const client = getSupabaseClient();
+  if (!client) return null;
+  try {
+    const { data, error } = await client
+      .from('cables')
+      .select('description')
+      .eq('id', OTHER_MATERIALS_STOCK_RECORD_ID)
+      .maybeSingle();
+
+    if (error || !data || !data.description) return null;
+    return JSON.parse(data.description) as OtherMaterialStockItem[];
+  } catch (e) {
+    console.warn('[Supabase Other Materials Stock Fetch Error]:', e);
+    return null;
+  }
+}
+
+export async function saveOtherMaterialsStockToSupabase(items: OtherMaterialStockItem[]): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client) return false;
+  try {
+    const row = {
+      id: OTHER_MATERIALS_STOCK_RECORD_ID,
+      schedule_type: 'System Meta',
+      section: 'Inventory Management',
+      sr_no: '0',
+      cable_tag: '__OTHER_MATERIALS_STOCK__',
+      description: JSON.stringify(items),
+      notes: 'Other materials stock inventory amounts',
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await client.from('cables').upsert(row, { onConflict: 'id' });
+    if (error) {
+      console.error('[Supabase Other Materials Stock Save Error]:', error.message);
+      return false;
+    }
+    return true;
+  } catch (e: any) {
+    console.error('[Supabase Other Materials Stock Save Exception]:', e?.message || e);
+    return false;
+  }
+}
+
+export const ACCESS_CONFIG_RECORD_ID = '__SYSTEM_ACCESS_CONFIG__';
+
+export async function fetchAccessConfigFromSupabase(): Promise<AccessConfig | null> {
+  const client = getSupabaseClient();
+  if (!client) return null;
+  try {
+    const { data, error } = await client
+      .from('cables')
+      .select('description')
+      .eq('id', ACCESS_CONFIG_RECORD_ID)
+      .maybeSingle();
+
+    if (error || !data || !data.description) return null;
+    return JSON.parse(data.description) as AccessConfig;
+  } catch (e) {
+    console.warn('[Supabase Access Config Fetch Error]:', e);
+    return null;
+  }
+}
+
+export async function saveAccessConfigToSupabase(config: AccessConfig): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client) return false;
+  try {
+    const row = {
+      id: ACCESS_CONFIG_RECORD_ID,
+      schedule_type: 'System Meta',
+      section: 'Security Access',
+      sr_no: '0',
+      cable_tag: '__ACCESS_CONFIG__',
+      description: JSON.stringify(config),
+      notes: 'Dashboard entry login code and Cloudflare Turnstile configuration',
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await client.from('cables').upsert(row, { onConflict: 'id' });
+    if (error) {
+      console.error('[Supabase Access Config Save Error]:', error.message);
+      return false;
+    }
+    return true;
+  } catch (e: any) {
+    console.error('[Supabase Access Config Save Exception]:', e?.message || e);
+    return false;
+  }
 }

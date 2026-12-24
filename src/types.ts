@@ -182,6 +182,28 @@ export interface CableStockItem {
   updatedBy?: string;
 }
 
+export interface OtherMaterialStockItem {
+  id: string;
+  materialName: string;
+  category: string;
+  specification: string;
+  receivedQty: number;
+  usedQty: number;
+  minThreshold?: number;
+  unit: string;
+  storeLocation?: string;
+  remarks?: string;
+  updatedAt?: string;
+  updatedBy?: string;
+}
+
+export interface AccessConfig {
+  entryLoginCode: string;
+  turnstileSiteKey?: string;
+  updatedAt?: string;
+  updatedBy?: string;
+}
+
 export interface ProjectSettings {
   projectTitle: string;
   docNoPower: string;
