@@ -34,7 +34,7 @@ export const EntryGate: React.FC<EntryGateProps> = ({ onVerified }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
 
-  const siteKey = accessConfig.turnstileSiteKey || '1x00000000000000000000AA';
+  const siteKey = accessConfig.turnstileSiteKey || '0x4AAAAAAG_luyxeVUOXB5Xo';
 
   const renderTurnstileWidget = () => {
     if (!containerRef.current || !window.turnstile) return;

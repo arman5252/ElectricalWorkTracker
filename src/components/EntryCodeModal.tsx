@@ -97,7 +97,7 @@ export const EntryCodeModal: React.FC<EntryCodeModalProps> = ({ isOpen, onClose 
               type="text"
               value={siteKey}
               onChange={e => setSiteKey(e.target.value)}
-              placeholder="1x00000000000000000000AA"
+              placeholder="0x4AAAAAAG_luyxeVUOXB5Xo"
               className="w-full px-3 py-2 bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-lg text-slate-200 font-mono text-[11px]"
             />
           </div>

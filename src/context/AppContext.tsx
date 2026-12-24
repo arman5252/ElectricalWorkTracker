@@ -11,6 +11,7 @@ import {
   STAFF_MEMBERS,
   StaffEditRecord,
   StaffAccountItem,
+  UserRole,
   CableStockItem,
   OtherMaterialStockItem,
   AccessConfig,
@@ -102,7 +103,8 @@ const OTHER_MATERIALS_STOCK_STORAGE_KEY = 'volttrack_other_materials_stock_v1';
 const OTHER_MATERIALS_STOCK_DIRTY_KEY = 'volttrack_other_materials_stock_dirty_v1';
 const ACCESS_CONFIG_STORAGE_KEY = 'volttrack_access_config_v1';
 const DEFAULT_ENTRY_LOGIN_CODE = '30MW2026';
-const DEFAULT_TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
+const DEFAULT_TURNSTILE_SITE_KEY = '0x4AAAAAAG_luyxeVUOXB5Xo';
+const LEGACY_TEST_TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
 
 export function normalizeCableStockKey(cableType: string, conductorSize: string): string {
   const normType = (cableType || '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -316,6 +318,8 @@ interface AppContextType {
   // Staff Credentials & Security (Admin Managed)
   staffAccounts: StaffAccountItem[];
   updateStaffCredentials: (staffId: string, newUsername: string, newPassword: string) => Promise<{ success: boolean; message: string }>;
+  addStaffAccount: (input: { name: string; title: string; role: UserRole; username: string; password: string }) => Promise<{ success: boolean; message: string }>;
+  removeStaffAccount: (staffId: string) => Promise<{ success: boolean; message: string }>;
   resetStaffCredentialsToDefault: () => Promise<void>;
 
   // Custom Dynamic Status Options
@@ -1418,9 +1422,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.entryLoginCode) {
+          const siteKey = parsed.turnstileSiteKey && parsed.turnstileSiteKey !== LEGACY_TEST_TURNSTILE_SITE_KEY
+            ? parsed.turnstileSiteKey
+            : DEFAULT_TURNSTILE_SITE_KEY;
           return {
             entryLoginCode: String(parsed.entryLoginCode),
-            turnstileSiteKey: parsed.turnstileSiteKey || DEFAULT_TURNSTILE_SITE_KEY,
+            turnstileSiteKey: siteKey,
             updatedAt: parsed.updatedAt,
             updatedBy: parsed.updatedBy
           };
@@ -1597,6 +1604,134 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return {
       success: true,
       message: `Credentials for ${targetAccount.name} successfully updated!`
+    };
+  };
+
+  const addStaffAccount = async (input: {
+    name: string;
+    title: string;
+    role: UserRole;
+    username: string;
+    password: string;
+  }): Promise<{ success: boolean; message: string }> => {
+    if (currentUser?.role !== 'admin') {
+      return {
+        success: false,
+        message: 'Permission Denied: Only the System Administrator can add new staff accounts.'
+      };
+    }
+
+    const nameClean = String(input.name || '').trim();
+    const titleClean = String(input.title || '').trim();
+    const uClean = String(input.username || '').trim();
+    const pClean = String(input.password || '').trim();
+
+    if (!nameClean) {
+      return { success: false, message: 'Staff full name cannot be empty.' };
+    }
+    if (!titleClean) {
+      return { success: false, message: 'Staff role / title cannot be empty.' };
+    }
+    if (!uClean) {
+      return { success: false, message: 'Username cannot be empty.' };
+    }
+    if (pClean.length < 4) {
+      return { success: false, message: 'Password must be at least 4 characters long.' };
+    }
+
+    const duplicate = staffAccounts.find(
+      acc =>
+        acc.username.toLowerCase() === uClean.toLowerCase() ||
+        (Array.isArray(acc.aliases) && acc.aliases.some(a => a.toLowerCase() === uClean.toLowerCase()))
+    );
+    if (duplicate) {
+      return {
+        success: false,
+        message: `Username "${uClean}" is already in use by ${duplicate.name}. Please choose a unique username.`
+      };
+    }
+
+    const baseSlug = uClean.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'staff';
+    const newId = staffAccounts.some(a => a.id === baseSlug)
+      ? `${baseSlug}-${Date.now().toString(36)}`
+      : baseSlug;
+
+    const newAccount: StaffAccountItem = {
+      id: newId,
+      name: nameClean,
+      title: titleClean,
+      role: input.role || 'engineer',
+      username: uClean,
+      password: pClean,
+      lastUpdated: new Date().toISOString()
+    };
+
+    const updatedAccounts = [...staffAccounts, newAccount];
+    setStaffAccounts(updatedAccounts);
+    saveStoredStaffAccounts(updatedAccounts);
+    saveStaffAccountsToSupabase(updatedAccounts).catch(err =>
+      console.warn('Supabase staff accounts sync error:', err)
+    );
+
+    recordStaffEdit({
+      targetType: 'General',
+      targetIdentifier: newAccount.name,
+      action: 'Added Staff Account',
+      fieldChanged: 'Staff Roster',
+      newValue: `${newAccount.name} (${newAccount.title}) • @${newAccount.username}`,
+      notes: `Administrator added staff member ${newAccount.name} with role ${newAccount.title}`
+    });
+
+    showToast(`Added staff member ${newAccount.name} (${newAccount.title})!`, 'success');
+    return {
+      success: true,
+      message: `Added ${newAccount.name} (@${newAccount.username}).`
+    };
+  };
+
+  const removeStaffAccount = async (staffId: string): Promise<{ success: boolean; message: string }> => {
+    if (currentUser?.role !== 'admin') {
+      return {
+        success: false,
+        message: 'Permission Denied: Only the System Administrator can remove staff accounts.'
+      };
+    }
+
+    const targetAccount = staffAccounts.find(acc => acc.id === staffId);
+    if (!targetAccount) {
+      return { success: false, message: 'Staff profile not found.' };
+    }
+
+    const isSelf =
+      targetAccount.id === 'arman' ||
+      (currentUser.username && currentUser.username.toLowerCase() === targetAccount.username.toLowerCase());
+    if (isSelf) {
+      return {
+        success: false,
+        message: 'You cannot remove your own active Administrator account.'
+      };
+    }
+
+    const updatedAccounts = staffAccounts.filter(acc => acc.id !== staffId);
+    setStaffAccounts(updatedAccounts);
+    saveStoredStaffAccounts(updatedAccounts);
+    saveStaffAccountsToSupabase(updatedAccounts).catch(err =>
+      console.warn('Supabase staff accounts sync error:', err)
+    );
+
+    recordStaffEdit({
+      targetType: 'General',
+      targetIdentifier: targetAccount.name,
+      action: 'Removed Staff Account',
+      fieldChanged: 'Staff Roster',
+      oldValue: `${targetAccount.name} (${targetAccount.title}) • @${targetAccount.username}`,
+      notes: `Administrator removed staff member ${targetAccount.name}`
+    });
+
+    showToast(`Removed staff member ${targetAccount.name}.`, 'info');
+    return {
+      success: true,
+      message: `Removed ${targetAccount.name}.`
     };
   };
 
@@ -1903,9 +2038,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // 1j. Fetch Access Config (Entry Login Code + Turnstile Site Key) from Supabase
     fetchAccessConfigFromSupabase().then(dbConfig => {
       if (dbConfig && dbConfig.entryLoginCode) {
+        const siteKey = dbConfig.turnstileSiteKey && dbConfig.turnstileSiteKey !== LEGACY_TEST_TURNSTILE_SITE_KEY
+          ? dbConfig.turnstileSiteKey
+          : DEFAULT_TURNSTILE_SITE_KEY;
         persistLocalAccessConfig({
           entryLoginCode: String(dbConfig.entryLoginCode),
-          turnstileSiteKey: dbConfig.turnstileSiteKey || DEFAULT_TURNSTILE_SITE_KEY,
+          turnstileSiteKey: siteKey,
           updatedAt: dbConfig.updatedAt,
           updatedBy: dbConfig.updatedBy
         });
@@ -2733,6 +2871,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       canApproveLevel,
       staffAccounts,
       updateStaffCredentials,
+      addStaffAccount,
+      removeStaffAccount,
       resetStaffCredentialsToDefault,
       customStatusOptions,
       allStatusOptions,
