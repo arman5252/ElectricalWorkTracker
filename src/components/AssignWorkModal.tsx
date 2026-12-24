@@ -43,8 +43,11 @@ export const AssignWorkModal: React.FC<AssignWorkModalProps> = ({
     currentUser, 
     setIsLoginModalOpen,
     preselectedCableForAssignment,
-    setPreselectedCableForAssignment
+    setPreselectedCableForAssignment,
+    staffAccounts
   } = useApp();
+
+  const staffList = staffAccounts && staffAccounts.length > 0 ? staffAccounts : STAFF_MEMBERS;
 
   const activeCable = initialCable || preselectedCableForAssignment;
 
@@ -104,10 +107,10 @@ export const AssignWorkModal: React.FC<AssignWorkModalProps> = ({
 
   if (!isOpen || !currentUser || currentUser.role === 'viewer') return null;
 
-  const targetStaff = STAFF_MEMBERS.find(s => s.username === assignedToUsername) || STAFF_MEMBERS[0];
+  const targetStaff = staffList.find(s => s.username === assignedToUsername) || staffList[0];
   const assignerStaff = currentUser 
     ? { name: currentUser.name, username: currentUser.username, title: currentUser.title } 
-    : (STAFF_MEMBERS.find(s => s.username === assignerUsername) || STAFF_MEMBERS[2]);
+    : (staffList.find(s => s.username === assignerUsername) || staffList[0]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -211,7 +214,7 @@ export const AssignWorkModal: React.FC<AssignWorkModalProps> = ({
               1. Assign Work To (Engineer / Staff): *
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {STAFF_MEMBERS.map(staff => {
+              {staffList.map(staff => {
                 const isSelected = assignedToUsername === staff.username;
                 return (
                   <div

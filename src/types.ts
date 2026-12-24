@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'engineer' | 'manager' | 'viewer';
+export type UserRole = 'admin' | 'engineer' | 'manager' | 'technician' | 'viewer';
 
 export interface AppUser {
   username: string;

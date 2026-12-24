@@ -37,8 +37,11 @@ export const WorkAssignmentsView: React.FC = () => {
     showToast,
     setSelectedCable,
     cables,
-    setActiveView
+    setActiveView,
+    staffAccounts
   } = useApp();
+
+  const staffList = staffAccounts && staffAccounts.length > 0 ? staffAccounts : STAFF_MEMBERS;
 
   const [searchQuery, setSearchQuery] = useState('');
   const [staffFilter, setStaffFilter] = useState<string>('All');
@@ -281,7 +284,7 @@ export const WorkAssignmentsView: React.FC = () => {
               All Staff
             </button>
 
-            {STAFF_MEMBERS.map(s => {
+            {staffList.map(s => {
               const count = workAssignments.filter(a => a.assignedToUsername.toLowerCase() === s.username.toLowerCase()).length;
               return (
                 <button
@@ -543,7 +546,7 @@ export const WorkAssignmentsView: React.FC = () => {
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => {
-                          const nextStaff = STAFF_MEMBERS.find(s => s.username !== assignment.assignedToUsername) || STAFF_MEMBERS[0];
+                          const nextStaff = staffList.find(s => s.username !== assignment.assignedToUsername) || staffList[0];
                           updateWorkAssignment(assignment.id, { 
                             assignedToName: nextStaff.name, 
                             assignedToUsername: nextStaff.username 

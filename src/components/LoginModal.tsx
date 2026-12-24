@@ -21,11 +21,22 @@ import {
   FileText,
   Save,
   RotateCcw,
-  Check
+  Check,
+  UserPlus
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { authenticate } from '../services/authService';
-import { AppUser } from '../types';
+import { AppUser, UserRole } from '../types';
+
+const PRESET_STAFF_ROLES: { label: string; role: UserRole }[] = [
+  { label: 'Manager', role: 'manager' },
+  { label: 'Assistant Manager', role: 'manager' },
+  { label: 'Senior Engineer', role: 'engineer' },
+  { label: 'Engineer', role: 'engineer' },
+  { label: 'Assistant Engineer', role: 'engineer' },
+  { label: 'Senior Technician', role: 'technician' },
+  { label: 'Technician', role: 'technician' }
+];
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -46,6 +57,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
     cables,
     staffAccounts,
     updateStaffCredentials,
+    addStaffAccount,
+    removeStaffAccount,
     resetStaffCredentialsToDefault
   } = useApp();
 
@@ -63,6 +76,19 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
   const [savingStaffId, setSavingStaffId] = useState<string | null>(null);
   const [savedSuccessId, setSavedSuccessId] = useState<string | null>(null);
   const [isResettingDefaults, setIsResettingDefaults] = useState(false);
+
+  // Admin Add / Remove Staff State
+  const [showAddStaffForm, setShowAddStaffForm] = useState(false);
+  const [newStaffName, setNewStaffName] = useState('');
+  const [newStaffRolePreset, setNewStaffRolePreset] = useState<string>('Engineer');
+  const [newStaffCustomRole, setNewStaffCustomRole] = useState('');
+  const [newStaffPermissionRole, setNewStaffPermissionRole] = useState<UserRole>('engineer');
+  const [newStaffUsername, setNewStaffUsername] = useState('');
+  const [newStaffPassword, setNewStaffPassword] = useState('');
+  const [showNewStaffPassword, setShowNewStaffPassword] = useState(false);
+  const [addStaffError, setAddStaffError] = useState<string | null>(null);
+  const [isAddingStaff, setIsAddingStaff] = useState(false);
+  const [removingStaffId, setRemovingStaffId] = useState<string | null>(null);
 
   // Populate credential edits whenever staffAccounts changes
   useEffect(() => {
@@ -193,6 +219,70 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       await resetStaffCredentialsToDefault();
     } finally {
       setIsResettingDefaults(false);
+    }
+  };
+
+  const handleAddNewStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddStaffError(null);
+
+    const isManual = newStaffRolePreset === '__custom__';
+    const resolvedTitle = isManual ? newStaffCustomRole.trim() : newStaffRolePreset;
+    const presetMatch = PRESET_STAFF_ROLES.find(r => r.label === newStaffRolePreset);
+    const resolvedRole: UserRole = isManual ? newStaffPermissionRole : (presetMatch?.role || 'engineer');
+
+    if (!newStaffName.trim()) {
+      setAddStaffError('Please enter the staff member\'s full name.');
+      return;
+    }
+    if (!resolvedTitle) {
+      setAddStaffError('Please enter a custom role / title.');
+      return;
+    }
+    if (!newStaffUsername.trim()) {
+      setAddStaffError('Please enter a username.');
+      return;
+    }
+    if (newStaffPassword.trim().length < 4) {
+      setAddStaffError('Password must be at least 4 characters long.');
+      return;
+    }
+
+    setIsAddingStaff(true);
+    try {
+      const res = await addStaffAccount({
+        name: newStaffName,
+        title: resolvedTitle,
+        role: resolvedRole,
+        username: newStaffUsername,
+        password: newStaffPassword
+      });
+      if (!res.success) {
+        setAddStaffError(res.message);
+        return;
+      }
+      setNewStaffName('');
+      setNewStaffRolePreset('Engineer');
+      setNewStaffCustomRole('');
+      setNewStaffPermissionRole('engineer');
+      setNewStaffUsername('');
+      setNewStaffPassword('');
+      setShowNewStaffPassword(false);
+      setShowAddStaffForm(false);
+    } finally {
+      setIsAddingStaff(false);
+    }
+  };
+
+  const handleRemoveStaff = async (staffId: string, staffName: string) => {
+    if (!window.confirm(`Remove staff member "${staffName}"? They will no longer be able to sign in.`)) {
+      return;
+    }
+    setRemovingStaffId(staffId);
+    try {
+      await removeStaffAccount(staffId);
+    } finally {
+      setRemovingStaffId(null);
     }
   };
 
@@ -559,20 +649,191 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
             {profileModalTab === 'accounts' && isAdmin && (
               <div className="space-y-4 animate-in fade-in duration-150">
                 {/* Admin Master Banner */}
-                <div className="p-3.5 bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-transparent border border-amber-500/30 rounded-2xl text-xs space-y-1.5">
-                  <div className="flex items-center justify-between">
+                <div className="p-3.5 bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-transparent border border-amber-500/30 rounded-2xl text-xs space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 font-bold text-amber-300">
                       <ShieldCheck className="w-4 h-4 text-amber-400" />
                       <span>Admin Master Security Control</span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                      Cloud Sync Active
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        Cloud Sync Active
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAddStaffForm(prev => !prev);
+                          setAddStaffError(null);
+                        }}
+                        className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition-all shadow-sm shadow-amber-500/20 active:scale-95"
+                      >
+                        <UserPlus className="w-3.5 h-3.5" />
+                        <span>{showAddStaffForm ? 'Close Form' : 'Add New Staff'}</span>
+                      </button>
+                    </div>
                   </div>
                   <p className="text-slate-300 text-[11.5px] leading-relaxed">
-                    As Administrator, you have exclusive authorization to update usernames and passwords for yourself and all engineering staff. Changes immediately synchronize across browser tabs and Supabase cloud. Non-admin staff cannot view or modify these credentials.
+                    As Administrator, you have exclusive authorization to add/remove staff accounts and update usernames and passwords. Changes immediately synchronize across browser tabs and Supabase cloud.
                   </p>
                 </div>
+
+                {/* Add New Staff Form (Admin Only) */}
+                {showAddStaffForm && (
+                  <form
+                    onSubmit={handleAddNewStaff}
+                    className="p-4 rounded-2xl bg-slate-950/90 border border-amber-500/40 space-y-3 shadow-lg shadow-amber-500/5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
+                        <UserPlus className="w-4 h-4 text-amber-400" />
+                        <span>Add New Staff Member</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowAddStaffForm(false)}
+                        className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    {addStaffError && (
+                      <div className="p-2.5 bg-rose-500/15 border border-rose-500/40 rounded-xl text-[11px] text-rose-300 flex items-center gap-2">
+                        <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                        <span>{addStaffError}</span>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {/* Full Name */}
+                      <div>
+                        <label className="block text-[10px] font-semibold text-slate-400 mb-1">
+                          Full Name *
+                        </label>
+                        <input
+                          type="text"
+                          value={newStaffName}
+                          onChange={(e) => setNewStaffName(e.target.value)}
+                          placeholder="e.g. Md. Karim Uddin"
+                          className="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                          required
+                        />
+                      </div>
+
+                      {/* Role / Title Preset */}
+                      <div>
+                        <label className="block text-[10px] font-semibold text-slate-400 mb-1">
+                          Role / Title *
+                        </label>
+                        <select
+                          value={newStaffRolePreset}
+                          onChange={(e) => setNewStaffRolePreset(e.target.value)}
+                          className="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400"
+                        >
+                          {PRESET_STAFF_ROLES.map(r => (
+                            <option key={r.label} value={r.label}>{r.label}</option>
+                          ))}
+                          <option value="__custom__">Manual Role Entry...</option>
+                        </select>
+                      </div>
+
+                      {/* Manual Role Entry Fields */}
+                      {newStaffRolePreset === '__custom__' && (
+                        <>
+                          <div>
+                            <label className="block text-[10px] font-semibold text-amber-300 mb-1">
+                              Custom Role / Title *
+                            </label>
+                            <input
+                              type="text"
+                              value={newStaffCustomRole}
+                              onChange={(e) => setNewStaffCustomRole(e.target.value)}
+                              placeholder="Enter custom role (e.g. Site Supervisor)"
+                              className="w-full px-3 py-1.5 bg-slate-900 border border-amber-500/40 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                              required
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-semibold text-amber-300 mb-1">
+                              Access Permission Level
+                            </label>
+                            <select
+                              value={newStaffPermissionRole}
+                              onChange={(e) => setNewStaffPermissionRole(e.target.value as UserRole)}
+                              className="w-full px-3 py-1.5 bg-slate-900 border border-amber-500/40 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400"
+                            >
+                              <option value="manager">Manager (Staff Edit Access)</option>
+                              <option value="engineer">Engineer (Staff Edit Access)</option>
+                              <option value="technician">Technician (Staff Edit Access)</option>
+                              <option value="viewer">Viewer (Read Only)</option>
+                            </select>
+                          </div>
+                        </>
+                      )}
+
+                      {/* Username */}
+                      <div>
+                        <label className="block text-[10px] font-semibold text-slate-400 mb-1">
+                          Username *
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-mono font-bold">@</span>
+                          <input
+                            type="text"
+                            value={newStaffUsername}
+                            onChange={(e) => setNewStaffUsername(e.target.value)}
+                            placeholder="Enter login username"
+                            className="w-full pl-7 pr-3 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      {/* Password */}
+                      <div>
+                        <label className="block text-[10px] font-semibold text-slate-400 mb-1">
+                          Password * (min 4 chars)
+                        </label>
+                        <div className="relative">
+                          <KeyRound className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                          <input
+                            type={showNewStaffPassword ? 'text' : 'password'}
+                            value={newStaffPassword}
+                            onChange={(e) => setNewStaffPassword(e.target.value)}
+                            placeholder="Enter password"
+                            className="w-full pl-8 pr-8 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 font-mono"
+                            required
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowNewStaffPassword(prev => !prev)}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+                          >
+                            {showNewStaffPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setShowAddStaffForm(false)}
+                        className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={isAddingStaff}
+                        className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-all shadow-sm shadow-amber-500/20 active:scale-95 disabled:opacity-60"
+                      >
+                        <UserPlus className="w-3.5 h-3.5" />
+                        <span>{isAddingStaff ? 'Adding...' : 'Create Staff Account'}</span>
+                      </button>
+                    </div>
+                  </form>
+                )}
 
                 {/* Staff Account Cards Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -618,13 +879,27 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                             </div>
                           </div>
 
-                          <span className={`text-[9.5px] px-2 py-0.5 rounded-md font-mono font-bold ${
-                            account.role === 'admin'
-                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                              : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'
-                          }`}>
-                            {account.role === 'admin' ? 'ADMIN' : (account.approvalName || 'STAFF')}
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className={`text-[9.5px] px-2 py-0.5 rounded-md font-mono font-bold ${
+                              account.role === 'admin'
+                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                                : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'
+                            }`}>
+                              {account.role === 'admin' ? 'ADMIN' : (account.approvalName || account.title.toUpperCase())}
+                            </span>
+
+                            {!isSelf && account.id !== 'arman' && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveStaff(account.id, account.name)}
+                                disabled={removingStaffId === account.id}
+                                title={`Remove ${account.name}`}
+                                className="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/30 transition-all disabled:opacity-50"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
                         </div>
 
                         {/* Editable Form Inputs */}

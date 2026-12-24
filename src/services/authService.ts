@@ -63,20 +63,31 @@ export function mergeStaffAccountsWithDefaults(savedList: StaffAccountItem[] | n
   if (!Array.isArray(savedList) || savedList.length === 0) {
     return DEFAULT_STAFF_ACCOUNTS;
   }
-  return DEFAULT_STAFF_ACCOUNTS.map(def => {
-    const match = savedList.find(
-      (p: any) => p && (p.id === def.id || (def.approvalKey && p.role === def.role && p.approvalKey === def.approvalKey))
-    );
-    if (match) {
+  return savedList
+    .filter((p: any) => p && typeof p.username === 'string' && typeof p.password === 'string')
+    .map((p: any) => {
+      const def = DEFAULT_STAFF_ACCOUNTS.find(
+        d => d.id === p.id || (d.approvalKey && p.role === d.role && p.approvalKey === d.approvalKey)
+      );
+      if (def) {
+        return {
+          ...def,
+          ...p,
+          username: p.username || def.username,
+          password: p.password || def.password
+        };
+      }
       return {
-        ...def,
-        username: match.username || def.username,
-        password: match.password || def.password,
-        lastUpdated: match.lastUpdated
+        id: p.id || `staff-${String(p.username).toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+        name: p.name || p.username,
+        title: p.title || 'Staff',
+        role: p.role || 'engineer',
+        username: p.username,
+        password: p.password,
+        aliases: Array.isArray(p.aliases) ? p.aliases : undefined,
+        lastUpdated: p.lastUpdated
       };
-    }
-    return def;
-  });
+    });
 }
 
 export function loadStoredStaffAccounts(): StaffAccountItem[] {
@@ -161,12 +172,12 @@ export function authenticate(username: string, password: string, accountsList?: 
 
 export function isStaffProfile(user: AppUser | null): boolean {
   if (!user) return false;
-  return user.role === 'admin' || user.role === 'engineer' || user.role === 'manager';
+  return user.role === 'admin' || user.role === 'engineer' || user.role === 'manager' || user.role === 'technician';
 }
 
 export function canEditSchedule(user: AppUser | null): boolean {
   if (!user) return false;
-  return user.role === 'admin' || user.role === 'engineer' || user.role === 'manager';
+  return user.role === 'admin' || user.role === 'engineer' || user.role === 'manager' || user.role === 'technician';
 }
 
 export function canSignApproval(user: AppUser | null, level: 1 | 2 | 3): boolean {
