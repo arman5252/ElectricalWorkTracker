@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { X, KeyRound, Save, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { X, KeyRound, Save, Eye, EyeOff } from 'lucide-react';
 
 interface EntryCodeModalProps {
   isOpen: boolean;
@@ -10,14 +10,12 @@ interface EntryCodeModalProps {
 export const EntryCodeModal: React.FC<EntryCodeModalProps> = ({ isOpen, onClose }) => {
   const { accessConfig, updateAccessConfig, isStaff, showToast } = useApp();
   const [newCode, setNewCode] = useState(accessConfig.entryLoginCode);
-  const [siteKey, setSiteKey] = useState(accessConfig.turnstileSiteKey || '');
   const [showCode, setShowCode] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setNewCode(accessConfig.entryLoginCode);
-      setSiteKey(accessConfig.turnstileSiteKey || '');
     }
   }, [isOpen, accessConfig]);
 
@@ -32,8 +30,7 @@ export const EntryCodeModal: React.FC<EntryCodeModalProps> = ({ isOpen, onClose 
     setIsSaving(true);
     try {
       const ok = await updateAccessConfig({
-        entryLoginCode: newCode.trim(),
-        turnstileSiteKey: siteKey.trim() || undefined
+        entryLoginCode: newCode.trim()
       });
       if (ok) onClose();
     } finally {
@@ -47,7 +44,7 @@ export const EntryCodeModal: React.FC<EntryCodeModalProps> = ({ isOpen, onClose 
         <div className="flex items-center justify-between pb-3 border-b border-slate-800">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
             <KeyRound className="w-4 h-4 text-amber-400" />
-            <span>Entry Login Code &amp; Verification</span>
+            <span>Change Entry Login Code</span>
           </h3>
           <button
             type="button"
@@ -86,20 +83,6 @@ export const EntryCodeModal: React.FC<EntryCodeModalProps> = ({ isOpen, onClose 
                 Last updated by {accessConfig.updatedBy}
               </p>
             )}
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Cloudflare Turnstile Site Key</span>
-            </label>
-            <input
-              type="text"
-              value={siteKey}
-              onChange={e => setSiteKey(e.target.value)}
-              placeholder="0x4AAAAAAG_luyxeVUOXB5Xo"
-              className="w-full px-3 py-2 bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-lg text-slate-200 font-mono text-[11px]"
-            />
           </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
